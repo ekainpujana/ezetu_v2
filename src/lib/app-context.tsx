@@ -137,10 +137,17 @@ function resolveTheme(mode: ThemeMode): ResolvedTheme {
   return mode;
 }
 
+const SEED_VISIT_IDS = [
+  '11111111-1111-4111-8111-111111111101',
+  '11111111-1111-4111-8111-111111111102',
+  '11111111-1111-4111-8111-111111111103',
+  '11111111-1111-4111-8111-111111111108',
+];
+
 function loadVisited(): Set<string> {
   try {
     const raw = localStorage.getItem(VISITED_KEY);
-    if (!raw) return new Set();
+    if (raw === null) return new Set(SEED_VISIT_IDS);
     const arr = JSON.parse(raw) as string[];
     return new Set(arr);
   } catch { return new Set(); }
