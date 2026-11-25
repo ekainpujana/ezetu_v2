@@ -62,13 +62,13 @@ function rankBadgeClass(rank: number): string {
 }
 
 export function RankingsView({ refreshKey }: { refreshKey?: number }) {
-  const { t, lang, setTab, setFocusedSpotId, setFocusedAreaBounds, rankingsFilter, clearRankingsFilter, isAuthenticated, setAuthOpen, spotsRefreshKey, visitedSpotIds, toggleVisited, toggleSaved } = useApp();
+  const { t, lang, setTab, setFocusedSpotId, setFocusedAreaBounds, rankingsFilter, clearRankingsFilter, isAuthenticated, setAuthOpen, spotsRefreshKey, visitedSpotIds, savedSpotIds, toggleVisited, toggleSaved } = useApp();
   const { spots, loading } = useSpots(refreshKey ?? spotsRefreshKey);
 
   const getSpotRating = (s: Spot) => getOverride(s.id)?.rating ?? s.bayesian_rating;
   const getSpotReviewsCount = (s: Spot) => getOverride(s.id)?.reviewsCount ?? s.ratings_count;
   const visitedIds = visitedSpotIds;
-  const { savedIds } = useWishlist();
+  const savedIds = useMemo(() => new Set(savedSpotIds), [savedSpotIds]);
 
   const isEus = lang === 'EUS';
   const locale = (LANG_KEY[lang] ?? 'en') as ContinentLocale;
