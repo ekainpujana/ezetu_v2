@@ -224,6 +224,23 @@ export function AppProvider({ children }: { children: ReactNode }) {
   });
   const [authOpen, setAuthOpen] = useState(false);
 
+  useEffect(() => {
+    if (!hasSupabase) return;
+    let alive = true;
+    fetchVisits()
+      .then((rows) => {
+        if (!alive || rows.length === 0) return;
+        setVisitedSpotIds((prev) => {
+          const next = new Set(prev);
+          rows.forEach((r) => next.add(r.spot_id));
+          saveVisited(next);
+          return next;
+        });
+      })
+      .catch(() => { /* ignore */ });
+    return () => { alive = false; };
+  }, []);
+
   const t = useMemo(() => makeT(lang), [lang]);
 
   const bumpSpotsRefresh = useCallback(() => setSpotsRefreshKey((k) => k + 1), []);
