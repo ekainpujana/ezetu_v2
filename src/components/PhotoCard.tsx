@@ -163,6 +163,11 @@ export function PhotoCard({ photo, spot, onSpotClick, allPhotos, photoIndex }: {
           </span>
         </div>
       </figcaption>
+
+      {ratingOpen && spot && createPortal(
+        <QuickRateModal spot={spot} onClose={() => setRatingOpen(false)} />,
+        document.body,
+      )}
     </figure>
   );
 }
