@@ -346,7 +346,11 @@ export function RankingsView({ refreshKey }: { refreshKey?: number }) {
                       onClick={(e) => {
                         e.stopPropagation();
                         if (!isAuthenticated) { setAuthOpen(true); return; }
+                        const wasVisited = isVisited;
                         toggleVisited(s.id);
+                        if (!wasVisited && !userReviews[s.id]) {
+                          setRatingSpot(s);
+                        }
                       }}
                       title={isVisited ? (lang === 'EUS' ? 'Hemen izan naiz (Markatuta)' : 'He estado aquí (Visitado)') : (lang === 'EUS' ? 'Hemen izan naiz' : 'He estado aquí')}
                       className={`p-1 rounded-full transition-all ${
