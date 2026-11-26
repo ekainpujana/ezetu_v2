@@ -370,18 +370,11 @@ export function RankingsView({ refreshKey }: { refreshKey?: number }) {
 
                 <div className={`flex-1 min-w-0 ${isLocked ? 'filter blur-[3px] opacity-50 select-none pointer-events-none' : ''}`}>
                   <div className="flex items-center gap-1.5 flex-wrap">
-  <span className={`inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded-full font-600 ${cc.bg} ${cc.text} ring-1 ${cc.ring}`}>
-    <CategoryIcon category={s.category} className="w-3 h-3" />
-    <span>{t(s.category === 'city' ? 'cities' : s.category === 'village' ? 'villages' : s.category === 'heritage' ? 'heritage' : 'nature')}</span>
-  </span>
-
-  {/* Sello 1A azul con tooltip al pasar el ratón */}
-  {isVisited && (
-    <ConqueredBadge lang={lang} />
-  )}
-
-  {spotIsEus && <Ikurrina className="w-4 h-2.5" />}
-</div>
+                    <span className={`inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded-full font-600 ${cc.bg} ${cc.text} ring-1 ${cc.ring}`}>
+                      <CategoryIcon category={s.category} className="w-3 h-3" />
+                      <span>{t(s.category === 'city' ? 'cities' : s.category === 'village' ? 'villages' : 'nature')}</span>
+                    </span>
+                  </div>
 
                   <h3 className="font-600 text-sm text-forest-800 dark:text-sand-100 truncate mt-1">
                     {spotIsEus ? basqueName(s.id, s.name) : s.name}
