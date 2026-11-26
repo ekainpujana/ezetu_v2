@@ -87,7 +87,8 @@ export function translatedText(
 }
 
 export function categoryColor(cat: string): { bg: string; ring: string; text: string; pin: string } {
-  if (cat === 'city') return { bg: 'bg-blue-500/15', ring: 'ring-blue-500/30', text: 'text-blue-600 dark:text-blue-300', pin: '#2e5a41' };
-  if (cat === 'village') return { bg: 'bg-terracotta-500/15', ring: 'ring-terracotta-500/30', text: 'text-terracotta-600 dark:text-terracotta-300', pin: '#c6643f' };
-  return { bg: 'bg-emerald-500/15', ring: 'ring-emerald-500/30', text: 'text-emerald-600 dark:text-emerald-300', pin: '#3f7253' };
+  if (cat === 'city') return { bg: 'bg-blue-500/15', ring: 'ring-blue-500/30', text: 'text-blue-600 dark:text-blue-300', pin: '#475569' };
+  if (cat === 'village') return { bg: 'bg-amber-500/15', ring: 'ring-amber-500/30', text: 'text-amber-600 dark:text-amber-300', pin: '#d97706' };
+  if (cat === 'heritage') return { bg: 'bg-indigo-500/15', ring: 'ring-indigo-500/30', text: 'text-indigo-600 dark:text-indigo-300', pin: '#6366f1' };
+  return { bg: 'bg-emerald-500/15', ring: 'ring-emerald-500/30', text: 'text-emerald-600 dark:text-emerald-300', pin: '#059669' };
 }
