@@ -9,17 +9,6 @@ import { CategoryIcon } from './CategoryIcon';
 import type { Category } from '@/lib/types';
 import { criterionName, criterionTooltip, generalTitle, generalQuestion, type CriterionIndex } from '@/lib/ratings-i18n';
 
-const BROAD_KEYWORDS = [
-  'parque natural', 'parque nacional', 'reserva de la biosfera',
-  'cabo de gata', 'bardenas reales', 'bardenas', 'sierra nevada', 'pirineos', 'pirinioak',
-  'costa brava', 'costa amalfitana', 'selva negra', 'toscana', 'dolomiti', 'dolomitas',
-  'val d\'orcia', 'archipiélago', 'islas '
-];
-
-function isBroadAreaName(name: string): boolean {
-  const lower = (name || '').toLowerCase();
-  return BROAD_KEYWORDS.some((kw) => lower.includes(kw));
-}
 export function AddPlaceModal({ onClose, onCreated, withPhoto = false }: { onClose: () => void; onCreated: () => void; withPhoto?: boolean }) {
   const { t, lang, prefilledComarca } = useApp();
   const maxStep = withPhoto ? 4 : 3;
@@ -50,24 +39,6 @@ export function AddPlaceModal({ onClose, onCreated, withPhoto = false }: { onClo
   };
 
   const selectPlace = (p: AutocompletePlace) => {
-    // Escudo anti-macrozonas: si es un parque amplio o comarca, no permite registrarlo como punto único
-    if (isBroadAreaName(p.name)) {
-      const broadMatch = broadResults.find((b) => b.name.toLowerCase().includes(p.name.toLowerCase()))
-        || searchBroadRegions(p.name)[0];
-      if (broadMatch) {
-        selectBroadRegion(broadMatch);
-        return;
-      }
-      setSelectedBroad({
-        id: 'broad-warning',
-        name: p.name,
-        country: p.country,
-        country_code: p.country_code,
-        sub_spots: [],
-      });
-      return;
-    }
-
     setSelected(p);
     setSelectedBroad(null);
     setCategory(p.category_hint);
@@ -216,6 +187,20 @@ export function AddPlaceModal({ onClose, onCreated, withPhoto = false }: { onClo
           {/* STEP 1: Search place */}
           {step === 1 && (
             <div className="space-y-3">
+              {/* Tarjeta de Filosofía Ezetu */}
+              <div className="p-3.5 rounded-2xl bg-sky-500/10 dark:bg-sky-500/15 border border-[#0284C7]/25 dark:border-sky-400/25">
+                <div className="flex items-center gap-1.5 text-xs font-bold text-[#0284C7] dark:text-sky-300 mb-1">
+                  <Sparkles className="w-3.5 h-3.5 shrink-0" />
+                  <span>{t('spotPhilosophyTitle')}</span>
+                </div>
+                <p className="text-xs text-forest-700/80 dark:text-sand-300/80 leading-relaxed">
+                  {t('spotPhilosophyDesc')}
+                </p>
+                <div className="mt-2 text-[11px] font-semibold text-forest-800 dark:text-sand-200">
+                  {t('spotPhilosophyExample')}
+                </div>
+              </div>
+
               <div>
                 <label className="text-xs font-600 text-forest-700/70 dark:text-sand-300/70 uppercase tracking-wider">{t('searchWorldwide')}</label>
                 <div className="flex items-center gap-2 px-3 py-2.5 mt-2 rounded-2xl border border-forest-100 dark:border-slate2-800 bg-white dark:bg-slate2-850 focus-within:border-forest-400 transition-colors">
@@ -310,7 +295,7 @@ export function AddPlaceModal({ onClose, onCreated, withPhoto = false }: { onClo
                 </div>
               </div>
 
-             <div>
+              <div>
                 <label className="text-xs font-600 text-forest-700/70 dark:text-sand-300/70 uppercase tracking-wider">{t('selectCategory')}</label>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-2">
                   {([
