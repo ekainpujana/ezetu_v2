@@ -50,10 +50,13 @@ function MedalBadge({ rank }: { rank: number }) {
   );
 }
 
-function PodiumCard({ award, lang, onOpenPhoto, onOpenPlace, onOpenPhotographer }: PodiumCardProps) {
+function PodiumCard({ award, lang, onOpenPhoto, onOpenPlace, onOpenPhotographer, onQuickRate }: PodiumCardProps) {
+  const { isAuthenticated, setAuthOpen, visitedSpotIds, toggleVisited, isSaved, toggleSaved, userReviews } = useApp();
   const { photo, rank } = award;
   const spot = photo.spot;
   const isEus = lang === 'EUS' && spot?.euskal_herria;
+  const isVisited = spot ? visitedSpotIds.has(spot.id) : false;
+  const isSavedSpot = spot ? isSaved(spot.id) : false;
   const ringColor = rank === 1 ? 'ring-amber-400' : rank === 2 ? 'ring-slate-300' : 'ring-orange-400';
   const glow = rank === 1 ? 'shadow-[0_0_28px_rgba(245,158,11,0.45)]' : rank === 2 ? 'shadow-[0_0_18px_rgba(203,213,225,0.4)]' : 'shadow-[0_0_18px_rgba(251,146,60,0.4)]';
  const sizeClass = rank === 1 ? 'sm:scale-105 md:scale-110 sm:-translate-y-2' : '';
