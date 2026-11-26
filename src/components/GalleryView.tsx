@@ -14,6 +14,8 @@ import { ProtectedPhoto } from './ProtectedPhoto';
 import { PlaceBreadcrumb } from './PlaceBreadcrumb';
 import { FeedPhotoNavIcon, TrophyAwardsNavIcon } from './NavIcons';
 import { CategoryIcon, type EzetuCategory } from './CategoryIcon';
+import { ConqueredIcon } from './ConqueredBadge';
+import { QuickRateModal } from './QuickRateModal';
 
 type FilterId = 'trending' | 'new' | 'month' | 'historic' | 'following';
 
