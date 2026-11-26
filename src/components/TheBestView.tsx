@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Heart, MapPin, ChevronLeft, ChevronRight, Medal, Trophy, Camera, CalendarDays, Globe } from 'lucide-react';
+import { Heart, MapPin, Bookmark, ChevronLeft, ChevronRight, Medal, Trophy, Camera, CalendarDays, Globe } from 'lucide-react';
 import { useApp } from '@/lib/app-context';
 import { TrophyAwardsNavIcon } from './NavIcons';
 import { fetchPhotoAwards } from '@/lib/data';
