@@ -871,6 +871,7 @@ export function MapView({ refreshKey }: { refreshKey?: number }) {
         <div className="flex items-center gap-2"><span className="w-2.5 h-2.5 md:w-3 md:h-3 rounded-full" style={{ background: CAT_COLORS.nature }} /> {t('nature')}</div>
         <div className="flex items-center gap-2"><span className="w-2.5 h-2.5 md:w-3 md:h-3 rounded-full" style={{ background: CAT_COLORS.village }} /> {t('villages')}</div>
         <div className="flex items-center gap-2"><span className="w-2.5 h-2.5 md:w-3 md:h-3 rounded-full" style={{ background: CAT_COLORS.city }} /> {t('cities')}</div>
+        <div className="flex items-center gap-2"><span className="w-2.5 h-2.5 md:w-3 md:h-3 rounded-full" style={{ background: CAT_COLORS.heritage }} /> {t('heritage')}</div>
       </div>
     </>
   );
