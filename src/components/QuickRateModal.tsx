@@ -209,16 +209,35 @@ export function QuickRateModal({ spot, onClose }: QuickRateModalProps) {
                 {lang === 'EUS' ? 'Irizpide gehigarriak' : lang === 'PT' ? 'Critérios adicionais' : 'Criterios adicionales'}
               </p>
 
-              {([0, 1, 2] as CriterionIndex[]).map((idx) => {
+             {([0, 1, 2] as CriterionIndex[]).map((idx) => {
                 const key = (['photogenic', 'tranquility', 'accessibility'] as const)[idx];
                 const value = subRatings[key];
+                const tip = criterionTooltip(spot.category, idx, lang);
+                const isTipOpen = openTip === idx;
                 return (
                   <div key={key} className="flex items-center justify-between gap-3 text-xs">
-                    <span className="font-600 text-forest-800 dark:text-sand-200">
-                      {criterionName(spot.category, idx, lang)}
-                    </span>
+                    <div className="group/tt relative flex items-center gap-1.5">
+                      <span className="font-600 text-forest-800 dark:text-sand-200">
+                        {criterionName(spot.category, idx, lang)}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setOpenTip((prev) => (prev === idx ? null : idx))}
+                        aria-label={tip}
+                        className="w-4 h-4 rounded-full bg-slate-200 dark:bg-slate2-700 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white text-[10px] font-bold flex items-center justify-center transition-colors shrink-0"
+                      >
+                        ⓘ
+                      </button>
+                      <span
+                        className={`pointer-events-none absolute left-0 bottom-full mb-2 w-56 z-50 rounded-xl bg-forest-800 dark:bg-slate2-700 text-white text-[11px] font-400 leading-relaxed p-2.5 transition-opacity shadow-lift whitespace-normal text-left ${
+                          isTipOpen ? 'opacity-100' : 'opacity-0 group-hover/tt:opacity-100'
+                        }`}
+                      >
+                        {tip}
+                      </span>
+                    </div>
 
-                    <div className="flex gap-1">
+                    <div className="flex gap-1 shrink-0">
                       {[1, 2, 3, 4, 5].map((n) => (
                         <button
                           key={n}
