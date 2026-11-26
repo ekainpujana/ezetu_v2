@@ -36,31 +36,26 @@ export function QuickRateModal({ spot, onClose }: QuickRateModalProps) {
   const handleSave = () => {
     if (overall < 1) return;
 
-    const isFirstTime = !existingReview;
-    const baseCount = spot.ratings_count || 1;
+    const isFirstTime = !existingReview && !existingOverride;
+    const baseCount = spot.ratings_count || 0;
     const baseRating = spot.bayesian_rating || 4.5;
-
-    let newCount = baseCount;
-    let newRating = baseRating;
-
-    if (isFirstTime) {
-      newCount = baseCount + 1;
-      newRating = Number((((baseRating * baseCount) + overall) / newCount).toFixed(1));
-    } else {
-      const oldVote = existingReview.overall || overall;
-      newRating = Number((((baseRating * baseCount) - oldVote + overall) / baseCount).toFixed(1));
-    }
+    const pVal = subRatings.photogenic || overall;
+    const tVal = subRatings.tranquility || overall;
+    const aVal = subRatings.accessibility || overall;
 
     // 1. Guardar en memoria de overrides (actualiza ranking y mapa en tiempo real)
-    setOverride(spot.id, {
-      rating: newRating,
-      reviewsCount: newCount,
-      userVote: {
-        overall,
-        photogenic: subRatings.photogenic,
-        tranquility: subRatings.tranquility,
-        accessibility: subRatings.accessibility,
-      },
+    saveRatingOverride({
+      spotId: spot.id,
+      baseRating,
+      baseCount,
+      basePhotogenic: baseRating,
+      baseTranquility: baseRating,
+      baseAccessibility: baseRating,
+      overall,
+      photogenic: pVal,
+      tranquility: tVal,
+      accessibility: aVal,
+      isFirstVote: isFirstTime,
     });
 
     // 2. Guardar en las reseñas de usuario
