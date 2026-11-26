@@ -748,6 +748,8 @@ const fr: Dict = {
   cities: 'Villes',
   villages: 'Villages Charmants',
   nature: 'Nature',
+  heritage: 'Patrimoine',
+  heritageVisited: 'Sites Historiques',
   likes: 'j\'aime',
   visited: 'J\'y suis déjà allé',
   saveList: 'Envie d\'y aller',
