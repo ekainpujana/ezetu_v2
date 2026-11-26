@@ -211,28 +211,74 @@ const { t, lang, setTab, setFocusedSpotId, setPhotographerOpen, openLightbox, cl
               <ProtectedPhoto src={heroVisible.image_url} alt={heroSpot?.name ?? ''} className="object-cover transition-transform duration-700 group-hover:scale-105" />
               <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-black/15" />
 
-              {/* Top bar: Verified badge + Photo of the Day */}
-              <div className="absolute top-3 sm:top-4 left-3 sm:left-4 right-14 z-30 flex items-center gap-2 flex-wrap pointer-events-none">
-                {heroVisible.camera_model && (
-                  <div className="pointer-events-auto shrink-0">
-                    <VerifiedPhotoBadge />
-                  </div>
-                )}
-                <span className="px-2.5 py-1 rounded-full bg-terracotta-500 text-white text-[10px] sm:text-[11px] font-700 uppercase tracking-wider shadow-sm">
-                  {t('photoOfDay')}
-                </span>
-              </div>
+              {/* Top bar: izquierda [Verificado + Foto del día] | derecha [Quiero ir | He estado aquí | Me gusta] */}
+              <div className="absolute top-3 sm:top-4 inset-x-3 sm:inset-x-4 z-30 flex items-start justify-between gap-2 pointer-events-none">
+                <div className="flex items-center gap-2 flex-wrap min-w-0">
+                  {heroVisible.camera_model && (
+                    <div className="pointer-events-auto shrink-0">
+                      <VerifiedPhotoBadge />
+                    </div>
+                  )}
+                  <span className="px-2.5 py-1 rounded-full bg-terracotta-500 text-white text-[10px] sm:text-[11px] font-700 uppercase tracking-wider shadow-sm">
+                    {t('photoOfDay')}
+                  </span>
+                </div>
 
-              {/* Like button */}
-              <button
-                onClick={onHeroLike}
-                aria-label={t('likes')}
-                className="absolute top-3 sm:top-4 right-3 sm:right-4 z-30 p-2 sm:p-2.5 rounded-full bg-black/40 backdrop-blur-md border border-white/20 text-white hover:scale-105 active:scale-95 transition-all shadow-md"
-              >
-                <Heart
-                  className={`w-5 h-5 sm:w-6 sm:h-6 ${heroLiked ? 'fill-red-500 text-red-500' : 'text-white'} ${heroHeart ? 'animate-heartbeat' : ''}`}
-                />
-              </button>
+                <div className="pointer-events-auto shrink-0 flex items-center gap-0.5 px-1.5 h-8 sm:h-9 rounded-full bg-white/85 dark:bg-slate2-900/85 backdrop-blur shadow-md">
+                  {heroVisibleSpot && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          if (!isAuthenticated) { setAuthOpen(true); return; }
+                          toggleSaved(heroVisibleSpot.id);
+                        }}
+                        title={heroIsSaved ? (lang === 'EUS' ? 'Gordeetatik kendu' : 'Quitar de Quiero ir') : (lang === 'EUS' ? 'Joan nahi dut' : 'Quiero ir')}
+                        className={`p-1.5 rounded-full transition-all ${
+                          heroIsSaved
+                            ? 'bg-amber-500/15 text-amber-500 hover:bg-amber-500/25'
+                            : 'text-slate-500 dark:text-slate-300 hover:text-amber-500 hover:bg-amber-500/10'
+                        }`}
+                      >
+                        <Bookmark className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${heroIsSaved ? 'fill-current' : ''}`} />
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          if (!isAuthenticated) { setAuthOpen(true); return; }
+                          const wasVisited = heroIsVisited;
+                          toggleVisited(heroVisibleSpot.id);
+                          if (!wasVisited && !userReviews[heroVisibleSpot.id]) {
+                            setHeroRatingOpen(true);
+                          }
+                        }}
+                        title={heroIsVisited ? (lang === 'EUS' ? 'Hemen izan naiz (Markatuta)' : 'He estado aquí (Visitado)') : (lang === 'EUS' ? 'Hemen izan naiz' : 'He estado aquí')}
+                        className={`p-1 rounded-full transition-all ${
+                          heroIsVisited ? 'hover:scale-110' : 'opacity-65 hover:opacity-100 hover:scale-110'
+                        }`}
+                      >
+                        <ConqueredIcon className="w-4 h-4 sm:w-[18px] sm:h-[18px]" checked={heroIsVisited} />
+                      </button>
+
+                      <span className="w-px h-3.5 bg-slate-300/80 dark:bg-slate-600/80 mx-0.5" aria-hidden="true" />
+                    </>
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={onHeroLike}
+                    aria-label={t('likes')}
+                    className="p-1 sm:p-1.5 rounded-full hover:scale-110 active:scale-95 transition-transform"
+                  >
+                    <Heart
+                      className={`w-4 h-4 sm:w-[18px] sm:h-[18px] ${heroLiked ? 'fill-red-500 text-red-500' : 'text-forest-800 dark:text-sand-100'} ${heroHeart ? 'animate-heartbeat' : ''}`}
+                    />
+                  </button>
+                </div>
+              </div>
 
               <div className="absolute inset-0 flex flex-col justify-end p-4 sm:p-10 text-white">
                 <h1 className="font-display text-2xl sm:text-5xl lg:text-6xl font-700 tracking-tight drop-shadow-lg max-w-3xl leading-tight">
