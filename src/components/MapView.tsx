@@ -179,7 +179,8 @@ function numericBubbleHtml(count: number): string {
 }
 
 export function MapView({ refreshKey }: { refreshKey?: number }) {
-  const { t, lang, focusedSpotId, setFocusedSpotId, focusedAreaBounds, setFocusedAreaBounds, mapLayer, setMapLayer, visitedSpotIds, savedSpotIds, isAuthenticated, setAuthOpen, spotsRefreshKey, toggleVisited, toggleSaved } = useApp();
+  const { t, lang, focusedSpotId, setFocusedSpotId, focusedAreaBounds, setFocusedAreaBounds, mapLayer, setMapLayer, visitedSpotIds, savedSpotIds, isAuthenticated, setAuthOpen, spotsRefreshKey, toggleVisited, toggleSaved, userReviews } = useApp();
+  const [ratingSpot, setRatingSpot] = useState<Spot | null>(null);
   const { spots, loading } = useSpots(refreshKey ?? spotsRefreshKey);
 
   const getSpotRating = (s: Spot) => getOverride(s.id)?.rating ?? s.bayesian_rating;
