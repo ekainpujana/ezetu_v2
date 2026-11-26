@@ -775,12 +775,10 @@ export function MapView({ refreshKey }: { refreshKey?: number }) {
               </div>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-1.5">
-  <span className={`inline-flex items-center justify-center px-1.5 py-0.5 rounded-full font-600 ${cc.bg} ${cc.text} ring-1 ${cc.ring}`}>
-    <CategoryIcon category={s.category} className="w-3.5 h-3.5" />
-  </span>
-  {isVisited && <ConqueredBadge lang={lang} />}
-  {eus && <Ikurrina className="w-3.5 h-2" />}
-</div>
+                  <span className={`inline-flex items-center justify-center px-1.5 py-0.5 rounded-full font-600 ${cc.bg} ${cc.text} ring-1 ${cc.ring}`}>
+                    <CategoryIcon category={s.category} className="w-3.5 h-3.5" />
+                  </span>
+                </div>
                 <h3 className="font-semibold text-sm text-slate-900 dark:text-white truncate mt-1">{eus ? basqueName(s.id, s.name) : s.name}</h3>
                 <p className="text-xs text-slate-600 dark:text-slate-300 truncate flex items-center gap-1">
                   <PlaceBreadcrumb spot={s} />
