@@ -173,7 +173,7 @@ export function SpotDrawer({ spot, allSpots, onClose, onVisitedChange, onWishlis
          <div className="flex items-center gap-2 mb-1.5 flex-wrap">
   <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-600 ${cc.bg} ${cc.text} ring-1 ${cc.ring}`}>
     <CategoryIcon category={spot.category} className="w-3.5 h-3.5" />
-    <span>{t(spot.category === 'city' ? 'cities' : spot.category === 'village' ? 'villages' : 'nature')}</span>
+   <span>{t(spot.category === 'city' ? 'cities' : spot.category === 'village' ? 'villages' : spot.category === 'heritage' ? 'heritage' : 'nature')}</span>
   </span>
   {isEus && (
     <span className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-white/15 backdrop-blur">
