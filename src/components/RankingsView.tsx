@@ -447,19 +447,24 @@ export function RankingsView({ refreshKey }: { refreshKey?: number }) {
           })}
         </div>
         {rankedSpots.length > visibleCount && (
-          <div className="flex justify-center">
-            <button
-              onClick={() => setVisibleCount((c) => c + 15)}
-              className="px-6 py-3 my-8 mx-auto rounded-full bg-emerald-600/10 hover:bg-emerald-600/20 text-emerald-400 border border-emerald-500/30 text-sm font-semibold shadow-lg flex items-center gap-2 transition-all"
-            >
-              ▾ {t('loadMore')} ({visibleCount} / {rankedSpots.length})
-            </button>
-          </div>
-        )}
-        </>
-      )}
-    </div>
-  );
+      <div className="flex justify-center">
+        <button
+          onClick={() => setVisibleCount((c) => c + 15)}
+          className="px-6 py-3 my-8 mx-auto rounded-full bg-emerald-600/10 hover:bg-emerald-600/20 text-emerald-400 border border-emerald-500/30 text-sm font-semibold shadow-lg flex items-center gap-2 transition-all"
+        >
+          ▾ {t('loadMore')} ({visibleCount} / {rankedSpots.length})
+        </button>
+      </div>
+    )}
+    </>
+  )}
+
+  {/* Modal de valoración rápida sin entrar a la ficha */}
+  {ratingSpot && (
+    <QuickRateModal spot={ratingSpot} onClose={() => setRatingSpot(null)} />
+  )}
+</div>
+);
 }
 
 // ---------------------------------------------------------------------------
