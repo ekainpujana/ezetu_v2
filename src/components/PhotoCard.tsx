@@ -17,10 +17,13 @@ export function PhotoCard({ photo, spot, onSpotClick, allPhotos, photoIndex }: {
   allPhotos?: (Photo & { spot?: Spot })[];
   photoIndex?: number;
 }) {
-  const { t, lang, setTab, setPhotographerOpen, openLightbox, likedPhotoIds, toggleLikedPhoto, isAuthenticated, setAuthOpen } = useApp();
+  const { t, lang, setTab, setPhotographerOpen, openLightbox, likedPhotoIds, toggleLikedPhoto, isAuthenticated, setAuthOpen, visitedSpotIds, toggleVisited, isSaved, toggleSaved, userReviews } = useApp();
   const liked = likedPhotoIds.includes(photo.id);
   const [likeCount, setLikeCount] = useState(photo.likes);
   const [heart, setHeart] = useState(false);
+  const [ratingOpen, setRatingOpen] = useState(false);
+  const isVisited = spot ? visitedSpotIds.has(spot.id) : false;
+  const isSavedSpot = spot ? isSaved(spot.id) : false;
 
   const aspect = photo.width / photo.height;
   const isEus = lang === 'EUS' && spot?.euskal_herria;
