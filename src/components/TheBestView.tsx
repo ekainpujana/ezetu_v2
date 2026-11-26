@@ -151,8 +151,9 @@ export function TheBestView() {
   const { t, lang, setTab, setFocusedSpotId, setPhotographerOpen, openLightbox, closeLightbox } = useApp();
   const [period, setPeriod] = useState<AwardPeriod>('month');
   const [selectedStart, setSelectedStart] = useState<Date>(() => lastClosedMonthStart(AWARDS_REFERENCE_DATE));
-  const [awards, setAwards] = useState<PhotoAward[]>([]);
+ const [awards, setAwards] = useState<PhotoAward[]>([]);
   const [loading, setLoading] = useState(true);
+  const [ratingSpot, setRatingSpot] = useState<Spot | null>(null);
 
   useEffect(() => {
     let alive = true;
