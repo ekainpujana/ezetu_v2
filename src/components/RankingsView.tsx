@@ -63,8 +63,9 @@ function rankBadgeClass(rank: number): string {
 }
 
 export function RankingsView({ refreshKey }: { refreshKey?: number }) {
-  const { t, lang, setTab, setFocusedSpotId, setFocusedAreaBounds, rankingsFilter, clearRankingsFilter, isAuthenticated, setAuthOpen, spotsRefreshKey, visitedSpotIds, savedSpotIds, toggleVisited, toggleSaved } = useApp();
+  const { t, lang, setTab, setFocusedSpotId, setFocusedAreaBounds, rankingsFilter, clearRankingsFilter, isAuthenticated, setAuthOpen, spotsRefreshKey, visitedSpotIds, savedSpotIds, toggleVisited, toggleSaved, userReviews } = useApp();
   const { spots, loading } = useSpots(refreshKey ?? spotsRefreshKey);
+  const [ratingSpot, setRatingSpot] = useState<Spot | null>(null);
 
   const getSpotRating = (s: Spot) => getOverride(s.id)?.rating ?? s.bayesian_rating;
   const getSpotReviewsCount = (s: Spot) => getOverride(s.id)?.reviewsCount ?? s.ratings_count;
