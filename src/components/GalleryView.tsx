@@ -119,6 +119,8 @@ const { t, lang, setTab, setFocusedSpotId, setPhotographerOpen, openLightbox, cl
     && !bannedUsers.some((b) => b.replace(/^@/, '').toLowerCase() === hero.author.replace(/^@/, '').toLowerCase())
     ? hero : null;
   const heroVisibleSpot = heroVisible?.spot;
+  const heroIsVisited = heroVisibleSpot ? visitedSpotIds.has(heroVisibleSpot.id) : false;
+  const heroIsSaved = heroVisibleSpot ? isSaved(heroVisibleSpot.id) : false;
 
   const heroLiked = heroVisible ? likedPhotoIds.includes(heroVisible.id) : false;
   const [heroLikeCount, setHeroLikeCount] = useState(heroVisible?.likes ?? 0);
