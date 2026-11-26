@@ -82,10 +82,10 @@ export function PhotoCard({ photo, spot, onSpotClick, allPhotos, photoIndex }: {
         </div>
       )}
 
-      {/* Top-right actions: [Quiero ir | He estado aquí] + Like */}
-      <div className="absolute top-3 right-3 z-10 flex items-center gap-1.5">
+      {/* Top-right unified pill: [Quiero ir | He estado aquí | Me gusta] */}
+      <div className="absolute top-3 right-3 z-10 flex items-center gap-0.5 px-1.5 h-8 rounded-full bg-white/85 dark:bg-slate2-900/85 backdrop-blur shadow-soft">
         {spot && (
-          <div className="flex items-center gap-0.5 px-1 h-8 rounded-full bg-white/85 dark:bg-slate2-900/85 backdrop-blur shadow-soft">
+          <>
             <button
               type="button"
               onClick={(e) => {
@@ -121,13 +121,16 @@ export function PhotoCard({ photo, spot, onSpotClick, allPhotos, photoIndex }: {
             >
               <ConqueredIcon className="w-4 h-4" checked={isVisited} />
             </button>
-          </div>
+
+            <span className="w-px h-3.5 bg-slate-300/80 dark:bg-slate-600/80 mx-0.5" aria-hidden="true" />
+          </>
         )}
 
         <button
+          type="button"
           onClick={onLike}
           aria-label={t('likes')}
-          className="grid place-items-center w-8 h-8 rounded-full bg-white/85 dark:bg-slate2-900/85 backdrop-blur hover:scale-110 active:scale-95 transition-transform shadow-soft"
+          className="p-1 rounded-full hover:scale-110 active:scale-95 transition-transform"
         >
           <Heart
             className={`w-4 h-4 ${liked ? 'text-terracotta-500 fill-terracotta-500' : 'text-forest-800 dark:text-sand-100'} ${heart ? 'animate-heartbeat' : ''}`}
