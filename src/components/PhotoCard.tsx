@@ -1,11 +1,14 @@
 import { useState } from 'react';
-import { Heart, MapPin } from 'lucide-react';
+import { createPortal } from 'react-dom';
+import { Heart, MapPin, Bookmark } from 'lucide-react';
 import type { Photo, Spot } from '@/lib/types';
 import { useApp } from '@/lib/app-context';
 import { formatLikes, basqueName } from '@/lib/utils';
 import { VerifiedPhotoBadge } from '@/components/VerifiedPhotoBadge';
 import { ProtectedPhoto } from '@/components/ProtectedPhoto';
 import { PlaceBreadcrumb } from '@/components/PlaceBreadcrumb';
+import { ConqueredIcon } from '@/components/ConqueredBadge';
+import { QuickRateModal } from '@/components/QuickRateModal';
 
 export function PhotoCard({ photo, spot, onSpotClick, allPhotos, photoIndex }: {
   photo: Photo;
