@@ -188,7 +188,7 @@ export function MapView({ refreshKey }: { refreshKey?: number }) {
 
   const [selected, setSelected] = useState<SpotWithRelations | null>(null);
   const [hovered, setHovered] = useState<string | null>(null);
-  const [categoryFilter, setCategoryFilter] = useState<'all' | 'city' | 'village' | 'nature'>('all');
+ const [categoryFilter, setCategoryFilter] = useState<'all' | 'city' | 'village' | 'nature' | 'heritage'>('all');
   const [boundsVersion, setBoundsVersion] = useState(0);
   const [pinMode, setPinMode] = useState<PinMode>('flags');
   const [visibleMapCount, setVisibleMapCount] = useState(12);
