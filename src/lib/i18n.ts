@@ -35,6 +35,8 @@ const es: Dict = {
   cities: 'Ciudades',
   villages: 'Pueblos con Encanto',
   nature: 'Naturaleza',
+  heritage: 'Patrimonio',
+  heritageVisited: 'Lugares Históricos',
   likes: 'Me gusta',
   visited: 'Ya he estado aquí',
   saveList: 'Quiero ir',
