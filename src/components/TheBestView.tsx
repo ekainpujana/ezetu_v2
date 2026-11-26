@@ -78,6 +78,46 @@ function PodiumCard({ award, lang, onOpenPhoto, onOpenPlace, onOpenPhotographer,
       <div className="absolute top-3 left-3 grid place-items-center w-10 h-10 rounded-full bg-white/90 dark:bg-slate2-900/90 backdrop-blur shadow-soft pointer-events-none">
         <MedalBadge rank={rank} />
       </div>
+
+      {spot && (
+        <div className="absolute top-3 right-3 z-20 flex items-center gap-0.5 px-1 h-8 rounded-full bg-white/90 dark:bg-slate2-900/90 backdrop-blur shadow-soft">
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              if (!isAuthenticated) { setAuthOpen(true); return; }
+              toggleSaved(spot.id);
+            }}
+            title={isSavedSpot ? (lang === 'EUS' ? 'Gordeetatik kendu' : 'Quitar de Quiero ir') : (lang === 'EUS' ? 'Joan nahi dut' : 'Quiero ir')}
+            className={`p-1.5 rounded-full transition-all ${
+              isSavedSpot
+                ? 'bg-amber-500/15 text-amber-500 hover:bg-amber-500/25'
+                : 'text-slate-500 dark:text-slate-300 hover:text-amber-500 hover:bg-amber-500/10'
+            }`}
+          >
+            <Bookmark className={`w-3.5 h-3.5 ${isSavedSpot ? 'fill-current' : ''}`} />
+          </button>
+
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              if (!isAuthenticated) { setAuthOpen(true); return; }
+              const wasVisited = isVisited;
+              toggleVisited(spot.id);
+              if (!wasVisited && !userReviews[spot.id]) {
+                onQuickRate(spot);
+              }
+            }}
+            title={isVisited ? (lang === 'EUS' ? 'Hemen izan naiz (Markatuta)' : 'He estado aquí (Visitado)') : (lang === 'EUS' ? 'Hemen izan naiz' : 'He estado aquí')}
+            className={`p-1 rounded-full transition-all ${
+              isVisited ? 'hover:scale-110' : 'opacity-65 hover:opacity-100 hover:scale-110'
+            }`}
+          >
+            <ConqueredIcon className="w-4 h-4" checked={isVisited} />
+          </button>
+        </div>
+      )}
      <div className="absolute bottom-0 inset-x-0 p-4 text-white pointer-events-none">
         {spot && (
           <button onClick={() => onOpenPlace(spot)} className="block text-left w-full pointer-events-auto">
