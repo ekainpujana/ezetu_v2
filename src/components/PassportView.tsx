@@ -194,6 +194,7 @@ const heritageVisited = visitedSpots.filter((s) => s.category === 'heritage').le
     alma: villagesVisited,
     hiritarra: citiesVisited,
     naturazalea: natureVisited,
+    ondarezalea: heritageVisited,
     kartografoa: pioneerCount,
     ojo: ownPhotos.length,
     guia: reviewedSpots.length,
