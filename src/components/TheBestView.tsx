@@ -300,12 +300,17 @@ export function TheBestView() {
                     onOpenPhoto={openPodiumPhoto}
                     onOpenPlace={(spot) => { setFocusedSpotId(spot.id); setTab('map'); }}
                     onOpenPhotographer={(author) => setPhotographerOpen(author)}
+                    onQuickRate={setRatingSpot}
                   />
                 )}
               </div>
             );
           })}
         </div>
+      )}
+
+      {ratingSpot && (
+        <QuickRateModal spot={ratingSpot} onClose={() => setRatingSpot(null)} />
       )}
     </div>
   );
