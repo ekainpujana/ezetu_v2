@@ -11,6 +11,7 @@ import { ProtectedPhoto } from './ProtectedPhoto';
 import { PlaceBreadcrumb } from './PlaceBreadcrumb';
 import { CategoryIcon } from './CategoryIcon';
 import { ConqueredBadge, ConqueredIcon } from './ConqueredBadge';
+import { QuickRateModal } from './QuickRateModal';
 
 function norm(s: string): string {
   return s.trim().toLowerCase();
