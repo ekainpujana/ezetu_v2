@@ -426,7 +426,11 @@ const { t, lang, setTab, setFocusedSpotId, setPhotographerOpen, openLightbox, cl
 )}
         </>
       )}
-      </>
+     </>
+      )}
+
+      {heroRatingOpen && heroVisibleSpot && (
+        <QuickRateModal spot={heroVisibleSpot} onClose={() => setHeroRatingOpen(false)} />
       )}
     </div>
   );
