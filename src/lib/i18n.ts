@@ -1426,6 +1426,8 @@ const pt: Dict = {
   cities: 'Cidades',
   villages: 'Aldeias com Encanto',
   nature: 'Natureza',
+  heritage: 'Património',
+  heritageVisited: 'Locais Históricos',
   likes: 'gostos',
   visited: 'Já estive aqui',
   saveList: 'Quero ir',
