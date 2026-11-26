@@ -1,4 +1,4 @@
-import { Home, Building, Mountain, MapPin, Camera, Compass } from 'lucide-react';
+import { Home, Building, Mountain, MapPin, Camera, Compass, Landmark } from 'lucide-react';
 import { AnimatedBar } from './AnimatedBar';
 import { RETOS, type RetoId, type Tier } from '@/lib/passport-progress';
 import { type PassportKey, type PassportT } from '@/lib/passport-strings';
@@ -13,6 +13,7 @@ const ICONS: Record<RetoId, typeof Home> = {
   alma: Home,
   hiritarra: Building,
   naturazalea: Mountain,
+  ondarezalea: Landmark,
   kartografoa: MapPin,
   ojo: Camera,
   guia: Compass,
@@ -22,6 +23,7 @@ const COPY_KEYS: Record<RetoId, { name: PassportKey; desc: PassportKey }> = {
   alma: { name: 'retoName_alma', desc: 'retoDesc_alma' },
   hiritarra: { name: 'retoName_hiritarra', desc: 'retoDesc_hiritarra' },
   naturazalea: { name: 'retoName_naturazalea', desc: 'retoDesc_naturazalea' },
+  ondarezalea: { name: 'retoName_ondarezalea', desc: 'retoDesc_ondarezalea' },
   kartografoa: { name: 'retoName_kartografoa', desc: 'retoDesc_kartografoa' },
   ojo: { name: 'retoName_ojo', desc: 'retoDesc_ojo' },
   guia: { name: 'retoName_guia', desc: 'retoDesc_guia' },
