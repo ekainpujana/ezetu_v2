@@ -340,7 +340,7 @@ export function RankingsView({ refreshKey }: { refreshKey?: number }) {
                       <Bookmark className={`w-3.5 h-3.5 ${isSaved ? 'fill-current' : ''}`} />
                     </button>
 
-                    {/* Botón rápido: He estado aquí (Sello oficial azul) */}
+                   {/* Botón rápido: He estado aquí (Sello oficial azul) */}
                     <button
                       type="button"
                       onClick={(e) => {
@@ -357,6 +357,33 @@ export function RankingsView({ refreshKey }: { refreshKey?: number }) {
                     >
                       <ConqueredIcon className="w-4 h-4" checked={isVisited} />
                     </button>
+
+                    {/* Botón rápido: Valorar / Re-valorar */}
+                    {(() => {
+                      const isReviewed = Boolean(userReviews[s.id]);
+                      return (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            if (!isAuthenticated) { setAuthOpen(true); return; }
+                            setRatingSpot(s);
+                          }}
+                          title={
+                            isReviewed
+                              ? (lang === 'EUS' ? 'Lekua baloratuta (aldatu)' : lang === 'PT' ? 'Local avaliado (alterar)' : 'Lugar valorado (modificar)')
+                              : (lang === 'EUS' ? 'Baloratu leku hau' : lang === 'PT' ? 'Avaliar este local' : 'Valorar este lugar')
+                          }
+                          className={`p-1 rounded-full transition-all ${
+                            isReviewed
+                              ? 'text-amber-400 hover:scale-110 hover:bg-amber-400/10'
+                              : 'text-slate-400 hover:text-amber-400 hover:bg-amber-400/10 opacity-50 hover:opacity-100 hover:scale-110'
+                          }`}
+                        >
+                          <Star className={`w-3.5 h-3.5 ${isReviewed ? 'fill-amber-400 text-amber-400' : ''}`} />
+                        </button>
+                      );
+                    })()}
                   </div>
                 )}
 
