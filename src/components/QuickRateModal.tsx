@@ -4,7 +4,7 @@ import { useApp } from '@/lib/app-context';
 import type { Spot } from '@/lib/types';
 import { categoryColor, basqueName } from '@/lib/utils';
 import { getOverride, saveRatingOverride } from '@/lib/rating-overrides';
-import { criterionName, type CriterionIndex } from '@/lib/ratings-i18n';
+import { criterionName, criterionTooltip, type CriterionIndex } from '@/lib/ratings-i18n';
 import { CategoryIcon } from './CategoryIcon';
 
 interface QuickRateModalProps {
