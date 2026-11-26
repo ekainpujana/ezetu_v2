@@ -100,6 +100,7 @@ const STRINGS = {
   filterCities: { es: 'Ciudades', eu: 'Hiriak', en: 'Cities', pt: 'Cidades' },
   filterVillages: { es: 'Pueblos', eu: 'Herriak', en: 'Villages', pt: 'Aldeias' },
   filterNature: { es: 'Naturaleza', eu: 'Natura', en: 'Nature', pt: 'Natureza' },
+  filterHeritage: { es: 'Patrimonio', eu: 'Ondarea', en: 'Heritage', pt: 'Património' },
   viewOnMapBtn: { es: 'Ver en el mapa', eu: 'Ikusi mapan', en: 'View on map', pt: 'Ver no mapa' },
   emptySpots: { es: 'Aún no has visitado ningún rincón', eu: 'Oraindik ez duzu lekurik bisitatu', en: 'You have not visited any spots yet', pt: 'Ainda não visitaste nenhum recanto' },
   noMatches: { es: 'No hay rincones en esta categoría', eu: 'Kategoria honetan ez dago lekurik', en: 'No spots in this category', pt: 'Não há recantos nesta categoria' },
