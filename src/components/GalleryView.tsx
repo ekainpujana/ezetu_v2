@@ -50,7 +50,7 @@ const MANIFESTO_TEXT: Record<string, string> = {
   PT: 'Conhece o mundo tal como é',
 };
 
-const CATEGORIES: EzetuCategory[] = ['all', 'city', 'village', 'nature'];
+const CATEGORIES: EzetuCategory[] = ['all', 'city', 'village', 'nature', 'heritage'];
 
 function getTrendingScore(p: Photo & { spot?: Spot }): number {
   const hours = Math.max(0, (Date.now() - new Date(p.created_at || p.device_id || Date.now()).getTime()) / 3600000);
