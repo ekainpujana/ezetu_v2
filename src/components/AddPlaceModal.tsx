@@ -50,6 +50,24 @@ export function AddPlaceModal({ onClose, onCreated, withPhoto = false }: { onClo
   };
 
   const selectPlace = (p: AutocompletePlace) => {
+    // Escudo anti-macrozonas: si es un parque amplio o comarca, no permite registrarlo como punto único
+    if (isBroadAreaName(p.name)) {
+      const broadMatch = broadResults.find((b) => b.name.toLowerCase().includes(p.name.toLowerCase()))
+        || searchBroadRegions(p.name)[0];
+      if (broadMatch) {
+        selectBroadRegion(broadMatch);
+        return;
+      }
+      setSelectedBroad({
+        id: 'broad-warning',
+        name: p.name,
+        country: p.country,
+        country_code: p.country_code,
+        sub_spots: [],
+      });
+      return;
+    }
+
     setSelected(p);
     setSelectedBroad(null);
     setCategory(p.category_hint);
