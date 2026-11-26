@@ -372,7 +372,7 @@ export function RankingsView({ refreshKey }: { refreshKey?: number }) {
                   <div className="flex items-center gap-1.5 flex-wrap">
   <span className={`inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded-full font-600 ${cc.bg} ${cc.text} ring-1 ${cc.ring}`}>
     <CategoryIcon category={s.category} className="w-3 h-3" />
-    <span>{t(s.category === 'city' ? 'cities' : s.category === 'village' ? 'villages' : 'nature')}</span>
+    <span>{t(s.category === 'city' ? 'cities' : s.category === 'village' ? 'villages' : s.category === 'heritage' ? 'heritage' : 'nature')}</span>
   </span>
 
   {/* Sello 1A azul con tooltip al pasar el ratón */}
