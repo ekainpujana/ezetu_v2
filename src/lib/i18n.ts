@@ -276,6 +276,8 @@ const en: Dict = {
   cities: 'Cities',
   villages: 'Charming Villages',
   nature: 'Nature',
+  heritage: 'Heritage',
+  heritageVisited: 'Heritage Sites',
   likes: 'likes',
   visited: "I've been here",
   saveList: 'Want to go',
