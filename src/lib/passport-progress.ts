@@ -57,7 +57,7 @@ export function levelProgress(xp: number): LevelProgress {
   };
 }
 
-export type RetoId = 'alma' | 'hiritarra' | 'naturazalea' | 'kartografoa' | 'ojo' | 'guia';
+export type RetoId = 'alma' | 'hiritarra' | 'naturazalea' | 'ondarezalea' | 'kartografoa' | 'ojo' | 'guia';
 export type RetoTier = 'none' | 'bronze' | 'silver' | 'gold' | 'platinum' | 'legend';
 export type Tier = 0 | 1 | 2 | 3 | 4 | 5;
 
