@@ -1,4 +1,4 @@
-export type Category = 'city' | 'village' | 'nature';
+export type Category = 'city' | 'village' | 'nature' | 'heritage';
 export type Season = 'spring' | 'summer' | 'autumn' | 'winter';
 export type TimeFilter = 'trending' | 'today' | 'week' | 'month' | 'historic' | 'new';
 export type LangCode = 'EUS' | 'ES' | 'EN' | 'FR' | 'DE' | 'IT' | 'PT';
