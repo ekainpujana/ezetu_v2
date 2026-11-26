@@ -169,8 +169,9 @@ export function PassportView({ refreshKey }: { refreshKey?: number }) {
   const conquest = useMemo(() => buildConquest(passLang, visitedSpots), [passLang, visitedSpots]);
 
   const villagesVisited = visitedSpots.filter((s) => s.category === 'village').length;
-  const citiesVisited = visitedSpots.filter((s) => s.category === 'city').length;
-  const natureVisited = visitedSpots.filter((s) => s.category === 'nature').length;
+const citiesVisited = visitedSpots.filter((s) => s.category === 'city').length;
+const natureVisited = visitedSpots.filter((s) => s.category === 'nature').length;
+const heritageVisited = visitedSpots.filter((s) => s.category === 'heritage').length;
   const pioneerCount = pioneerIds.length;
   const totalLikes = useMemo(() => ownPhotos.reduce((sum, p) => sum + p.likes, 0), [ownPhotos]);
 
