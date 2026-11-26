@@ -72,6 +72,19 @@ export function CategoryIcon({ category, className = 'w-4 h-4', variant = 'duoto
     );
   }
 
+  if (category === 'heritage') {
+    const colorCls = isMono ? '' : 'text-[#6366F1] dark:text-indigo-400';
+    return (
+      <svg viewBox="0 0 24 24" fill="none" className={`${colorCls} ${className} shrink-0`.trim()} aria-hidden="true">
+        <path d="M2.5 21h19M4 18h16" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+        <path d="M6 10v8M10 10v8M14 10v8M18 10v8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+        <path d="M3.5 10h17" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+        <path d="M3.5 10 12 4l8.5 6H3.5Z" fill="currentColor" fillOpacity={fillOpacity} stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+        <circle cx="12" cy="7.5" r="1.5" fill={brandDot} />
+      </svg>
+    );
+  }
+
   const colorCls = isMono ? '' : 'text-[#0284C7] dark:text-sky-400';
   return (
     <svg viewBox="0 0 24 24" fill="none" className={`${colorCls} ${className} shrink-0`.trim()} aria-hidden="true">
