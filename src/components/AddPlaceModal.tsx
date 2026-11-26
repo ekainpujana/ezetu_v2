@@ -9,6 +9,17 @@ import { CategoryIcon } from './CategoryIcon';
 import type { Category } from '@/lib/types';
 import { criterionName, criterionTooltip, generalTitle, generalQuestion, type CriterionIndex } from '@/lib/ratings-i18n';
 
+const BROAD_KEYWORDS = [
+  'parque natural', 'parque nacional', 'reserva de la biosfera',
+  'cabo de gata', 'bardenas reales', 'bardenas', 'sierra nevada', 'pirineos', 'pirinioak',
+  'costa brava', 'costa amalfitana', 'selva negra', 'toscana', 'dolomiti', 'dolomitas',
+  'val d\'orcia', 'archipiélago', 'islas '
+];
+
+function isBroadAreaName(name: string): boolean {
+  const lower = (name || '').toLowerCase();
+  return BROAD_KEYWORDS.some((kw) => lower.includes(kw));
+}
 export function AddPlaceModal({ onClose, onCreated, withPhoto = false }: { onClose: () => void; onCreated: () => void; withPhoto?: boolean }) {
   const { t, lang, prefilledComarca } = useApp();
   const maxStep = withPhoto ? 4 : 3;
