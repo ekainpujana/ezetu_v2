@@ -974,6 +974,8 @@ const de: Dict = {
   cities: 'Städte',
   villages: 'Bilderbuchdörfer',
   nature: 'Natur',
+  heritage: 'Kulturerbe',
+  heritageVisited: 'Historische Orte',
   likes: 'Gefällt mir',
   visited: 'Ich war schon hier',
   saveList: 'Möchte ich hin',
