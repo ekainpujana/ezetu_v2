@@ -17,6 +17,7 @@ import { Ikurrina } from './Ikurrina';
 import { flagPinHtml } from './FlagIcon';
 import { CategoryIcon, categoryPinSvg } from './CategoryIcon';
 import { getConqueredIconHtml, ConqueredBadge, ConqueredIcon } from './ConqueredBadge';
+import { QuickRateModal } from './QuickRateModal';
 
 try {
   delete (L.Icon.Default.prototype as unknown as { _getIconUrl: unknown })._getIconUrl;
