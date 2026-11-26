@@ -310,25 +310,29 @@ export function AddPlaceModal({ onClose, onCreated, withPhoto = false }: { onClo
                 </div>
               </div>
 
-              <div>
+             <div>
                 <label className="text-xs font-600 text-forest-700/70 dark:text-sand-300/70 uppercase tracking-wider">{t('selectCategory')}</label>
-                <div className="grid grid-cols-3 gap-2 mt-2">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-2">
                   {([
                     { id: 'city', label: t('cities') },
                     { id: 'village', label: t('villages') },
                     { id: 'nature', label: t('nature') },
+                    { id: 'heritage', label: t('heritage') },
                   ] as const).map((c) => (
                     <button
                       key={c.id}
+                      type="button"
                       onClick={() => setCategory(c.id)}
-                      className={`flex flex-col items-center gap-1.5 py-4 rounded-2xl border-2 transition-all ${
+                      className={`flex flex-col items-center justify-center gap-1.5 py-3 sm:py-4 px-2 rounded-2xl border-2 transition-all cursor-pointer ${
                         category === c.id
-                          ? 'border-terracotta-400 bg-terracotta-50 dark:bg-terracotta-900/20 text-terracotta-700 dark:text-terracotta-300'
+                          ? c.id === 'heritage'
+                            ? 'border-indigo-400 bg-indigo-50 dark:bg-indigo-950/30 text-indigo-700 dark:text-indigo-300 shadow-sm'
+                            : 'border-terracotta-400 bg-terracotta-50 dark:bg-terracotta-900/20 text-terracotta-700 dark:text-terracotta-300 shadow-sm'
                           : 'border-forest-100 dark:border-slate2-800 bg-white dark:bg-slate2-850 text-forest-700/70 dark:text-sand-300/70 hover:border-forest-300'
                       }`}
                     >
                       <CategoryIcon category={c.id} className="w-6 h-6" />
-                      <span className="text-xs font-600">{c.label}</span>
+                      <span className="text-xs font-600 text-center leading-tight">{c.label}</span>
                     </button>
                   ))}
                 </div>
