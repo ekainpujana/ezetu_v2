@@ -82,16 +82,58 @@ export function PhotoCard({ photo, spot, onSpotClick, allPhotos, photoIndex }: {
         </div>
       )}
 
-      {/* Like button top-right */}
-      <button
-        onClick={onLike}
-        aria-label={t('likes')}
-        className="absolute top-3 right-3 grid place-items-center w-9 h-9 rounded-full bg-white/85 dark:bg-slate2-900/85 backdrop-blur hover:scale-110 active:scale-95 transition-transform"
-      >
-        <Heart
-          className={`w-4 h-4 ${liked ? 'text-terracotta-500 fill-terracotta-500' : 'text-forest-800 dark:text-sand-100'} ${heart ? 'animate-heartbeat' : ''}`}
-        />
-      </button>
+      {/* Top-right actions: [Quiero ir | He estado aquí] + Like */}
+      <div className="absolute top-3 right-3 z-10 flex items-center gap-1.5">
+        {spot && (
+          <div className="flex items-center gap-0.5 px-1 h-8 rounded-full bg-white/85 dark:bg-slate2-900/85 backdrop-blur shadow-soft">
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                if (!isAuthenticated) { setAuthOpen(true); return; }
+                toggleSaved(spot.id);
+              }}
+              title={isSavedSpot ? (lang === 'EUS' ? 'Gordeetatik kendu' : 'Quitar de Quiero ir') : (lang === 'EUS' ? 'Joan nahi dut' : 'Quiero ir')}
+              className={`p-1.5 rounded-full transition-all ${
+                isSavedSpot
+                  ? 'bg-amber-500/15 text-amber-500 hover:bg-amber-500/25'
+                  : 'text-slate-500 dark:text-slate-300 hover:text-amber-500 hover:bg-amber-500/10'
+              }`}
+            >
+              <Bookmark className={`w-3.5 h-3.5 ${isSavedSpot ? 'fill-current' : ''}`} />
+            </button>
+
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                if (!isAuthenticated) { setAuthOpen(true); return; }
+                const wasVisited = isVisited;
+                toggleVisited(spot.id);
+                if (!wasVisited && !userReviews[spot.id]) {
+                  setRatingOpen(true);
+                }
+              }}
+              title={isVisited ? (lang === 'EUS' ? 'Hemen izan naiz (Markatuta)' : 'He estado aquí (Visitado)') : (lang === 'EUS' ? 'Hemen izan naiz' : 'He estado aquí')}
+              className={`p-1 rounded-full transition-all ${
+                isVisited ? 'hover:scale-110' : 'opacity-65 hover:opacity-100 hover:scale-110'
+              }`}
+            >
+              <ConqueredIcon className="w-4 h-4" checked={isVisited} />
+            </button>
+          </div>
+        )}
+
+        <button
+          onClick={onLike}
+          aria-label={t('likes')}
+          className="grid place-items-center w-8 h-8 rounded-full bg-white/85 dark:bg-slate2-900/85 backdrop-blur hover:scale-110 active:scale-95 transition-transform shadow-soft"
+        >
+          <Heart
+            className={`w-4 h-4 ${liked ? 'text-terracotta-500 fill-terracotta-500' : 'text-forest-800 dark:text-sand-100'} ${heart ? 'animate-heartbeat' : ''}`}
+          />
+        </button>
+      </div>
 
       {/* Bottom info */}
       <figcaption className="absolute bottom-0 inset-x-0 p-3.5 text-white">
