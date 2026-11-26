@@ -518,6 +518,8 @@ const eus: Dict = {
   cities: 'Hiriak',
   villages: 'Herri Xarmagarriak',
   nature: 'Natura',
+  heritage: 'Ondarea',
+  heritageVisited: 'Ondare Lekuak',
   likes: 'atsegin',
   visited: 'Hemen izan naiz',
   saveList: 'Joan nahi dut',
