@@ -1200,6 +1200,8 @@ const it: Dict = {
   cities: 'Città',
   villages: 'Borghi Incantevoli',
   nature: 'Natura',
+  heritage: 'Patrimonio',
+  heritageVisited: 'Siti Storici',
   likes: 'mi piace',
   visited: 'Ci sono già stato',
   saveList: 'Vorrei andare',
