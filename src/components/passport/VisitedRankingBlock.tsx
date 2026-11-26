@@ -20,11 +20,12 @@ interface VisitedRankingBlockProps {
   onViewOnMap: (spot: Spot) => void;
 }
 
-const FILTERS: { id: CatFilter; labelKey: 'filterAll' | 'filterCities' | 'filterVillages' | 'filterNature' }[] = [
+const FILTERS: { id: CatFilter; labelKey: 'filterAll' | 'filterCities' | 'filterVillages' | 'filterNature' | 'filterHeritage' }[] = [
   { id: 'all', labelKey: 'filterAll' },
   { id: 'city', labelKey: 'filterCities' },
   { id: 'village', labelKey: 'filterVillages' },
   { id: 'nature', labelKey: 'filterNature' },
+  { id: 'heritage', labelKey: 'filterHeritage' },
 ];
 
 export function VisitedRankingBlock({ t, items, onViewOnMap }: VisitedRankingBlockProps) {
