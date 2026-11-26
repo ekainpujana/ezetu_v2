@@ -998,7 +998,7 @@ export function MapView({ refreshKey }: { refreshKey?: number }) {
           </div>
 
           {/* Scrollable List or Spot Detail */}
-          <div
+         <div
             ref={panelScrollRef}
             className={`flex-1 min-h-0 overflow-y-auto overscroll-contain ${
               sheetSnap === 'collapsed' ? 'hidden' : 'block'
@@ -1007,6 +1007,10 @@ export function MapView({ refreshKey }: { refreshKey?: number }) {
             {panelBody}
           </div>
         </div>
+      )}
+
+      {ratingSpot && (
+        <QuickRateModal spot={ratingSpot} onClose={() => setRatingSpot(null)} />
       )}
     </div>
   );
