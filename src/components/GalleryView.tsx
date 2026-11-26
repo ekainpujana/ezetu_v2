@@ -324,7 +324,7 @@ const { t, lang, setTab, setFocusedSpotId, setPhotographerOpen, openLightbox, cl
                     }`}
                   >
                     <CategoryIcon category={c} variant={active ? 'mono' : 'duotone'} className="w-3.5 h-3.5" />
-                    <span>{c === 'all' ? t('all') : c === 'city' ? t('cities') : c === 'village' ? t('villages') : t('nature')}</span>
+                    <span>{c === 'all' ? t('all') : c === 'city' ? t('cities') : c === 'village' ? t('villages') : c === 'heritage' ? t('heritage') : t('nature')}</span>
                     {cc && null}
                   </button>
                 );
