@@ -21,6 +21,7 @@ interface PodiumCardProps {
   onOpenPhoto: (award: PhotoAward) => void;
   onOpenPlace: (spot: Spot) => void;
   onOpenPhotographer: (author: string) => void;
+  onQuickRate: (spot: Spot) => void;
 }
 
 function MedalBadge({ rank }: { rank: number }) {
