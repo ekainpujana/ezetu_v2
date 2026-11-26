@@ -28,6 +28,7 @@ export function QuickRateModal({ spot, onClose }: QuickRateModalProps) {
     tranquility: existingOverride?.userVote?.tranquility ?? 0,
     accessibility: existingOverride?.userVote?.accessibility ?? 0,
   });
+  const [openTip, setOpenTip] = useState<number | null>(null);
 
   const isEus = lang === 'EUS' && spot.euskal_herria;
   const displayName = isEus ? basqueName(spot.id, spot.name) : spot.name;
