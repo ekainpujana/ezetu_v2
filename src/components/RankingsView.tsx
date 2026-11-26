@@ -236,24 +236,24 @@ export function RankingsView({ refreshKey }: { refreshKey?: number }) {
           </div>
 
           <div className="flex flex-wrap items-center gap-1.5">
-            {(['all', 'city', 'village', 'nature'] as const).map((c) => {
-              const active = categoryFilter === c;
-              return (
-                <button
-                  key={c}
-                  onClick={() => setCategoryFilter(c)}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-600 transition-all ${
-                    active
-                      ? 'bg-forest-600 text-white shadow-soft'
-                      : 'bg-white dark:bg-slate2-900 text-forest-700/70 dark:text-sand-300/70 border border-forest-100 dark:border-slate2-800 hover:border-terracotta-300'
-                  }`}
-                >
-                  <CategoryIcon category={c} variant={active ? 'mono' : 'duotone'} className="w-3.5 h-3.5" />
-                  <span>{c === 'all' ? t('all') : c === 'city' ? t('cities') : c === 'village' ? t('villages') : t('nature')}</span>
-                </button>
-              );
-            })}
-          </div>
+              {(['all', 'city', 'village', 'nature', 'heritage'] as const).map((c) => {
+                const active = categoryFilter === c;
+                return (
+                  <button
+                    key={c}
+                    onClick={() => setCategoryFilter(c)}
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-600 transition-all ${
+                      active
+                        ? 'bg-forest-600 text-white shadow-soft'
+                        : 'bg-white dark:bg-slate2-900 text-forest-700/70 dark:text-sand-300/70 border border-forest-100 dark:border-slate2-800 hover:border-terracotta-300'
+                    }`}
+                  >
+                    <CategoryIcon category={c} variant={active ? 'mono' : 'duotone'} className="w-3.5 h-3.5" />
+                    <span>{c === 'all' ? t('all') : c === 'city' ? t('cities') : c === 'village' ? t('villages') : c === 'heritage' ? t('heritage') : t('nature')}</span>
+                  </button>
+                );
+              })}
+            </div>
         </div>
       </div>
 
