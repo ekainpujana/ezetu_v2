@@ -43,6 +43,7 @@ const CAT_COLORS: Record<string, string> = {
   nature: '#16a34a',
   village: '#92400e',
   city: '#64748b',
+  heritage: '#6366f1',
 };
 
 
