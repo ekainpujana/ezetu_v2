@@ -583,7 +583,7 @@ export function MapView({ refreshKey }: { refreshKey?: number }) {
           {/* Categories + Quick layer toggles (wrap cleanly on mobile & desktop) */}
           <div className="flex flex-col gap-1.5 md:mt-2">
             <div className="flex flex-wrap items-center gap-1.5">
-              {(['all', 'city', 'village', 'nature'] as const).map((c) => {
+              {(['all', 'city', 'village', 'nature', 'heritage'] as const).map((c) => {
                 const active = categoryFilter === c;
                 return (
                   <button
@@ -594,7 +594,7 @@ export function MapView({ refreshKey }: { refreshKey?: number }) {
                     }`}
                   >
                     <CategoryIcon category={c} variant={active ? 'mono' : 'duotone'} className="w-3.5 h-3.5" />
-                    <span>{c === 'all' ? t('all') : c === 'city' ? t('cities') : c === 'village' ? t('villages') : t('nature')}</span>
+                    <span>{c === 'all' ? t('all') : c === 'city' ? t('cities') : c === 'village' ? t('villages') : c === 'heritage' ? t('heritage') : t('nature')}</span>
                   </button>
                 );
               })}
