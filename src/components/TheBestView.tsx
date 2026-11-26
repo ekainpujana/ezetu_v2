@@ -11,6 +11,8 @@ import {
 import { Ikurrina } from './Ikurrina';
 import { ProtectedPhoto } from './ProtectedPhoto';
 import { PlaceBreadcrumb } from './PlaceBreadcrumb';
+import { ConqueredIcon } from './ConqueredBadge';
+import { QuickRateModal } from './QuickRateModal';
 import type { AwardPeriod, LangCode, PhotoAward, Spot } from '@/lib/types';
 
 interface PodiumCardProps {
