@@ -72,6 +72,7 @@ export const RETOS: RetoDef[] = [
   { id: 'alma', thresholds: [15, 60, 200, 500, 1000] },
   { id: 'hiritarra', thresholds: [5, 20, 75, 200, 500] },
   { id: 'naturazalea', thresholds: [10, 40, 150, 400, 1000] },
+  { id: 'ondarezalea', thresholds: [10, 40, 150, 400, 1000] },
   { id: 'kartografoa', thresholds: [3, 15, 50, 150, 300] },
   { id: 'ojo', thresholds: [10, 50, 150, 450, 1000] },
   { id: 'guia', thresholds: [10, 50, 200, 600, 1500] },
