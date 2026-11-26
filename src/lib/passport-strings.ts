@@ -63,6 +63,8 @@ const STRINGS = {
   retoDesc_hiritarra: { es: 'Ciudades', eu: 'Hiriak', en: 'Cities', pt: 'Cidades' },
   retoName_naturazalea: { es: 'Amante de la Naturaleza', eu: 'Naturazalea', en: 'Nature Lover', pt: 'Amante da Natureza' },
   retoDesc_naturazalea: { es: 'Parajes naturales', eu: 'Natura-parajeak', en: 'Nature spots', pt: 'Paragens naturais' },
+  retoName_ondarezalea: { es: 'Guardián del Patrimonio', eu: 'Ondarezalea', en: 'Heritage Guardian', pt: 'Guardião do Património' },
+  retoDesc_ondarezalea: { es: 'Lugares históricos', eu: 'Ondare-lekuak', en: 'Heritage sites', pt: 'Locais históricos' },
   retoName_kartografoa: { es: 'El Cartógrafo', eu: 'Kartografoa', en: 'Cartographer', pt: 'O Cartógrafo' },
   retoDesc_kartografoa: { es: 'Nuevos rincones registrados', eu: 'Erregistratutako leku berriak', en: 'New spots registered', pt: 'Novos recantos registados' },
   retoName_ojo: { es: 'Ojo de Fotógrafo', eu: 'Argazkilariaren begia', en: 'Photographer Eye', pt: 'Olho de Fotógrafo' },
