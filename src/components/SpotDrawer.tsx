@@ -266,12 +266,14 @@ export function SpotDrawer({ spot, allSpots, onClose, onVisitedChange, onWishlis
           </button>
           <button
             onClick={handleToggleSaved}
-            className={`flex items-center justify-center gap-2 px-4 py-3 rounded-2xl font-600 text-sm transition-colors ${
-              isSavedSpot ? 'bg-terracotta-500 text-white shadow-soft' : 'bg-white dark:bg-slate2-850 border border-terracotta-200 dark:border-slate2-800 text-terracotta-700 dark:text-terracotta-300 hover:border-terracotta-400'
+            className={`flex items-center justify-center gap-2.5 px-3 sm:px-4 py-3 rounded-2xl font-600 text-sm transition-all ${
+              isSavedSpot
+                ? 'bg-emerald-50 dark:bg-slate2-850 border-2 border-emerald-500 dark:border-emerald-400 text-emerald-700 dark:text-emerald-300 shadow-soft hover:bg-emerald-100/70 dark:hover:bg-slate2-800'
+                : 'bg-white dark:bg-slate2-850 border border-forest-200 dark:border-slate2-800 text-forest-800 dark:text-sand-100 hover:border-emerald-500/50 hover:shadow-soft'
             }`}
           >
-            <Bookmark className={`w-4 h-4 ${isSavedSpot ? 'fill-white' : ''}`} />
-            {isSavedSpot ? t('saveListActive') : t('saveList')}
+            <WishlistIcon className="w-5 h-5" checked={isSavedSpot} />
+            <span>{isSavedSpot ? t('saveListActive') : t('saveList')}</span>
           </button>
         </div>
 
