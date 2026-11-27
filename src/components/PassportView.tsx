@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Heart, Star } from 'lucide-react';
+import { Heart, Star, Camera } from 'lucide-react';
 import { useApp } from '@/lib/app-context';
 import { useSpots, fetchPhotos, fetchPhotosByAuthor, fetchPhotoAwards, fetchSpotGalleryPhotos } from '@/lib/data';
 import { supabase, getDeviceId } from '@/lib/supabase';
