@@ -219,13 +219,26 @@ const heritageVisited = visitedSpots.filter((s) => s.category === 'heritage').le
   };
 
   const openPhoto = (photos: OwnedPhoto[], index: number) => {
-    const photoSpots = Object.fromEntries(photos.flatMap((p): [string, Spot][] => (p.spot ? [[p.spot_id, p.spot]] : [])));
-    const current = photos[index];
-    openLightbox(photos, current?.spot ?? null, index, {
-      photoSpots,
-      onViewSpot: viewOnMap,
-    });
-  };
+const photoSpots = Object.fromEntries(photos.flatMap((p): [string, Spot][] => (p.spot ? [[p.spot_id, p.spot]] : [])));
+const current = photos[index];
+openLightbox(photos, current?.spot ?? null, index, {
+photoSpots,
+onViewSpot: viewOnMap,
+});
+};
+
+const handleUnlike = async (e: React.MouseEvent, photo: OwnedPhoto) => {
+e.stopPropagation();
+const isInCtx = likedPhotoIds.map(String).includes(String(photo.id));
+if (isInCtx) {
+toggleLikedPhoto(photo.id);
+} else if (supabase) {
+try {
+await supabase.from('photo_likes').delete().eq('device_id', getDeviceId()).eq('photo_id', photo.id);
+} catch { /* ignore */ }
+}
+setRemoteLikedPhotos((prev) => prev.filter((item) => String(item.id) !== String(photo.id)));
+};
 
   if (loadError) {
     return <div className="max-w-[1600px] mx-auto px-4 py-16 text-center text-sm text-forest-700/70 dark:text-sand-300/70">{t('loadError')}</div>;
