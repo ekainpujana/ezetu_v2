@@ -229,13 +229,11 @@ const { t, lang, setTab, galleryMode, setGalleryMode, setFocusedSpotId, setPhoto
                           toggleSaved(heroVisibleSpot.id);
                         }}
                         title={heroIsSaved ? (lang === 'EUS' ? 'Gordeetatik kendu' : 'Quitar de Quiero ir') : (lang === 'EUS' ? 'Joan nahi dut' : 'Quiero ir')}
-                        className={`p-1.5 rounded-full transition-all ${
-                          heroIsSaved
-                            ? 'bg-amber-500/15 text-amber-500 hover:bg-amber-500/25'
-                            : 'text-slate-500 dark:text-slate-300 hover:text-amber-500 hover:bg-amber-500/10'
-                        }`}
-                      >
-                        <Bookmark className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${heroIsSaved ? 'fill-current' : ''}`} />
+                        className={`p-1 rounded-full transition-all ${
+                     heroIsSaved ? 'hover:scale-110' : 'opacity-70 hover:opacity-100 hover:scale-110'
+                   }`}
+                 >
+                   <WishlistIcon className="w-4 h-4 sm:w-[18px] sm:h-[18px]" checked={heroIsSaved} />
                       </button>
 
                       <button
