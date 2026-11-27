@@ -31,11 +31,27 @@ const FILTERS: { id: CatFilter; labelKey: 'filterAll' | 'filterCities' | 'filter
 ];
 
 export function VisitedRankingBlock({ t, items, onViewOnMap }: VisitedRankingBlockProps) {
+  const { lang, openLightbox } = useApp();
   const [filter, setFilter] = useState<CatFilter>('all');
+  const [loadingPhotosId, setLoadingPhotosId] = useState<string | null>(null);
   const visible = useMemo(
     () => (filter === 'all' ? items : items.filter((i) => i.spot.category === filter)),
     [items, filter],
   );
+
+  const openSpotPhotos = async (spot: SpotWithPhoto) => {
+    setLoadingPhotosId(spot.id);
+    try {
+      const photos = await fetchSpotGalleryPhotos(spot);
+      if (photos.length > 0) {
+        openLightbox(photos, spot, 0, { onViewSpot: onViewOnMap });
+      } else {
+        onViewOnMap(spot);
+      }
+    } finally {
+      setLoadingPhotosId((cur) => (cur === spot.id ? null : cur));
+    }
+  };
 
   return (
     <section className="mb-8">
