@@ -4,7 +4,6 @@ import { Heart, MapPin, Bookmark } from 'lucide-react';
 import type { Photo, Spot } from '@/lib/types';
 import { useApp } from '@/lib/app-context';
 import { formatLikes, basqueName } from '@/lib/utils';
-import { VerifiedPhotoBadge } from '@/components/VerifiedPhotoBadge';
 import { ProtectedPhoto } from '@/components/ProtectedPhoto';
 import { PlaceBreadcrumb } from '@/components/PlaceBreadcrumb';
 import { ConqueredIcon } from '@/components/ConqueredBadge';
