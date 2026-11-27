@@ -3,9 +3,21 @@ import React from 'react';
 interface ConqueredIconProps {
   className?: string;
   checked?: boolean;
+  variant?: 'default' | 'mono';
 }
 
-export function ConqueredIcon({ className = 'w-4 h-4', checked = true }: ConqueredIconProps) {
+export function ConqueredIcon({ className = 'w-4 h-4', checked = true, variant = 'default' }: ConqueredIconProps) {
+  if (variant === 'mono') {
+    return (
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className={`${className} shrink-0`}>
+        <circle cx="12" cy="12" r="9.2" stroke="currentColor" strokeWidth="1.8" />
+        <path d="M12 1.8v2M12 20.2v2M1.8 12h2M20.2 12h2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+        <circle cx="12" cy="12" r="6" fill="currentColor" fillOpacity="0.25" />
+        <path d="m9.2 12 2 2 3.8-4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    );
+  }
+
   if (!checked) {
     return (
       <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className={`${className} shrink-0 text-slate-400 dark:text-slate-500`}>
