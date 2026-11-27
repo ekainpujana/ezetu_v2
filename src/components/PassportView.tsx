@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Heart, Star } from 'lucide-react';
 import { useApp } from '@/lib/app-context';
-import { useSpots, fetchPhotos, fetchPhotosByAuthor, fetchPhotoAwards } from '@/lib/data';
+import { useSpots, fetchPhotos, fetchPhotosByAuthor, fetchPhotoAwards, fetchSpotGalleryPhotos } from '@/lib/data';
 import { supabase, getDeviceId } from '@/lib/supabase';
 import { basqueName, getLocalizedCountry } from '@/lib/utils';
 import { computeXp, levelProgress, mergeEarnedTiers, type RetoId } from '@/lib/passport-progress';
