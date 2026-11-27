@@ -90,13 +90,11 @@ function PodiumCard({ award, lang, onOpenPhoto, onOpenPlace, onOpenPhotographer,
               toggleSaved(spot.id);
             }}
             title={isSavedSpot ? (lang === 'EUS' ? 'Gordeetatik kendu' : 'Quitar de Quiero ir') : (lang === 'EUS' ? 'Joan nahi dut' : 'Quiero ir')}
-            className={`p-1.5 rounded-full transition-all ${
-              isSavedSpot
-                ? 'bg-amber-500/15 text-amber-500 hover:bg-amber-500/25'
-                : 'text-slate-500 dark:text-slate-300 hover:text-amber-500 hover:bg-amber-500/10'
-            }`}
-          >
-            <Bookmark className={`w-3.5 h-3.5 ${isSavedSpot ? 'fill-current' : ''}`} />
+            className={`p-1 rounded-full transition-all ${
+         isSavedSpot ? 'hover:scale-110' : 'opacity-70 hover:opacity-100 hover:scale-110'
+       }`}
+     >
+       <WishlistIcon className="w-4 h-4" checked={isSavedSpot} />
           </button>
 
           <button
