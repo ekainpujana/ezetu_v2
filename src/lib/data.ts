@@ -437,6 +437,16 @@ export async function fetchPhotosForSpot(spotId: string): Promise<Photo[]> {
   return data ?? [];
 }
 
+export async function fetchSpotGalleryPhotos(
+  spot: Spot & { cover_photo?: Photo },
+): Promise<Photo[]> {
+  try {
+    const photos = await fetchPhotosForSpot(spot.id);
+    if (photos.length > 0) return photos;
+  } catch { /* fallback below */ }
+  return spot.cover_photo ? [spot.cover_photo] : [];
+}
+
 export async function fetchPhotosByAuthor(author: string): Promise<(Photo & { spot?: Spot })[]> {
   if (!hasSupabase) {
     return SEED_PHOTOS
