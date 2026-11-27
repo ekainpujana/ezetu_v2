@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
-import { X, Bookmark, MapPin, Trash2, MapPin as MapIcon } from 'lucide-react';
+import { X, MapPin, Trash2 } from 'lucide-react';
+import { WishlistIcon } from './WishlistBadge';
 import { useApp } from '@/lib/app-context';
 import { useSpots } from '@/lib/data';
 import { basqueName, getLocalizedCountry } from '@/lib/utils';
