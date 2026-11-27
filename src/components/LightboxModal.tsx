@@ -192,11 +192,8 @@ export function LightboxModal({ photos, spot, startIndex, onClose, photoSpots, o
                 </button>
               </div>
 
-              {/* Botones de acción: Hoja + Me gusta + Reportar */}
+              {/* Botones de acción: Me gusta + Reportar */}
               <div className="flex items-center gap-2 shrink-0">
-                {photo.camera_model && (
-                  <VerifiedPhotoBadge buttonClassName="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-emerald-500 border border-slate-200 dark:border-slate-700" />
-                )}
 
                 <button
                   onClick={onLike}
