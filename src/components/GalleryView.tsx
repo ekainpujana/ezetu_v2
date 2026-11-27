@@ -60,10 +60,9 @@ function getTrendingScore(p: Photo & { spot?: Spot }): number {
 }
 
 export function GalleryView(_: { refreshKey?: number }) {
-const { t, lang, setTab, setFocusedSpotId, setPhotographerOpen, openLightbox, closeLightbox,
+const { t, lang, setTab, galleryMode, setGalleryMode, setFocusedSpotId, setPhotographerOpen, openLightbox, closeLightbox,
   deletedPhotoIds, bannedUsers, likedPhotoIds, toggleLikedPhoto,
   isAuthenticated, setAuthOpen, visitedSpotIds, toggleVisited, isSaved, toggleSaved, userReviews } = useApp();
-  const [galleryMode, setGalleryMode] = useState<'feed' | 'best'>('feed');
   const [heroRatingOpen, setHeroRatingOpen] = useState(false);
   const [filter, setFilter] = useState<FilterId>('trending');
   const [category, setCategory] = useState('all');
