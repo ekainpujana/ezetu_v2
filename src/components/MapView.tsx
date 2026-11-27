@@ -859,7 +859,6 @@ export function MapView({ refreshKey }: { refreshKey?: number }) {
                     {getSpotRating(s).toFixed(1)}
                   </span>
                   <span className="text-slate-600 dark:text-slate-400">· {getSpotReviewsCount(s)} {t('bayesian').toLowerCase()}</span>
-                  {isSaved && <span className="text-terracotta-500"><Bookmark className="w-3 h-3 fill-terracotta-500" /></span>}
                 </div>
               </div>
             </div>
