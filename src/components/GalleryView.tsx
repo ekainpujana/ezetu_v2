@@ -209,14 +209,9 @@ const { t, lang, setTab, galleryMode, setGalleryMode, setFocusedSpotId, setPhoto
               <ProtectedPhoto src={heroVisible.image_url} alt={heroSpot?.name ?? ''} className="object-cover transition-transform duration-700 group-hover:scale-105" />
               <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-black/15" />
 
-              {/* Top bar: izquierda [Verificado + Foto del día] | derecha [Quiero ir | He estado aquí | Me gusta] */}
+             {/* Top bar: izquierda [Foto del día] | derecha [Quiero ir | He estado aquí | Me gusta] */}
               <div className="absolute top-3 sm:top-4 inset-x-3 sm:inset-x-4 z-30 flex items-start justify-between gap-2 pointer-events-none">
                 <div className="flex items-center gap-2 flex-wrap min-w-0">
-                  {heroVisible.camera_model && (
-                    <div className="pointer-events-auto shrink-0">
-                      <VerifiedPhotoBadge />
-                    </div>
-                  )}
                   <span className="px-2.5 py-1 rounded-full bg-terracotta-500 text-white text-[10px] sm:text-[11px] font-700 uppercase tracking-wider shadow-sm">
                     {t('photoOfDay')}
                   </span>
