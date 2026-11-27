@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Heart, MapPin, Bookmark, Camera, Flame, Sparkles, CalendarDays, History, Users } from 'lucide-react';
+import { Heart, MapPin, Camera, Flame, Sparkles, CalendarDays, History, Users } from 'lucide-react';
+import { WishlistIcon } from './WishlistBadge';.
 import { useApp } from '@/lib/app-context';
 import { fetchPhotos, fetchHeroPhoto } from '@/lib/data';
 import { useFollowedUsers } from '@/lib/followed-users';
