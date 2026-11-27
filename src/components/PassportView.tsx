@@ -355,29 +355,45 @@ setRemoteLikedPhotos((prev) => prev.filter((item) => String(item.id) !== String(
             ) : (
               <>
               <ul className="flex flex-col gap-3">
-                {reviewedSpots.slice(0, visibleCount).map((r) => (
-                  <li
-                    key={r.spotId}
-                    className="flex flex-col sm:flex-row sm:items-center gap-4 p-4 rounded-2xl bg-forest-50 dark:bg-slate2-900 border border-forest-100 dark:border-slate2-800"
-                  >
-                    {r.image && (
-                      <img src={r.image} alt={r.spotName} className="w-full sm:w-20 h-36 sm:h-20 rounded-xl object-cover shrink-0" loading="lazy" />
+            {reviewedSpots.slice(0, visibleCount).map((r) => {
+              const spot = spots.find((s) => s.id === r.spotId);
+              return (
+                <li
+                  key={r.spotId}
+                  className="flex flex-col sm:flex-row sm:items-center gap-4 p-4 rounded-2xl bg-forest-50 dark:bg-slate2-900 border border-forest-100 dark:border-slate2-800"
+                >
+                  {r.image && (
+                    <img src={r.image} alt={r.spotName} className="w-full sm:w-20 h-36 sm:h-20 rounded-xl object-cover shrink-0" loading="lazy" />
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <p className="font-700 text-forest-800 dark:text-sand-100">{r.spotName}</p>
+                    <p className="text-xs text-forest-700/60 dark:text-sand-300/60 mt-0.5">{r.province}</p>
+                    <p className="text-sm text-amber-600 dark:text-amber-400 mt-1.5 font-700">⭐ {r.overall.toFixed(1)} / 5</p>
+                    {r.tip && <p className="text-sm text-forest-700/80 dark:text-sand-300/80 mt-2">“{r.tip}”</p>}
+                  </div>
+                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0 sm:self-center">
+                    {spot && (
+                      <button
+                        type="button"
+                        onClick={() => setRatingSpot(spot)}
+                        className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-sm font-600 transition-colors text-center"
+                      >
+                        <Star className="w-4 h-4 fill-amber-400 text-amber-400" />
+                        {ACTIVITY_I18N.rerate[actLang]}
+                      </button>
                     )}
-                    <div className="min-w-0 flex-1">
-                      <p className="font-700 text-forest-800 dark:text-sand-100">{r.spotName}</p>
-                      <p className="text-xs text-forest-700/60 dark:text-sand-300/60 mt-0.5">{r.province}</p>
-                      <p className="text-sm text-amber-600 dark:text-amber-400 mt-1.5 font-700">⭐ {r.overall.toFixed(1)} / 5</p>
-                      {r.tip && <p className="text-sm text-forest-700/80 dark:text-sand-300/80 mt-2">“{r.tip}”</p>}
-                    </div>
                     <button
-                      onClick={() => { const spot = spots.find((s) => s.id === r.spotId); if (spot) viewOnMap(spot); }}
-                      className="w-full sm:w-auto shrink-0 sm:self-center px-4 py-2 rounded-xl bg-forest-600 text-white text-sm font-600 hover:bg-forest-700 transition-colors text-center"
+                      type="button"
+                      onClick={() => { if (spot) viewOnMap(spot); }}
+                      className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-forest-600 text-white text-sm font-600 hover:bg-forest-700 transition-colors text-center"
                     >
                       🗺️ {ACTIVITY_I18N.viewOnMap[actLang]}
                     </button>
-                  </li>
-                ))}
-              </ul>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
               {reviewedSpots.length > visibleCount && (
                 <button onClick={() => setVisibleCount((p) => p + 6)} className="w-full py-2.5 mt-4 rounded-xl border border-slate-700 bg-slate-800/80 hover:bg-slate-700 text-slate-200 text-sm font-medium transition-all active:scale-[0.99]">
                   ▾ {t('loadMore')} ({t('showingCounter', { current: visibleCount, total: reviewedSpots.length })})
