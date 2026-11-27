@@ -11,6 +11,7 @@ import { ProtectedPhoto } from './ProtectedPhoto';
 import { PlaceBreadcrumb } from './PlaceBreadcrumb';
 import { CategoryIcon } from './CategoryIcon';
 import { ConqueredBadge, ConqueredIcon } from './ConqueredBadge';
+import { WishlistIcon } from './WishlistBadge';
 import { QuickRateModal } from './QuickRateModal';
 
 function norm(s: string): string {
