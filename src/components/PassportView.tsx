@@ -364,8 +364,22 @@ setRemoteLikedPhotos((prev) => prev.filter((item) => String(item.id) !== String(
                   className="flex flex-col sm:flex-row sm:items-center gap-4 p-4 rounded-2xl bg-forest-50 dark:bg-slate2-900 border border-forest-100 dark:border-slate2-800"
                 >
                   {r.image && (
-                    <img src={r.image} alt={r.spotName} className="w-full sm:w-20 h-36 sm:h-20 rounded-xl object-cover shrink-0" loading="lazy" />
-                  )}
+  <button
+    type="button"
+    onClick={() => openSpotPhotos(r.spotId)}
+    title={lang === 'EUS' ? 'Ikusi tokiko argazkiak' : lang === 'EN' ? 'View place photos' : lang === 'PT' ? 'Ver fotos do local' : 'Ver fotos del lugar'}
+    className="group/thumb relative w-full sm:w-20 h-36 sm:h-20 rounded-xl overflow-hidden shrink-0 cursor-pointer focus:outline-none focus:ring-2 focus:ring-forest-500"
+  >
+    <img src={r.image} alt={r.spotName} className="w-full h-full object-cover transition-transform duration-300 group-hover/thumb:scale-110" loading="lazy" />
+    <span className="absolute bottom-1.5 right-1.5 z-10 grid place-items-center w-5 h-5 rounded-md bg-black/55 backdrop-blur-sm text-white/95 opacity-85 group-hover/thumb:opacity-100 group-hover/thumb:bg-forest-600 transition-all">
+      {loadingPhotosId === r.spotId ? (
+        <span className="w-2.5 h-2.5 rounded-full border border-white/40 border-t-white animate-spin" />
+      ) : (
+        <Camera className="w-3 h-3" />
+      )}
+    </span>
+  </button>
+)}
                   <div className="min-w-0 flex-1">
                     <p className="font-700 text-forest-800 dark:text-sand-100">{r.spotName}</p>
                     <p className="text-xs text-forest-700/60 dark:text-sand-300/60 mt-0.5">{r.province}</p>
