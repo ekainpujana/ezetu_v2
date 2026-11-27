@@ -307,26 +307,41 @@ setRemoteLikedPhotos((prev) => prev.filter((item) => String(item.id) !== String(
             ) : (
               <>
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
-                {likedWithSpots.slice(0, visibleCount).map((p, i) => (
-                  <button
-                    key={p.id}
-                    onClick={() => openPhoto(likedWithSpots, i)}
-                    className="group relative aspect-[4/3] rounded-2xl overflow-hidden bg-forest-50 dark:bg-slate2-900"
-                  >
-                    <img
-                      src={p.image_url}
-                      alt={p.spot ? spotName(p.spot) : ''}
-                      className="w-full h-full object-cover transition-transform group-hover:scale-105"
-                      loading="lazy"
-                    />
-                    {p.spot && (
-                      <span className="absolute inset-x-0 bottom-0 px-3 py-2 text-left text-xs font-600 text-white bg-gradient-to-t from-black/70 to-transparent">
-                        {spotName(p.spot)}
-                      </span>
-                    )}
-                  </button>
-                ))}
+            {likedWithSpots.slice(0, visibleCount).map((p, i) => (
+              <div
+                key={p.id}
+                className="group relative aspect-[4/3] rounded-2xl overflow-hidden bg-forest-50 dark:bg-slate2-900"
+              >
+                <button
+                  type="button"
+                  onClick={() => openPhoto(likedWithSpots, i)}
+                  className="block w-full h-full text-left cursor-pointer"
+                >
+                  <img
+                    src={p.image_url}
+                    alt={p.spot ? spotName(p.spot) : ''}
+                    className="w-full h-full object-cover transition-transform group-hover:scale-105"
+                    loading="lazy"
+                  />
+                  {p.spot && (
+                    <span className="absolute inset-x-0 bottom-0 px-3 py-2 text-left text-xs font-600 text-white bg-gradient-to-t from-black/70 to-transparent">
+                      {spotName(p.spot)}
+                    </span>
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={(e) => handleUnlike(e, p)}
+                  title={ACTIVITY_I18N.unlike[actLang]}
+                  aria-label={ACTIVITY_I18N.unlike[actLang]}
+                  className="absolute top-2.5 right-2.5 z-10 grid place-items-center w-8 h-8 rounded-full bg-white/85 dark:bg-slate2-900/85 backdrop-blur shadow-soft hover:scale-110 active:scale-95 transition-transform"
+                >
+                  <Heart className="w-4 h-4 text-terracotta-500 fill-terracotta-500" />
+                </button>
               </div>
+            ))}
+          </div>
               {likedWithSpots.length > visibleCount && (
                 <button onClick={() => setVisibleCount((p) => p + 6)} className="w-full py-2.5 mt-4 rounded-xl border border-slate-700 bg-slate-800/80 hover:bg-slate-700 text-slate-200 text-sm font-medium transition-all active:scale-[0.99]">
                   ▾ {t('loadMore')} ({t('showingCounter', { current: visibleCount, total: likedWithSpots.length })})
