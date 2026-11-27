@@ -26,7 +26,6 @@ export function WishlistDrawer({ onClose, onOpenSpot }: { onClose: () => void; o
     onClose();
   };
 
-
   return (
     <div className="fixed inset-0 z-[5000] flex justify-end animate-fadeIn">
       <div
@@ -54,7 +53,6 @@ export function WishlistDrawer({ onClose, onOpenSpot }: { onClose: () => void; o
           {savedSpots.length === 0 ? (
             <div className="grid place-items-center h-full text-center px-6">
               <div>
-                <div>
                 <WishlistIcon className="w-12 h-12 mx-auto mb-3 opacity-60" checked={false} />
                 <p className="text-sm text-forest-700/60 dark:text-sand-300/60 leading-relaxed">
                   {t('noSaved')}
@@ -84,9 +82,9 @@ export function WishlistDrawer({ onClose, onOpenSpot }: { onClose: () => void; o
                         {getLocalizedCountry(s, lang).name}
                       </p>
                       <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-terracotta-100 dark:bg-terracotta-900/30 text-terracotta-700 dark:text-terracotta-300 font-600 mt-1 inline-flex items-center gap-1">
-  <CategoryIcon category={s.category} className="w-3 h-3" />
-  <span>{t(s.category === 'city' ? 'cities' : s.category === 'village' ? 'villages' : 'nature')}</span>
-</span>
+                        <CategoryIcon category={s.category} className="w-3 h-3" />
+                        <span>{t(s.category === 'city' ? 'cities' : s.category === 'village' ? 'villages' : s.category === 'heritage' ? 'heritage' : 'nature')}</span>
+                      </span>
                     </div>
                     <div className="flex gap-2 mt-1.5">
                       <button
@@ -101,7 +99,7 @@ export function WishlistDrawer({ onClose, onOpenSpot }: { onClose: () => void; o
                         className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-red-200 dark:border-red-900/40 text-red-600 dark:text-red-400 text-[11px] font-600 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors"
                       >
                         <Trash2 className="w-3 h-3" />
-                       {lang === 'EUS' ? 'Kendu' : lang === 'PT' ? 'Remover' : lang === 'EN' ? 'Remove' : 'Quitar'}
+                        {lang === 'EUS' ? 'Kendu' : lang === 'PT' ? 'Remover' : lang === 'EN' ? 'Remove' : 'Quitar'}
                       </button>
                     </div>
                   </div>
