@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Star, X, MapPin, Bookmark, ShieldAlert, Send, MessageSquare, ArrowLeft, Flag } from 'lucide-react';
+import { Star, X, MapPin, ShieldAlert, Send, MessageSquare, ArrowLeft, Flag } from 'lucide-react';
 import { ConqueredIcon } from './ConqueredBadge';
+import { WishlistIcon } from './WishlistBadge';
 import type { Spot, Photo, Tip } from '@/lib/types';
 import { LANG_KEY } from '@/lib/types';
 import { useApp } from '@/lib/app-context';
