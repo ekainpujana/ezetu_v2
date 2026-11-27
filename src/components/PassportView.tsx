@@ -11,6 +11,7 @@ import { createPassportT, toPassportLang } from '@/lib/passport-strings';
 import { loadPioneerSpotIds } from '@/lib/pioneer-spots';
 import type { Photo, PhotoAward, Spot } from '@/lib/types';
 import { PassportMapPanel } from './PassportMapPanel';
+import { QuickRateModal } from './QuickRateModal';
 import { IdentityBlock } from './passport/IdentityBlock';
 import { ConquestBlock } from './passport/ConquestBlock';
 import { RetoBadgesBlock } from './passport/RetoBadgesBlock';
