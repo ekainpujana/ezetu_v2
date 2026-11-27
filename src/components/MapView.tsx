@@ -487,7 +487,7 @@ export function MapView({ refreshKey }: { refreshKey?: number }) {
   }, [hovered]);
 
   const onCardHover = useCallback((id: string | null) => setHovered(id), []);
-  const onCardClick = useCallback((s: Spot) => {
+ const onCardClick = useCallback((s: Spot) => {
     setSelected(s);
     setFocusedSpotId(s.id);
     if (window.innerWidth < 768 && sheetSnapRef.current === 'collapsed') {
@@ -495,6 +495,20 @@ export function MapView({ refreshKey }: { refreshKey?: number }) {
     }
     flyToSpot(s);
   }, [setFocusedSpotId, flyToSpot]);
+
+  const openSpotPhotos = useCallback(async (spot: SpotWithRelations) => {
+    setLoadingPhotosId(spot.id);
+    try {
+      const photos = await fetchSpotGalleryPhotos(spot);
+      if (photos.length > 0) {
+        openLightbox(photos, spot, 0, { onViewSpot: (sp) => onCardClick(sp) });
+      } else {
+        onCardClick(spot);
+      }
+    } finally {
+      setLoadingPhotosId((cur) => (cur === spot.id ? null : cur));
+    }
+  }, [openLightbox, onCardClick]);
 
   const backToList = useCallback(() => {
     setSelected(null);
