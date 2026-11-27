@@ -623,22 +623,22 @@ export function MapView({ refreshKey }: { refreshKey?: number }) {
                   onClick={() => setMapLayer(mapLayer === 'visited' ? 'all' : 'visited')}
                   className={`flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-600 whitespace-nowrap transition-all ${
                     mapLayer === 'visited'
-                      ? 'bg-terracotta-500 text-white shadow-soft'
+                      ? 'bg-[#0284C7] text-white shadow-soft'
                       : 'bg-forest-50 dark:bg-slate2-900 border border-forest-100 dark:border-slate2-800 text-forest-700/70 dark:text-sand-300/70'
                   }`}
                 >
-                  <CheckCircle2 className="w-3 h-3" />
+                  <ConqueredIcon className="w-3.5 h-3.5" checked variant={mapLayer === 'visited' ? 'mono' : 'default'} />
                   {visitedSpots.length}
                 </button>
                 <button
                   onClick={() => setMapLayer(mapLayer === 'saved' ? 'all' : 'saved')}
                   className={`flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-600 whitespace-nowrap transition-all ${
                     mapLayer === 'saved'
-                      ? 'bg-amber-500 text-white shadow-soft'
+                      ? 'bg-emerald-600 text-white shadow-soft'
                       : 'bg-forest-50 dark:bg-slate2-900 border border-forest-100 dark:border-slate2-800 text-forest-700/70 dark:text-sand-300/70'
                   }`}
                 >
-                  <Bookmark className="w-3 h-3" />
+                  <WishlistIcon className="w-3.5 h-3.5" checked variant={mapLayer === 'saved' ? 'mono' : 'default'} />
                   {savedSpots.length}
                 </button>
               </div>
@@ -659,24 +659,24 @@ export function MapView({ refreshKey }: { refreshKey?: number }) {
               </button>
               <button
                 onClick={() => setMapLayer('visited')}
-                className={`flex items-center gap-1 px-3 py-1.5 rounded-full text-[11px] font-600 transition-all whitespace-nowrap ${
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-600 transition-all whitespace-nowrap ${
                   mapLayer === 'visited'
-                    ? 'bg-terracotta-500 text-white shadow-soft'
+                    ? 'bg-[#0284C7] text-white shadow-soft'
                     : 'text-forest-700/60 dark:text-sand-300/60 hover:text-forest-800 dark:hover:text-sand-100'
                 }`}
               >
-                <CheckCircle2 className="w-3 h-3" />
+                <ConqueredIcon className="w-3.5 h-3.5" checked variant={mapLayer === 'visited' ? 'mono' : 'default'} />
                 {t('visitedLayer')} ({visitedSpots.length})
               </button>
               <button
                 onClick={() => setMapLayer('saved')}
-                className={`flex items-center gap-1 px-3 py-1.5 rounded-full text-[11px] font-600 transition-all whitespace-nowrap ${
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-600 transition-all whitespace-nowrap ${
                   mapLayer === 'saved'
-                    ? 'bg-amber-500 text-white shadow-soft'
+                    ? 'bg-emerald-600 text-white shadow-soft'
                     : 'text-forest-700/60 dark:text-sand-300/60 hover:text-forest-800 dark:hover:text-sand-100'
                 }`}
               >
-                <Bookmark className="w-3 h-3" />
+                <WishlistIcon className="w-3.5 h-3.5" checked variant={mapLayer === 'saved' ? 'mono' : 'default'} />
                 {t('savedLayer')} ({savedSpots.length})
               </button>
             </div>
