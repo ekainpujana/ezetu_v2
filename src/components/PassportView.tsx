@@ -75,7 +75,8 @@ interface ReviewedSpot {
 
 export function PassportView({ refreshKey }: { refreshKey?: number }) {
   const { lang, setTab, setFocusedSpotId, setMapLayer, visitedSpotIds, openLightbox, setPhotographerOpen,
-    likedPhotoIds, userReviews, userPhotos: ctxUserPhotos, userTips } = useApp();
+likedPhotoIds, toggleLikedPhoto, userReviews, userPhotos: ctxUserPhotos, userTips } = useApp();
+const [ratingSpot, setRatingSpot] = useState<Spot | null>(null);
   const { spots } = useSpots(refreshKey);
   const passLang = toPassportLang(lang);
   const t = useMemo(() => createPassportT(passLang), [passLang]);
