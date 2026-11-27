@@ -55,7 +55,9 @@ const ACTIVITY_I18N = {
     },
   },
   viewOnMap: { es: 'Ver en el mapa', eu: 'Ikusi mapan', en: 'View on map', pt: 'Ver no mapa' },
-  noTip: { es: 'Sin consejo escrito', eu: 'Aholkurik gabe', en: 'No tip written', pt: 'Sem dica escrita' },
+rerate: { es: 'Revalorar', eu: 'Berriro baloratu', en: 'Re-rate', pt: 'Reavaliar' },
+unlike: { es: 'Quitar me gusta', eu: 'Kendu gustukoa', en: 'Remove like', pt: 'Remover gosto' },
+noTip: { es: 'Sin consejo escrito', eu: 'Aholkurik gabe', en: 'No tip written', pt: 'Sem dica escrita' },
 } as const;
 
 type ActivityTab = 'photos' | 'likes' | 'reviews';
