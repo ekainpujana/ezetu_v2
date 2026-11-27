@@ -17,6 +17,7 @@ import { Ikurrina } from './Ikurrina';
 import { flagPinHtml } from './FlagIcon';
 import { CategoryIcon, categoryPinSvg } from './CategoryIcon';
 import { getConqueredIconHtml, ConqueredBadge, ConqueredIcon } from './ConqueredBadge';
+import { WishlistIcon, getWishlistIconHtml } from './WishlistBadge';
 import { QuickRateModal } from './QuickRateModal';
 
 try {
