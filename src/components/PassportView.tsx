@@ -403,10 +403,14 @@ setRemoteLikedPhotos((prev) => prev.filter((item) => String(item.id) !== String(
             ))}
           </section>
 
-          <VisitedRankingBlock t={t} items={ranked} onViewOnMap={viewOnMap} />
-        </>
+         <VisitedRankingBlock t={t} items={ranked} onViewOnMap={viewOnMap} />
+
+      {ratingSpot && (
+        <QuickRateModal spot={ratingSpot} onClose={() => setRatingSpot(null)} />
       )}
-    </div>
+    </>
+  )}
+</div>
   );
 }
 
