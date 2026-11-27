@@ -90,6 +90,7 @@ const [ratingSpot, setRatingSpot] = useState<Spot | null>(null);
   const [pioneerIds] = useState<string[]>(() => loadPioneerSpotIds());
   const [activityTab, setActivityTab] = useState<ActivityTab>('photos');
   const [visibleCount, setVisibleCount] = useState(6);
+  const [loadingPhotosId, setLoadingPhotosId] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
