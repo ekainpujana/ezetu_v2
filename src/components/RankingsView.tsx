@@ -1,8 +1,8 @@
 import { useMemo, useRef, useState, useEffect } from 'react';
-import { Star, Bookmark, MapPin, Trophy, Navigation, Map as MapIcon, ChevronDown, Check, Lock } from 'lucide-react';
+import { Star, Bookmark, MapPin, Trophy, Navigation, Map as MapIcon, ChevronDown, Check, Lock, Camera } from 'lucide-react';
 import { LANG_KEY, type Spot, type Category } from '@/lib/types';
 import { useApp } from '@/lib/app-context';
-import { useSpots } from '@/lib/data';
+import { useSpots, fetchSpotGalleryPhotos, type SpotWithRelations } from '@/lib/data';
 import { geoLabel } from '@/lib/geo';
 import { categoryColor, basqueName, getLocalizedCountry } from '@/lib/utils';
 import { getOverride } from '@/lib/rating-overrides';
