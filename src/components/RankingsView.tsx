@@ -177,6 +177,20 @@ export function RankingsView({ refreshKey }: { refreshKey?: number }) {
     setTab('map');
   };
 
+  const openSpotPhotos = async (spot: SpotWithRelations) => {
+    setLoadingPhotosId(spot.id);
+    try {
+      const photos = await fetchSpotGalleryPhotos(spot);
+      if (photos.length > 0) {
+        openLightbox(photos, spot, 0, { onViewSpot: handleSpotClick });
+      } else {
+        handleSpotClick(spot);
+      }
+    } finally {
+      setLoadingPhotosId((cur) => (cur === spot.id ? null : cur));
+    }
+  };
+
  const LOCK_TEXT: Record<string, string> = {
     ES: 'Regístrate gratis para ver el Top completo y descubrir todos los rincones',
     EUS: 'Erregistratu doan sailkapen osoa ikusteko eta txoko guztiak ezagutzeko',
