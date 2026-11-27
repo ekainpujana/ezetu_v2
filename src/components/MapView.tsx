@@ -2,14 +2,14 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import {
-  Star, ShieldAlert, BadgeCheck, Footprints, Bookmark, MapPin, Trophy,
+  Star, ShieldAlert, BadgeCheck, Footprints, Bookmark, MapPin, Trophy, Camera,
   Navigation, Flag, Mountain, X, ChevronUp, ChevronDown, CircleCheck as CheckCircle2, Lock,
 } from 'lucide-react';
 import { ProtectedPhoto } from './ProtectedPhoto';
 import { PlaceBreadcrumb } from './PlaceBreadcrumb';
 import type { Spot } from '@/lib/types';
 import { useApp } from '@/lib/app-context';
-import { useSpots, type SpotWithRelations } from '@/lib/data';
+import { useSpots, fetchSpotGalleryPhotos, type SpotWithRelations } from '@/lib/data';
 import { categoryColor, basqueName, getLocalizedCountry } from '@/lib/utils';
 import { getOverride } from '@/lib/rating-overrides';
 import { SpotDrawer } from './SpotDrawer';
