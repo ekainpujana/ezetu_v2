@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Heart, MapPin, Bookmark } from 'lucide-react';
+import { Heart, MapPin } from 'lucide-react';
+import { WishlistIcon } from '@/components/WishlistBadge';
 import type { Photo, Spot } from '@/lib/types';
 import { useApp } from '@/lib/app-context';
 import { formatLikes, basqueName } from '@/lib/utils';
