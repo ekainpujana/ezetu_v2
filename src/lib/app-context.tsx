@@ -53,6 +53,8 @@ interface AppCtx {
   t: (k: string) => string;
   tab: ViewTab;
   setTab: (v: ViewTab) => void;
+  galleryMode: 'feed' | 'best';
+  setGalleryMode: (m: 'feed' | 'best') => void;
   uploadOpen: boolean;
   setUploadOpen: (v: boolean) => void;
   addPlaceOpen: boolean;
