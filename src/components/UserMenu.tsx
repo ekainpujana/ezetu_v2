@@ -237,7 +237,7 @@ if (!isAuthenticated) {
                 onClick={() => { setWishlistOpen(true); setOpen(false); }}
                 className="flex-1 flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 transition-colors text-xs font-600"
               >
-                <Bookmark className="w-3 h-3" />
+                <WishlistIcon className="w-3.5 h-3.5" variant="mono" />
                 {t('savedWishlist')} ({savedSpotIds.length})
               </button>
             </div>
