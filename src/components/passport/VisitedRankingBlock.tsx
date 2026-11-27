@@ -88,12 +88,28 @@ export function VisitedRankingBlock({ t, items, onViewOnMap }: VisitedRankingBlo
               key={item.spot.id}
               className="flex gap-3 p-3 rounded-2xl bg-white dark:bg-slate2-850 border border-forest-100 dark:border-slate2-800 hover:border-forest-300 dark:hover:border-slate2-700 hover:shadow-soft transition-all"
             >
-              <div className="relative w-20 h-20 shrink-0 rounded-xl overflow-hidden bg-forest-100 dark:bg-slate2-800">
-                {item.spot.cover_photo && (
-                  <img src={item.spot.cover_photo.image_url} alt={item.name} loading="lazy" className="w-full h-full object-cover" />
-                )}
-                <span className="absolute top-1 left-1 px-1.5 py-0.5 rounded-md bg-black/60 text-white text-[11px] font-700">#{item.rank}</span>
-              </div>
+             {item.spot.cover_photo ? (
+                <button
+                  type="button"
+                  onClick={() => openSpotPhotos(item.spot)}
+                  title={lang === 'EUS' ? 'Ikusi tokiko argazkiak' : lang === 'EN' ? 'View place photos' : lang === 'PT' ? 'Ver fotos do local' : 'Ver fotos del lugar'}
+                  className="group/thumb relative w-20 h-20 shrink-0 rounded-xl overflow-hidden bg-forest-100 dark:bg-slate2-800 cursor-pointer focus:outline-none focus:ring-2 focus:ring-forest-500"
+                >
+                  <img src={item.spot.cover_photo.image_url} alt={item.name} loading="lazy" className="w-full h-full object-cover transition-transform duration-300 group-hover/thumb:scale-110" />
+                  <span className="absolute top-1 left-1 px-1.5 py-0.5 rounded-md bg-black/60 text-white text-[11px] font-700">#{item.rank}</span>
+                  <span className="absolute bottom-1 right-1 z-10 grid place-items-center w-5 h-5 rounded-md bg-black/55 backdrop-blur-sm text-white/95 opacity-85 group-hover/thumb:opacity-100 group-hover/thumb:bg-forest-600 transition-all">
+                    {loadingPhotosId === item.spot.id ? (
+                      <span className="w-2.5 h-2.5 rounded-full border border-white/40 border-t-white animate-spin" />
+                    ) : (
+                      <Camera className="w-3 h-3" />
+                    )}
+                  </span>
+                </button>
+              ) : (
+                <div className="relative w-20 h-20 shrink-0 rounded-xl overflow-hidden bg-forest-100 dark:bg-slate2-800">
+                  <span className="absolute top-1 left-1 px-1.5 py-0.5 rounded-md bg-black/60 text-white text-[11px] font-700">#{item.rank}</span>
+                </div>
+              )}
               <div className="flex-1 min-w-0 flex flex-col">
                 <h3 className="font-600 text-sm text-forest-800 dark:text-sand-100 truncate">{item.name}</h3>
                 <p className="text-xs text-forest-700/60 dark:text-sand-300/60 truncate">{item.place}</p>
