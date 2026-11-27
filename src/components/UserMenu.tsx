@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
-import { ChevronDown, Globe, Sun, Moon, Monitor, Mail, Lock, Eye, EyeOff, CircleHelp as HelpCircle, FileText, LogOut, LogIn, X, Bookmark, Award, ChevronRight, Check, Camera, Shield } from 'lucide-react';
+import { ChevronDown, Globe, Sun, Moon, Monitor, Mail, Lock, Eye, EyeOff, CircleHelp as HelpCircle, FileText, LogOut, LogIn, X, Award, ChevronRight, Check, Camera, Shield } from 'lucide-react';
+import { WishlistIcon } from './WishlistBadge';
 import { useApp } from '@/lib/app-context';
 import { useVisits, computeStats, continentOf, CONTINENTS_TOTAL } from '@/lib/data';
 import { useSpots } from '@/lib/data';
