@@ -75,11 +75,6 @@ export function PhotoCard({ photo, spot, onSpotClick, allPhotos, photoIndex }: {
         <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/0 to-black/0 opacity-90" />
       </div>
 
-      {photo.camera_model && (
-        <div className="absolute top-3 left-3">
-          <VerifiedPhotoBadge />
-        </div>
-      )}
 
       {/* Top-right unified pill: [Quiero ir | He estado aquí | Me gusta] */}
       <div className="absolute top-3 right-3 z-10 flex items-center gap-0.5 px-1.5 h-8 rounded-full bg-white/85 dark:bg-slate2-900/85 backdrop-blur shadow-soft">
