@@ -759,13 +759,13 @@ export function MapView({ refreshKey }: { refreshKey?: number }) {
                       toggleSaved(s.id);
                     }}
                     title={isSaved ? (lang === 'EUS' ? 'Gordeetatik kendu' : 'Quitar de Quiero ir') : (lang === 'EUS' ? 'Joan nahi dut' : 'Quiero ir')}
-                    className={`p-1.5 rounded-full transition-all ${
+                    className={`p-1 rounded-full transition-all ${
                       isSaved
-                        ? 'bg-amber-500/15 text-amber-500 hover:bg-amber-500/25'
-                        : 'text-slate-400 hover:text-amber-500 hover:bg-amber-500/10'
+                        ? 'hover:scale-110'
+                        : 'opacity-70 hover:opacity-100 hover:scale-110'
                     }`}
                   >
-                    <Bookmark className={`w-3.5 h-3.5 ${isSaved ? 'fill-current' : ''}`} />
+                    <WishlistIcon className="w-4 h-4" checked={isSaved} />
                   </button>
 
                   {/* Botón rápido: He estado aquí (Sello oficial azul) */}
