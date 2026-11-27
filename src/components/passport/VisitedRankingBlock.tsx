@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react';
-import { Map as MapIcon, Star } from 'lucide-react';
+import { Map as MapIcon, Star, Camera } from 'lucide-react';
 import { CategoryIcon } from '../CategoryIcon';
+import { useApp } from '@/lib/app-context';
+import { fetchSpotGalleryPhotos } from '@/lib/data';
 import { type PassportT } from '@/lib/passport-strings';
 import { getOverride } from '@/lib/rating-overrides';
 import type { Category, Spot, SpotWithPhoto } from '@/lib/types';
