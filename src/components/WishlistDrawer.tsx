@@ -54,7 +54,8 @@ export function WishlistDrawer({ onClose, onOpenSpot }: { onClose: () => void; o
           {savedSpots.length === 0 ? (
             <div className="grid place-items-center h-full text-center px-6">
               <div>
-                <Bookmark className="w-12 h-12 text-forest-300 dark:text-slate2-700 mx-auto mb-3" />
+                <div>
+                <WishlistIcon className="w-12 h-12 mx-auto mb-3 opacity-60" checked={false} />
                 <p className="text-sm text-forest-700/60 dark:text-sand-300/60 leading-relaxed">
                   {t('noSaved')}
                 </p>
