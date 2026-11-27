@@ -6,7 +6,6 @@ import { formatLikes, basqueName } from '@/lib/utils';
 import { deviceId } from '@/lib/data';
 import { useUserAvatar } from '@/lib/user-avatar';
 import { ReportModal } from './ReportModal';
-import { VerifiedPhotoBadge } from './VerifiedPhotoBadge';
 import { ProtectedPhoto } from './ProtectedPhoto';
 import { PlaceBreadcrumb } from './PlaceBreadcrumb';
 
