@@ -405,7 +405,7 @@ export function MapView({ refreshKey }: { refreshKey?: number }) {
       const visitedBadge = isVisited
         ? `<span style="position:absolute;top:-6px;right:-6px;width:17px;height:17px;border-radius:50%;background:#ffffff;border:1px solid rgba(2,132,199,0.3);box-shadow:0 1px 4px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:2">${getConqueredIconHtml(13)}</span>` : '';
       const savedBadge = isSaved
-        ? `<span style="position:absolute;top:-5px;left:-5px;width:16px;height:16px;border-radius:50%;background:#ef4444;border:2px solid white;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,.35);pointer-events:none;z-index:2"><svg viewBox=\"0 0 24 24\" width=\"8.5\" height=\"8.5\" fill=\"white\"><path d=\"M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z\"/></svg></span>` : '';
+        ? `<span style="position:absolute;top:-6px;left:-6px;width:17px;height:17px;border-radius:50%;background:#ffffff;border:1px solid rgba(16,185,129,0.35);box-shadow:0 1px 4px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:2">${getWishlistIconHtml(12)}</span>` : '';
       const html = `<div style="position:relative">${pinHtml}${visitedBadge}${savedBadge}</div>`;
       const icon = L.divIcon({
         className: '',
