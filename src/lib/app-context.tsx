@@ -179,7 +179,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
   });
   const [theme, setTheme] = useState<ResolvedTheme>(() => resolveTheme(localStorage.getItem(THEME_KEY) as ThemeMode | null ?? 'auto'));
   const [lang, setLangState] = useState<LangCode>(() => (localStorage.getItem(LANG_KEY) as LangCode) ?? 'ES');
-  const [tab, setTab] = useState<ViewTab>('gallery');
+  const [tab, setTabState] = useState<ViewTab>('gallery');
+  const [galleryMode, setGalleryMode] = useState<'feed' | 'best'>('feed');
+  const setTab = useCallback((v: ViewTab) => {
+    setTabState(v);
+    if (v === 'gallery') setGalleryMode('feed');
+  }, []);
   const [mapLayer, setMapLayer] = useState<'all' | 'visited' | 'saved'>('all');
   const [photographerOpen, setPhotographerOpen] = useState<string | null>(null);
   const [uploadOpen, setUploadOpen] = useState(false);
