@@ -920,8 +920,8 @@ export function MapView({ refreshKey }: { refreshKey?: number }) {
         </div>
 
         {mapLayer !== 'all' && (
-          <div className={`pointer-events-auto flex items-center gap-2 px-3 py-1.5 rounded-full text-white shadow-lift ${mapLayer === 'visited' ? 'bg-terracotta-500' : 'bg-amber-500'}`}>
-            {mapLayer === 'visited' ? <CheckCircle2 className="w-3.5 h-3.5" /> : <Bookmark className="w-3.5 h-3.5" />}
+          <div className={`pointer-events-auto flex items-center gap-2 px-3 py-1.5 rounded-full text-white shadow-lift ${mapLayer === 'visited' ? 'bg-[#0284C7]' : 'bg-emerald-600'}`}>
+            {mapLayer === 'visited' ? <ConqueredIcon className="w-3.5 h-3.5" variant="mono" /> : <WishlistIcon className="w-3.5 h-3.5" variant="mono" />}
             <span className="text-[11px] font-600">{mapLayer === 'visited' ? t('visitedLayer') : t('savedLayer')} ({mapLayer === 'visited' ? visitedSpots.length : savedSpots.length})</span>
             <button
               onClick={() => setMapLayer('all')}
