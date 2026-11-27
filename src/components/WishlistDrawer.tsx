@@ -38,7 +38,7 @@ export function WishlistDrawer({ onClose, onOpenSpot }: { onClose: () => void; o
         {/* Header with prominent close */}
         <div className="flex items-center justify-between p-5 border-b border-forest-100 dark:border-slate2-800 bg-white dark:bg-slate2-850">
           <h2 className="font-display text-xl font-700 text-forest-800 dark:text-sand-100 flex items-center gap-2">
-            <Bookmark className="w-5 h-5 text-terracotta-500 fill-terracotta-500" />
+            <WishlistIcon className="w-5 h-5" checked />
             {t('savedSpots')} ({savedSpots.length})
           </h2>
           <button
