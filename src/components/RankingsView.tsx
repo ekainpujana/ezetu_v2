@@ -473,7 +473,6 @@ export function RankingsView({ refreshKey }: { refreshKey?: number }) {
                       lang === 'PT' ? 'avaliações' :
                       'valoraciones'
                     }</span>
-                    {isSaved && <Bookmark className="w-3.5 h-3.5 fill-terracotta-500 text-terracotta-500 ml-1" />}
                   </div>
                 </div>
 
