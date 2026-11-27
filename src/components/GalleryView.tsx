@@ -9,7 +9,6 @@ import { LANG_KEY } from '@/lib/types';
 import type { Photo, Spot } from '@/lib/types';
 import { PhotoCard } from './PhotoCard';
 import { TheBestView } from './TheBestView';
-import { VerifiedPhotoBadge } from './VerifiedPhotoBadge';
 import { ProtectedPhoto } from './ProtectedPhoto';
 import { PlaceBreadcrumb } from './PlaceBreadcrumb';
 import { FeedPhotoNavIcon, TrophyAwardsNavIcon } from './NavIcons';
