@@ -30,7 +30,7 @@ export function IdentityBlock({ t, lang, xp, progress, onViewProfile }: Identity
   const [guideOpen, setGuideOpen] = useState(false);
   const [social, setSocial] = useState<'followers' | 'following' | null>(null);
   const followedUsers = useFollowedUsers();
-  const { showToast, lang: appLang } = useApp();
+  const { showToast, lang: appLang, user } = useApp();
   const text = socialText(appLang);
   const following = useMemo<SocialProfile[]>(
     () => followedUsers.map((u) => ({ name: u.name, handle: u.username, hue: hueFor(u.id) })),
