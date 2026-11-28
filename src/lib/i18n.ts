@@ -277,7 +277,7 @@ const en: Dict = {
   autumn: 'Autumn',
   winter: 'Winter',
   cities: 'Cities',
-  villages: 'Charming Villages',
+  villages: 'Villages',
   nature: 'Nature',
   heritage: 'Heritage',
   heritageVisited: 'Heritage Sites',
