@@ -287,12 +287,12 @@ export function MapView({ refreshKey }: { refreshKey?: number }) {
   const visitedIds = visitedSpotIds;
 
   const visitedSpots = useMemo(
-    () => validSpots.filter((s) => visitedIds.has(s.id)),
-    [validSpots, visitedIds],
+    () => validSpots.filter((s) => visitedIds.has(s.id) && (categoryFilter === 'all' || s.category === categoryFilter)),
+    [validSpots, visitedIds, categoryFilter],
   );
   const savedSpots = useMemo(
-    () => validSpots.filter((s) => savedIds.has(s.id)),
-    [validSpots, savedIds],
+    () => validSpots.filter((s) => savedIds.has(s.id) && (categoryFilter === 'all' || s.category === categoryFilter)),
+    [validSpots, savedIds, categoryFilter],
   );
 
   const pinSpots = useMemo(() => {
