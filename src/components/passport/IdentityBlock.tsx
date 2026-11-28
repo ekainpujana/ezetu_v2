@@ -54,9 +54,11 @@ export function IdentityBlock({ t, lang, xp, progress, onViewProfile }: Identity
     } catch { /* unreadable image: keep the current avatar */ }
   };
 
+ const displayName = user?.name?.trim() || user?.email?.split('@')[0] || PASSPORT_OWNER.name;
+  const displayHandle = user?.email ? user.email.split('@')[0].toLowerCase().replace(/[^a-z0-9_]/g, '_') : PASSPORT_OWNER.handle;
   const levelName = progress.level.names[lang];
   const nextName = progress.nextLevel?.names[lang];
-  const initials = PASSPORT_OWNER.name.split(' ').map((w) => w[0]).join('');
+  const initials = displayName.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
 
   return (
     <section className="mb-8 rounded-3xl bg-white dark:bg-slate2-850 border border-forest-100 dark:border-slate2-800 shadow-soft p-5 sm:p-7">
@@ -64,7 +66,7 @@ export function IdentityBlock({ t, lang, xp, progress, onViewProfile }: Identity
         <div className="flex items-center gap-4 min-w-0">
           <div className="relative shrink-0 group">
             <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full overflow-hidden grid place-items-center bg-forest-600 text-white font-display text-2xl font-700 ring-4 ring-forest-100 dark:ring-slate2-800">
-              {avatarUrl ? <img src={avatarUrl} alt={PASSPORT_OWNER.name} className="w-full h-full object-cover" /> : initials}
+              {avatarUrl ? <img src={avatarUrl} alt={displayName} className="w-full h-full object-cover" /> : initials}
             </div>
             <button
               onClick={() => fileRef.current?.click()}
@@ -77,8 +79,8 @@ export function IdentityBlock({ t, lang, xp, progress, onViewProfile }: Identity
             <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={onPickAvatar} />
           </div>
           <div className="min-w-0">
-            <h2 className="font-display text-2xl sm:text-3xl font-700 text-forest-800 dark:text-sand-100 truncate">{PASSPORT_OWNER.name}</h2>
-            <p className="text-sm text-forest-700/70 dark:text-sand-300/70 truncate">@{PASSPORT_OWNER.handle}</p>
+            <h2 className="font-display text-2xl sm:text-3xl font-700 text-forest-800 dark:text-sand-100 truncate">{displayName}</h2>
+            <p className="text-sm text-forest-700/70 dark:text-sand-300/70 truncate">@{displayHandle}</p>
             {avatarUrl && (
               <button onClick={removeUserAvatar} className="mt-1 inline-flex items-center gap-1 text-xs text-forest-700/70 dark:text-sand-300/70 hover:text-terracotta-600 transition-colors">
                 <Trash2 className="w-3 h-3" />
