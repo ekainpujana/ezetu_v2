@@ -984,7 +984,7 @@ const de: Dict = {
   autumn: 'Herbst',
   winter: 'Winter',
   cities: 'Städte',
-  villages: 'Bilderbuchdörfer',
+  villages: 'Dörfer',
   nature: 'Natur',
   heritage: 'Kulturerbe',
   heritageVisited: 'Historische Orte',
