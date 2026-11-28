@@ -94,17 +94,18 @@ const [ratingSpot, setRatingSpot] = useState<Spot | null>(null);
 
   useEffect(() => {
     let cancelled = false;
-    Promise.all([fetchPhotosByAuthor(PASSPORT_OWNER.name), fetchPhotoAwards(), fetchPhotos()])
+    const ownerName = user?.name?.trim() || PASSPORT_OWNER.name;
+    Promise.all([fetchPhotosByAuthor(ownerName), fetchPhotoAwards(), fetchPhotos()])
       .then(([photos, allAwards, everyPhoto]) => {
         if (cancelled) return;
         setFetchedPhotos(photos);
         setAllPhotos(everyPhoto);
-        const owner = PASSPORT_OWNER.name.toLowerCase();
+        const owner = ownerName.toLowerCase();
         setAwards(allAwards.filter((a) => a.authorId.toLowerCase() === owner));
       })
       .catch(() => { if (!cancelled) setLoadError(true); });
     return () => { cancelled = true; };
-  }, []);
+  }, [user?.name]);
 
   useEffect(() => {
     if (!supabase) return;
