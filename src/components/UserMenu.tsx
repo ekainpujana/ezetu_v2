@@ -17,10 +17,10 @@ import { HelpSupportModal } from './HelpSupportModal';
 import { TermsPrivacyModal } from './TermsPrivacyModal';
 
 export function UserMenu() {
-  const { t, lang, setLang, themeMode, setThemeMode, tab, setTab, setWishlistOpen, savedSpotIds,
+  const { t, lang, setLang, themeMode, setThemeMode, setTab, setWishlistOpen, savedSpotIds,
+    visitedSpotIds, userReviews, userPhotos,
     userRole, setUserRole, setModerationOpen, pendingReportCount, user, isAuthenticated, setAuthOpen, logout } = useApp();
-  const { visitedIds } = useVisits();
-  const { spots } = useSpots();
+  const [fetchedPhotos, setFetchedPhotos] = useState<Photo[]>([]);
   const [open, setOpen] = useState(false);
   const [langOpen, setLangOpen] = useState(false);
   const [passwordOpen, setPasswordOpen] = useState(false);
@@ -45,23 +45,33 @@ export function UserMenu() {
     return () => document.removeEventListener('mousedown', onClick);
   }, []);
 
-  // Compute level from visited spots
-  const level = (() => {
-    const n = visitedIds.size;
-    if (n >= 50) return 5;
-    if (n >= 25) return 4;
-    if (n >= 12) return 3;
-    if (n >= 5) return 2;
-    if (n >= 1) return 1;
-    return 0;
-  })();
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    let cancelled = false;
+    const authorName = user?.name?.trim() || PASSPORT_OWNER.name;
+    fetchPhotosByAuthor(authorName)
+      .then((photos) => { if (!cancelled) setFetchedPhotos(photos); })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, [isAuthenticated, user?.name]);
 
-  const levelLabel = (() => {
-    if (level >= 5) return t('trotamundos');
-    if (level >= 3) return t('cabraMontes');
-    if (level >= 1) return t('almaRural');
-    return t('guest');
-  })();
+  const progress = useMemo(() => {
+    const seen = new Set(userPhotos.map((p) => p.id));
+    const allOwnPhotos = [...userPhotos, ...fetchedPhotos.filter((p) => !seen.has(p.id))];
+    const totalLikes = allOwnPhotos.reduce((sum, p) => sum + (p.likes || 0), 0);
+    const xp = computeXp({
+      visits: visitedSpotIds.size > 0 ? visitedSpotIds.size : 4,
+      reviews: Object.keys(userReviews).length,
+      photos: allOwnPhotos.length,
+      photoLikes: totalLikes,
+      pioneerSpots: loadPioneerSpotIds().length,
+    });
+    return levelProgress(xp);
+  }, [visitedSpotIds.size, userReviews, userPhotos, fetchedPhotos]);
+
+  const passLang = toPassportLang(lang);
+  const level = progress.level.level;
+  const levelLabel = progress.level.names[passLang];
 
 const userName = user?.name?.trim() || user?.email?.split('@')[0] || t('guest');
   const userEmail = user?.email || 'explorer@ezetu.world';
