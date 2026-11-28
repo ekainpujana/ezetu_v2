@@ -971,7 +971,7 @@ export function MapView({ refreshKey }: { refreshKey?: number }) {
       {!isMobile && (
         <div
           ref={panelScrollRef}
-          className="w-[340px] lg:w-[420px] xl:w-[440px] h-full shrink-0 overflow-y-auto border-r border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900 z-10"
+          className="w-[340px] lg:w-[420px] xl:w-[460px] h-full shrink-0 overflow-y-auto border-r border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900 z-10"
         >
           {panelBody}
         </div>
