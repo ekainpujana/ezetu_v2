@@ -1,11 +1,14 @@
-import { useEffect, useRef, useState, type ChangeEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react';
 import { ChevronDown, Globe, Sun, Moon, Monitor, Mail, Lock, Eye, EyeOff, CircleHelp as HelpCircle, FileText, LogOut, LogIn, X, Award, ChevronRight, Check, Camera, Shield } from 'lucide-react';
 import { WishlistIcon } from './WishlistBadge';
 import { useApp } from '@/lib/app-context';
-import { useVisits, computeStats, continentOf, CONTINENTS_TOTAL } from '@/lib/data';
-import { useSpots } from '@/lib/data';
+import { fetchPhotosByAuthor } from '@/lib/data';
+import { computeXp, levelProgress } from '@/lib/passport-progress';
+import { toPassportLang } from '@/lib/passport-strings';
+import { loadPioneerSpotIds } from '@/lib/pioneer-spots';
+import { PASSPORT_OWNER } from '@/lib/passport-social';
 import { LANGS } from '@/lib/i18n';
-import type { LangCode } from '@/lib/types';
+import type { LangCode, Photo } from '@/lib/types';
 import { avatarText } from '@/lib/translations';
 import { useUserAvatar, saveUserAvatar, removeUserAvatar, downscaleAvatarFile } from '@/lib/user-avatar';
 import { FlagIcon } from './FlagIcon';
