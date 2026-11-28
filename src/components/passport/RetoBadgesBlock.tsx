@@ -68,7 +68,8 @@ export function RetoBadgesBlock({ t, values, tiers }: RetoBadgesBlockProps) {
       <h2 className="font-display text-2xl font-700 text-forest-800 dark:text-sand-100 mb-4">{t('retosTitle')}</h2>
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {RETOS.map((reto) => {
-          const Icon = ICONS[reto.id];
+          const categoryIcon = CATEGORY_ICONS[reto.id];
+          const Icon = ICONS[reto.id] ?? Compass;
           const tier = tiers[reto.id];
           const value = values[reto.id];
           const base = tier > 0 ? reto.thresholds[tier - 1] : 0;
@@ -80,7 +81,11 @@ export function RetoBadgesBlock({ t, values, tiers }: RetoBadgesBlockProps) {
             <div key={reto.id} className="p-5 rounded-2xl bg-white dark:bg-slate2-850 border border-forest-100 dark:border-slate2-800 shadow-soft">
               <div className="flex items-start justify-between gap-3">
                 <div className="grid place-items-center w-11 h-11 rounded-2xl bg-forest-50 dark:bg-slate2-900 text-forest-600 dark:text-forest-300">
-                  <Icon className="w-5 h-5" />
+                  {categoryIcon ? (
+                    <CategoryIcon category={categoryIcon} variant="duotone" className="w-5 h-5" />
+                  ) : (
+                    <Icon className="w-5 h-5" />
+                  )}
                 </div>
                 <div className={`flex items-center gap-1.5 text-xs font-600 ${TIER_TEXT_COLOR[tier]}`}>
                   <span className="text-base">{TIER_EMOJI[tier]}</span>
