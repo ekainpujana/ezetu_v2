@@ -33,7 +33,7 @@ const es: Dict = {
   autumn: 'Otoño',
   winter: 'Invierno',
   cities: 'Ciudades',
-  villages: 'Pueblos con Encanto',
+  villages: 'Pueblos',
   nature: 'Naturaleza',
   heritage: 'Patrimonio',
   heritageVisited: 'Lugares Históricos',
