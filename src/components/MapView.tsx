@@ -600,14 +600,14 @@ export function MapView({ refreshKey }: { refreshKey?: number }) {
 
           {/* Categories + Quick layer toggles (wrap cleanly on mobile & desktop) */}
           <div className="flex flex-col gap-1.5 md:mt-2">
-            <div className="flex flex-wrap items-center gap-1.5">
+            <div className="flex flex-wrap items-center gap-1">
               {(['all', 'city', 'village', 'nature', 'heritage'] as const).map((c) => {
                 const active = categoryFilter === c;
                 return (
                   <button
                     key={c}
                     onClick={() => setCategoryFilter(c)}
-                    className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-600 whitespace-nowrap shrink-0 transition-colors ${
+                    className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-[11px] font-600 whitespace-nowrap shrink-0 transition-colors ${
                       active ? 'bg-forest-600 text-white' : 'bg-forest-50 dark:bg-slate2-900 border border-forest-100 dark:border-slate2-800 text-forest-700/70 dark:text-sand-300/70'
                     }`}
                   >
