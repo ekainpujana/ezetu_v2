@@ -1214,7 +1214,7 @@ const it: Dict = {
   autumn: 'Autunno',
   winter: 'Inverno',
   cities: 'Città',
-  villages: 'Borghi Incantevoli',
+  villages: 'Borghi',
   nature: 'Natura',
   heritage: 'Patrimonio',
   heritageVisited: 'Siti Storici',
