@@ -190,7 +190,7 @@ const heritageVisited = visitedSpots.filter((s) => s.category === 'heritage').le
 
   const xp = computeXp({
     visits: visitedIds.size,
-    reviews: 0,
+    reviews: reviewedSpots.length,
     photos: ownPhotos.length,
     photoLikes: totalLikes,
     pioneerSpots: pioneerCount,
