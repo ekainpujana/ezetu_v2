@@ -1,4 +1,5 @@
-import { Home, Building, Mountain, MapPin, Camera, Compass, Landmark } from 'lucide-react';
+import { MapPin, Camera, Compass, Landmark } from 'lucide-react';
+import { CategoryIcon, type EzetuCategory } from '../CategoryIcon';
 import { AnimatedBar } from './AnimatedBar';
 import { RETOS, type RetoId, type Tier } from '@/lib/passport-progress';
 import { type PassportKey, type PassportT } from '@/lib/passport-strings';
@@ -9,10 +10,13 @@ interface RetoBadgesBlockProps {
   tiers: Record<RetoId, Tier>;
 }
 
-const ICONS: Record<RetoId, typeof Home> = {
-  alma: Home,
-  hiritarra: Building,
-  naturazalea: Mountain,
+const CATEGORY_ICONS: Partial<Record<RetoId, EzetuCategory>> = {
+  alma: 'village',
+  hiritarra: 'city',
+  naturazalea: 'nature',
+};
+
+const ICONS: Partial<Record<RetoId, typeof Landmark>> = {
   ondarezalea: Landmark,
   kartografoa: MapPin,
   ojo: Camera,
