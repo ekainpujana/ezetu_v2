@@ -1443,7 +1443,7 @@ const pt: Dict = {
   autumn: 'Outono',
   winter: 'Inverno',
   cities: 'Cidades',
-  villages: 'Aldeias com Encanto',
+  villages: 'Aldeias',
   nature: 'Natureza',
   heritage: 'Património',
   heritageVisited: 'Locais Históricos',
