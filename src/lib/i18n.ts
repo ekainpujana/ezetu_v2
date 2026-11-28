@@ -522,7 +522,7 @@ const eus: Dict = {
   autumn: 'Udazkena',
   winter: 'Negua',
   cities: 'Hiriak',
-  villages: 'Herri Xarmagarriak',
+  villages: 'Herriak',
   nature: 'Natura',
   heritage: 'Ondarea',
   heritageVisited: 'Ondare Lekuak',
