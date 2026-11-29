@@ -998,7 +998,7 @@ export function MapView({ refreshKey }: { refreshKey?: number }) {
             className="shrink-0 touch-none select-none cursor-grab active:cursor-grabbing px-4 pt-2 pb-2 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2 bg-white dark:bg-slate-900 rounded-t-3xl"
           >
             <div className="flex items-center gap-1.5 min-w-0 flex-1">
-              <Trophy className="w-3.5 h-3.5 text-terracotta-500 shrink-0" />
+              <MapNavIcon className="w-3.5 h-3.5 text-forest-500 shrink-0" />
               <span className="text-xs font-700 text-forest-800 dark:text-sand-100 truncate">
                 {sheetSnap === 'collapsed'
                   ? collapsedSummary
