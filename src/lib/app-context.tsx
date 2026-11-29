@@ -527,6 +527,7 @@ export function useApp(): AppCtx {
     rankingsFilter: null,
     navigateToRankings: noop as AppCtx['navigateToRankings'],
     clearRankingsFilter: noop as AppCtx['clearRankingsFilter'],
+    isAdmin: false,
     userRole: 'user' as const, setUserRole: noop as AppCtx['setUserRole'],
     moderationOpen: false, setModerationOpen: noop as AppCtx['setModerationOpen'],
     moderationReports: [], pendingReportCount: 0,
