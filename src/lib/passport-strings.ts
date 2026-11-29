@@ -30,7 +30,7 @@ const STRINGS = {
   followingEmpty: { es: "Aún no sigues a ningún viajero. Descubre fotógrafos en la galería y pulsa 'Seguir'.", eu: "Oraindik ez duzu bidaiaririk jarraitzen. Arakatu galeria eta sakatu 'Jarraitu'.", en: "You are not following any travelers yet. Explore the gallery and tap 'Follow'.", pt: "Ainda não segues nenhum viajante. Descobre fotógrafos na galeria e toca em 'Seguir'." },
   close: { es: 'Cerrar', eu: 'Itxi', en: 'Close', pt: 'Fechar' },
   loadError: { es: 'No pudimos cargar tus datos. Inténtalo de nuevo más tarde.', eu: 'Ezin izan ditugu zure datuak kargatu. Saiatu berriro geroago.', en: 'We could not load your data. Please try again later.', pt: 'Não foi possível carregar os teus dados. Tenta novamente mais tarde.' },
-  levelBadge: { es: 'Nivel {level}: {levelName} ({xp} XP)', eu: '{level}. Maila: {levelName} ({xp} XP)', en: 'Level {level}: {levelName} ({xp} XP)', pt: 'Nível {level}: {levelName} ({xp} XP)' },
+  levelBadge: { es: 'Nivel {level}: {levelName} ({xp} puntos)', eu: '{level}. maila: {levelName} ({xp} puntu)', en: 'Level {level}: {levelName} ({xp} points)', pt: 'Nível {level}: {levelName} ({xp} pontos)', fr: 'Niveau {level} : {levelName} ({xp} points)', it: 'Livello {level}: {levelName} ({xp} punti)', de: 'Stufe {level}: {levelName} ({xp} Punkte)' },
 
   conquestTitle: { es: 'Metas de conquista', eu: 'Konkista helburuak', en: 'Conquest goals', pt: 'Metas de conquista' },
   continentsMetric: { es: 'Continentes', eu: 'Kontinenteak', en: 'Continents', pt: 'Continentes' },
