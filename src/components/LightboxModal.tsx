@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from 'react';
-import { X, ChevronLeft, ChevronRight, Heart, Flag, Camera, MapPin } from 'lucide-react';
+import { X, ChevronLeft, ChevronRight, Heart, Camera, MapPin } from 'lucide-react';
 import type { Photo, Spot } from '@/lib/types';
 import { useApp } from '@/lib/app-context';
 import { formatLikes, basqueName } from '@/lib/utils';
