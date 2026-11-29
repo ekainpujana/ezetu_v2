@@ -298,20 +298,32 @@ setRemoteLikedPhotos((prev) => prev.filter((item) => String(item.id) !== String(
             <h2 className="font-display text-xl sm:text-2xl font-700 text-forest-800 dark:text-sand-100 mb-4">{ACTIVITY_I18N.tabs[activityTab][actLang]}</h2>
             <div className="flex flex-wrap gap-2 mb-5">
               {([
-                ['photos', '📸', ownPhotos.length],
-                ['likes', '❤️', likedWithSpots.length],
-                ['reviews', '⭐', reviewedSpots.length],
-              ] as const).map(([id, emoji, count]) => {
+                ['photos', ownPhotos.length],
+                ['likes', likedWithSpots.length],
+                ['reviews', reviewedSpots.length],
+              ] as const).map(([id, count]) => {
                 const active = activityTab === id;
                 return (
                   <button
                     key={id}
                     onClick={() => { setActivityTab(id); setVisibleCount(6); }}
-                   className={`px-3 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-600 transition-colors ${active
+                    className={`inline-flex items-center gap-1.5 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-600 transition-colors ${active
                       ? 'bg-forest-700 text-white'
                       : 'bg-forest-50 dark:bg-slate2-900 text-forest-800 dark:text-sand-100 hover:bg-forest-100 dark:hover:bg-slate2-800'}`}
                   >
-                    {emoji} {ACTIVITY_I18N.tabs[id][actLang]} ({count})
+                    {id === 'photos' && (
+                      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className={`w-4 h-4 shrink-0 ${active ? 'text-white' : 'text-teal-600 dark:text-teal-400'}`}>
+                        <path d="M3 8.5a2 2 0 0 1 2-2h2.5l1.3-2h6.4l1.3 2H19a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-9Z" fill="currentColor" fillOpacity="0.14" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+                        <circle cx="12" cy="13" r="3.8" stroke="currentColor" strokeWidth="1.8" />
+                        <circle cx="12" cy="13" r="1.4" fill="currentColor" />
+                        <circle cx="17.5" cy="9.5" r="0.9" fill="currentColor" />
+                      </svg>
+                    )}
+                    {id === 'likes' && (
+                      <Heart className={`w-4 h-4 shrink-0 ${active ? 'fill-terracotta-400 text-terracotta-400' : 'fill-terracotta-500 text-terracotta-500'}`} />
+                    )}
+                    {id === 'reviews' && <span>⭐</span>}
+                    <span>{ACTIVITY_I18N.tabs[id][actLang]} ({count})</span>
                   </button>
                 );
               })}
