@@ -232,7 +232,7 @@ export function RankingsView({ refreshKey }: { refreshKey?: number }) {
       {/* Mode switcher + filters */}
       <div className="sticky top-14 z-40 -mx-4 px-4 sm:mx-0 sm:px-0 py-3 mb-5 bg-sand-50/85 dark:bg-slate2-950/85 backdrop-blur-xl rounded-b-2xl border-b border-forest-100/60 dark:border-slate2-800/60">
         <div className="flex flex-col gap-2.5">
-         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+         <div className={`grid grid-cols-1 ${showProvince ? 'sm:grid-cols-3' : 'sm:grid-cols-2'} gap-2.5`}>
             <Dropdown
               label={isEus ? 'Kontinentea' : lang === 'EN' || lang === 'FR' ? 'Continent' : lang === 'DE' ? 'Kontinent' : 'Continente'}
               value={continent}
@@ -247,13 +247,15 @@ export function RankingsView({ refreshKey }: { refreshKey?: number }) {
               options={countryOptions}
               onChange={onCountryChange}
             />
-            <Dropdown
-              label={t('province')}
-              value={province}
-              allLabel={t('provinceAll')}
-              options={availableProvinces.map((p) => ({ value: p, label: geoLabel(p, lang) }))}
-              onChange={setProvince}
-            />
+            {showProvince && (
+              <Dropdown
+                label={t('province')}
+                value={province}
+                allLabel={t('provinceAll')}
+                options={availableProvinces.map((p) => ({ value: p, label: geoLabel(p, lang) }))}
+                onChange={setProvince}
+              />
+            )}
           </div>
 
           <div className="flex flex-wrap items-center gap-1.5">
