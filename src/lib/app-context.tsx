@@ -395,7 +395,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const login = useCallback((u: AuthUser) => {
     try {
       const prevUid = localStorage.getItem(LAST_UID_KEY);
-      if (prevUid && prevUid !== u.id) {
+      const isLegacyOwner = ADMIN_EMAILS.includes((u.email ?? '').trim().toLowerCase());
+      if (prevUid !== u.id && !(prevUid === null && isLegacyOwner)) {
         setVisitedSpotIds(new Set());
         saveVisited(new Set());
         setSavedSpotIds([]);
