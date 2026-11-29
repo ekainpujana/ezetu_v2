@@ -221,18 +221,18 @@ export function RankingsView({ refreshKey }: { refreshKey?: number }) {
 
   return (
     <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 pb-16">
-     <section className="mt-6 mb-5 animate-fadeIn">
-        <h1 className="font-display text-3xl sm:text-4xl font-700 tracking-tight text-forest-800 dark:text-sand-100 flex items-center gap-2.5">
-          <Trophy className="w-7 h-7 text-terracotta-500" />
+     <section className="mt-2.5 mb-2 sm:mt-6 sm:mb-5 animate-fadeIn">
+        <h1 className="font-display text-2xl sm:text-4xl font-700 tracking-tight text-forest-800 dark:text-sand-100 flex items-center gap-2">
+          <Trophy className="w-5 h-5 sm:w-7 sm:h-7 text-terracotta-500" />
           {t('rankings')}
         </h1>
-        <p className="mt-2 text-sm text-forest-700/70 dark:text-sand-300/70 max-w-2xl">{t('rankingsSubtitle')}</p>
+        <p className="hidden sm:block mt-2 text-sm text-forest-700/70 dark:text-sand-300/70 max-w-2xl">{t('rankingsSubtitle')}</p>
       </section>
 
       {/* Mode switcher + filters */}
-      <div className="sticky top-14 z-40 -mx-4 px-4 sm:mx-0 sm:px-0 py-3 mb-5 bg-sand-50/85 dark:bg-slate2-950/85 backdrop-blur-xl rounded-b-2xl border-b border-forest-100/60 dark:border-slate2-800/60">
-        <div className="flex flex-col gap-2.5">
-         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+      <div className="sticky top-14 z-40 -mx-4 px-4 sm:mx-0 sm:px-0 py-2 sm:py-3 mb-2.5 sm:mb-5 bg-sand-50/90 dark:bg-slate2-950/90 backdrop-blur-xl rounded-b-2xl border-b border-forest-100/60 dark:border-slate2-800/60">
+        <div className="flex flex-col gap-2 sm:gap-2.5">
+          <div className={`grid grid-cols-2 ${showProvince ? 'sm:grid-cols-3' : 'sm:grid-cols-2'} gap-1.5 sm:gap-2.5`}>
             <Dropdown
               label={isEus ? 'Kontinentea' : lang === 'EN' || lang === 'FR' ? 'Continent' : lang === 'DE' ? 'Kontinent' : 'Continente'}
               value={continent}
@@ -247,23 +247,26 @@ export function RankingsView({ refreshKey }: { refreshKey?: number }) {
               options={countryOptions}
               onChange={onCountryChange}
             />
-            <Dropdown
-              label={t('province')}
-              value={province}
-              allLabel={t('provinceAll')}
-              options={availableProvinces.map((p) => ({ value: p, label: geoLabel(p, lang) }))}
-              onChange={setProvince}
-            />
+            {showProvince && (
+              <Dropdown
+                label={t('province')}
+                value={province}
+                allLabel={t('provinceAll')}
+                options={availableProvinces.map((p) => ({ value: p, label: geoLabel(p, lang) }))}
+                onChange={setProvince}
+                className="col-span-2 sm:col-span-1"
+              />
+            )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-1.5">
+          <div className="flex flex-nowrap sm:flex-wrap items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 sm:pb-0">
               {(['all', 'city', 'village', 'nature', 'heritage'] as const).map((c) => {
                 const active = categoryFilter === c;
                 return (
                   <button
                     key={c}
                     onClick={() => setCategoryFilter(c)}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-600 transition-all ${
+                    className={`inline-flex items-center gap-1 sm:gap-1.5 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-600 whitespace-nowrap shrink-0 transition-all ${
                       active
                         ? 'bg-forest-600 text-white shadow-soft'
                         : 'bg-white dark:bg-slate2-900 text-forest-700/70 dark:text-sand-300/70 border border-forest-100 dark:border-slate2-800 hover:border-terracotta-300'
@@ -278,8 +281,8 @@ export function RankingsView({ refreshKey }: { refreshKey?: number }) {
         </div>
       </div>
 
-      <div ref={listTopRef} className="scroll-mt-44 flex items-center justify-between mb-4">
-        <p className="text-sm text-forest-700/70 dark:text-sand-300/70">
+      <div ref={listTopRef} className="scroll-mt-44 flex items-center justify-between mb-2.5 sm:mb-4">
+        <p className="text-xs sm:text-sm text-forest-700/70 dark:text-sand-300/70">
          {rankedSpots.length} {
             isEus ? 'leku' :
             lang === 'EN' ? 'places' :
@@ -293,9 +296,9 @@ export function RankingsView({ refreshKey }: { refreshKey?: number }) {
         <button
           onClick={handleViewOnMap}
           disabled={rankedSpots.length === 0}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-forest-600 text-white text-sm font-600 shadow-soft hover:bg-forest-700 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+          className="inline-flex items-center gap-1.5 sm:gap-2 px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl sm:rounded-2xl bg-forest-600 text-white text-xs sm:text-sm font-600 shadow-soft hover:bg-forest-700 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
         >
-          <MapIcon className="w-4 h-4" />
+          <MapIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
           {t('viewOnMapShort')}
         </button>
       </div>
