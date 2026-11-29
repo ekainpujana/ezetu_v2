@@ -217,6 +217,8 @@ export function RankingsView({ refreshKey }: { refreshKey?: number }) {
     return options.sort((a, b) => a.label.localeCompare(b.label, LANG_KEY[lang]));
   }, [availableCountries, isEus, lang, t, continent]);
 
+  const showProvince = country !== 'all' && availableProvinces.length > 0;
+
   return (
     <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 pb-16">
       <section className="mt-6 mb-5 animate-fadeIn">
