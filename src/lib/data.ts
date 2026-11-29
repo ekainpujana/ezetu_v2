@@ -708,6 +708,25 @@ export async function submitSpotReport(spotId: string, reason: string, details: 
   }
 }
 
+export interface SpotReportRow {
+  id: string;
+  spot_id: string;
+  device_id: string;
+  reason: string;
+  details: string | null;
+  created_at: string;
+}
+
+export async function fetchSpotReports(): Promise<SpotReportRow[]> {
+  if (!hasSupabase) return [];
+  const { data, error } = await supabase
+    .from('spot_reports')
+    .select('*')
+    .order('created_at', { ascending: false });
+  if (error) throw error;
+  return (data ?? []) as SpotReportRow[];
+}
+
 export function computeStats(visits: Visit[], spotsById: Map<string, Spot>): Stats {
   let cities = 0, villages = 0, nature = 0;
   const countries = new Set<string>();
