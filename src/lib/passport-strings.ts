@@ -9,7 +9,7 @@ const STRINGS = {
   removePhoto: { es: 'Quitar foto', eu: 'Kendu argazkia', en: 'Remove photo', pt: 'Remover foto' },
   levelHelp: { es: '¿Cómo subir de nivel?', eu: 'Nola igo mailaz?', en: 'How do I level up?', pt: 'Como subir de nível?' },
   levelHelpTitle: { es: 'Cómo subir de nivel', eu: 'Nola igo mailaz', en: 'How to level up', pt: 'Como subir de nível' },
-  xpRulesTitle: { es: 'Cómo ganas XP', eu: 'Nola irabazten duzun XP', en: 'How you earn XP', pt: 'Como ganhas XP' },
+  xpRulesTitle: { es: 'Cómo ganas puntos', eu: 'Nola irabazi puntuak', en: 'How you earn points', pt: 'Como ganhas pontos', fr: 'Comment gagner des points', it: 'Come guadagni punti', de: 'So sammelst du Punkte' },
   ruleVisit: { es: 'Rincón visitado', eu: 'Bisitatutako lekua', en: 'Spot visited', pt: 'Recanto visitado' },
   ruleReview: { es: 'Reseña escrita', eu: 'Idatzitako iritzia', en: 'Review written', pt: 'Avaliação escrita' },
   rulePhoto: { es: 'Foto subida', eu: 'Igotako argazkia', en: 'Photo uploaded', pt: 'Foto carregada' },
