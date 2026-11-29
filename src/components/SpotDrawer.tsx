@@ -472,12 +472,28 @@ export function SpotDrawer({ spot, allSpots, onClose, onVisitedChange, onWishlis
 
         <NearbySpotsCarousel spots={nearbySpots} onSelect={setFocusedSpotId} />
 
-        <div className="pt-2 pb-4 space-y-1">
-          <p className="text-[10px] text-forest-700/30 dark:text-sand-300/30 font-mono">
-            {spot.latitude.toFixed(4)}, {spot.longitude.toFixed(4)}
-          </p>
-          <button onClick={() => { setTab('map'); onClose(); }} className="text-xs text-forest-700/60 dark:text-sand-300/60 hover:underline">
-            ← {t('close')}
+        <div className="pt-3 pb-4 flex items-center justify-between border-t border-forest-100/60 dark:border-slate2-800/60">
+          <div>
+            <p className="text-[10px] text-forest-700/40 dark:text-sand-300/40 font-mono">
+              {spot.latitude.toFixed(4)}, {spot.longitude.toFixed(4)}
+            </p>
+            <button onClick={() => { setTab('map'); onClose(); }} className="text-xs text-forest-700/60 dark:text-sand-300/60 hover:underline mt-0.5 block">
+              ← {t('close')}
+            </button>
+          </div>
+
+          {/* Botón de reportar lugar con el icono R4 */}
+          <button
+            type="button"
+            onClick={() => setReportSpotOpen(true)}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-forest-100 dark:border-slate2-800 bg-white/70 dark:bg-slate2-850/70 text-forest-700/60 dark:text-sand-300/60 hover:text-terracotta-600 dark:hover:text-terracotta-400 hover:border-terracotta-300 text-xs font-medium transition-colors"
+          >
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-3.5 h-3.5 shrink-0">
+              <path d="M7.8 2.5h8.4L21.5 7.8v8.4L16.2 21.5H7.8L2.5 16.2V7.8L7.8 2.5Z" fill="currentColor" fillOpacity="0.14" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+              <path d="M12 7.5v5.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+              <circle cx="12" cy="16.5" r="1.1" fill="currentColor" />
+            </svg>
+            <span>{lang === 'EUS' ? 'Salatu lekua' : lang === 'EN' ? 'Report spot' : 'Reportar lugar'}</span>
           </button>
         </div>
       </div>
