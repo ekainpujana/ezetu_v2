@@ -1,6 +1,6 @@
 export const PASSPORT_OWNER = { name: 'Jon Arratia', handle: 'jon_travels' } as const;
 
-export const FOLLOWERS_TOTAL = 142;
+export const FOLLOWERS_TOTAL = 0;
 
 export interface SocialProfile {
   name: string;
