@@ -12,6 +12,7 @@ export interface UserReview {
 }
 import { makeT } from './i18n';
 import { fetchVisits, markVisited, unmarkVisited } from './data';
+import { removeUserAvatar } from './user-avatar';
 import { supabase, hasSupabase } from './supabase';
 import {
   loadReports, persistReports, loadBannedUsers, persistBannedUsers,
