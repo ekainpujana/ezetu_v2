@@ -783,6 +783,59 @@ export async function fetchTipReports(): Promise<TipReportRow[]> {
   return rows.map((r) => ({ ...r, tip: byId.get(r.tip_id) ?? null }));
 }
 
+export async function updateSpotAsAdmin(
+  spotId: string,
+  patch: { name: string; category: Category; latitude: number; longitude: number },
+): Promise<void> {
+  if (!hasSupabase) return;
+  const { error } = await supabase
+    .from('spots')
+    .update({
+      name: patch.name.trim(),
+      category: patch.category,
+      latitude: patch.latitude,
+      longitude: patch.longitude,
+    })
+    .eq('id', spotId);
+  if (error) throw error;
+}
+
+export async function deleteSpotAsAdmin(spotId: string): Promise<void> {
+  if (!hasSupabase) return;
+  try { await supabase.from('spot_reports').delete().eq('spot_id', spotId); } catch { /* ignore */ }
+  try { await supabase.from('visits').delete().eq('spot_id', spotId); } catch { /* ignore */ }
+  try { await supabase.from('wishlists').delete().eq('spot_id', spotId); } catch { /* ignore */ }
+  try { await supabase.from('ratings').delete().eq('spot_id', spotId); } catch { /* ignore */ }
+  try {
+    const { data: tipsData } = await supabase.from('tips').select('id').eq('spot_id', spotId);
+    const tipIds = (tipsData ?? []).map((t: { id: string }) => t.id);
+    if (tipIds.length > 0) await supabase.from('tip_reports').delete().in('tip_id', tipIds);
+    await supabase.from('tips').delete().eq('spot_id', spotId);
+  } catch { /* ignore */ }
+  try {
+    const { data: photosData } = await supabase.from('photos').select('id').eq('spot_id', spotId);
+    const photoIds = (photosData ?? []).map((p: { id: string }) => p.id);
+    if (photoIds.length > 0) {
+      try { await supabase.from('photo_likes').delete().in('photo_id', photoIds); } catch { /* ignore */ }
+      try { await supabase.from('photo_reports').delete().in('photo_id', photoIds); } catch { /* ignore */ }
+      try { await supabase.from('photo_awards').delete().in('photo_id', photoIds); } catch { /* ignore */ }
+    }
+    await supabase.from('photos').delete().eq('spot_id', spotId);
+  } catch { /* ignore */ }
+
+  const { error } = await supabase.from('spots').delete().eq('id', spotId);
+  if (error) throw error;
+}
+
+export async function deleteRemoteReport(
+  table: 'spot_reports' | 'photo_reports' | 'tip_reports',
+  reportId: string,
+): Promise<void> {
+  if (!hasSupabase) return;
+  const { error } = await supabase.from(table).delete().eq('id', reportId);
+  if (error) throw error;
+}
+
 export function computeStats(visits: Visit[], spotsById: Map<string, Spot>): Stats {
   let cities = 0, villages = 0, nature = 0;
   const countries = new Set<string>();
