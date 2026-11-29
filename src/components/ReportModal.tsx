@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { X, Check } from 'lucide-react';
 import { useApp } from '@/lib/app-context';
 import { submitReport, submitTipReport, submitSpotReport } from '@/lib/data';
@@ -147,7 +148,9 @@ export function ReportModal({ spotId, photoId, tipId, onClose }: ReportModalProp
     }
   };
 
-  return (
+  if (typeof document === 'undefined') return null;
+
+  return createPortal(
     <div className="fixed inset-0 z-[99999] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md pointer-events-auto animate-fadeIn">
       <div className="absolute inset-0" onClick={onClose} />
       <div className="relative w-full max-w-md rounded-3xl bg-sand-50 dark:bg-slate2-900 shadow-lift overflow-hidden animate-popIn pointer-events-auto">
@@ -244,6 +247,7 @@ export function ReportModal({ spotId, photoId, tipId, onClose }: ReportModalProp
           </div>
         )}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
