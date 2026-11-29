@@ -5,7 +5,7 @@ import { useApp } from '@/lib/app-context';
 import { formatLikes, basqueName } from '@/lib/utils';
 import { deviceId } from '@/lib/data';
 import { useUserAvatar } from '@/lib/user-avatar';
-import { ReportModal } from './ReportModal';
+import { ReportModal, ReportOctagonIcon } from './ReportModal';
 import { ProtectedPhoto } from './ProtectedPhoto';
 import { PlaceBreadcrumb } from './PlaceBreadcrumb';
 
