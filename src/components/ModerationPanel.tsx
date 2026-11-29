@@ -4,15 +4,18 @@ import { useApp } from '@/lib/app-context';
 import { REASON_LABELS, modStrings } from '@/lib/moderation';
 import type { ModerationReport } from '@/lib/moderation';
 import type { LangCode } from '@/lib/types';
-import { fetchSpotReports, useSpots, type SpotReportRow } from '@/lib/data';
+import {
+  fetchSpotReports, fetchPhotoReports, fetchTipReports, useSpots,
+  type SpotReportRow, type PhotoReportRow, type TipReportRow,
+} from '@/lib/data';
 import { basqueName } from '@/lib/utils';
 import { ReportOctagonIcon } from './ReportModal';
 
-const RESOLVED_SPOTS_KEY = 'ezetu_resolved_spot_reports';
+const RESOLVED_REMOTE_KEY = 'ezetu_resolved_remote_reports';
 
-function loadResolvedSpotReportIds(): Set<string> {
+function loadResolvedRemoteIds(): Set<string> {
   try {
-    const raw = localStorage.getItem(RESOLVED_SPOTS_KEY);
+    const raw = localStorage.getItem(RESOLVED_REMOTE_KEY);
     return raw ? new Set(JSON.parse(raw) as string[]) : new Set();
   } catch {
     return new Set();
@@ -25,15 +28,20 @@ export function ModerationPanel() {
     setModerationOpen, showToast, setFocusedSpotId, setTab: setAppTab,
   } = useApp();
   const [tab, setTab] = useState<'photo' | 'tip' | 'spot'>('photo');
+  const [remotePhotoReports, setRemotePhotoReports] = useState<PhotoReportRow[]>([]);
+  const [remoteTipReports, setRemoteTipReports] = useState<TipReportRow[]>([]);
   const [remoteSpotReports, setRemoteSpotReports] = useState<SpotReportRow[]>([]);
-  const [resolvedSpotIds, setResolvedSpotIds] = useState<Set<string>>(() => loadResolvedSpotReportIds());
+  const [resolvedRemoteIds, setResolvedRemoteIds] = useState<Set<string>>(() => loadResolvedRemoteIds());
   const { spots } = useSpots();
 
   useEffect(() => {
     let alive = true;
-    fetchSpotReports()
-      .then((rows) => { if (alive) setRemoteSpotReports(rows); })
-      .catch(() => { /* ignore */ });
+    Promise.allSettled([fetchPhotoReports(), fetchTipReports(), fetchSpotReports()]).then(([ph, tp, sp]) => {
+      if (!alive) return;
+      if (ph.status === 'fulfilled') setRemotePhotoReports(ph.value);
+      if (tp.status === 'fulfilled') setRemoteTipReports(tp.value);
+      if (sp.status === 'fulfilled') setRemoteSpotReports(sp.value);
+    });
     return () => { alive = false; };
   }, []);
 
@@ -44,8 +52,54 @@ export function ModerationPanel() {
     (lang === 'EUS' ? 'Salatutako lekuak' : lang === 'EN' ? 'Reported Spots' : lang === 'PT' ? 'Locais denunciados' : 'Lugares denunciados');
 
   const pending = moderationReports.filter((r) => r.status === 'pending');
-  const photoReports = pending.filter((r) => r.type === 'photo');
-  const tipReports = pending.filter((r) => r.type === 'tip');
+
+  const photoReports = useMemo<ModerationReport[]>(() => {
+    const localPhotos = pending.filter((r) => r.type === 'photo');
+    const remoteMapped: ModerationReport[] = remotePhotoReports
+      .filter((row) => !resolvedRemoteIds.has(row.id))
+      .map((row) => {
+        const sp = row.photo?.spot ?? (row.photo?.spot_id ? spotsById.get(row.photo.spot_id) : undefined);
+        const name = sp ? (lang === 'EUS' && sp.euskal_herria ? basqueName(sp.id, sp.name) : sp.name) : row.photo_id;
+        return {
+          id: row.id,
+          type: 'photo',
+          status: 'pending',
+          reason: row.reason,
+          reporterComment: row.details,
+          targetId: row.photo_id,
+          imageUrl: row.photo?.image_url ?? null,
+          spotName: name,
+          author: row.photo?.author ?? row.device_id.slice(0, 12),
+          tipText: null,
+          createdAt: row.created_at,
+        };
+      });
+    return [...remoteMapped, ...localPhotos];
+  }, [pending, remotePhotoReports, resolvedRemoteIds, spotsById, lang]);
+
+  const tipReports = useMemo<ModerationReport[]>(() => {
+    const localTips = pending.filter((r) => r.type === 'tip');
+    const remoteMapped: ModerationReport[] = remoteTipReports
+      .filter((row) => !resolvedRemoteIds.has(row.id))
+      .map((row) => {
+        const sp = row.tip?.spot_id ? spotsById.get(row.tip.spot_id) : undefined;
+        const name = sp ? (lang === 'EUS' && sp.euskal_herria ? basqueName(sp.id, sp.name) : sp.name) : '—';
+        return {
+          id: row.id,
+          type: 'tip',
+          status: 'pending',
+          reason: row.reason,
+          reporterComment: row.details,
+          targetId: row.tip_id,
+          imageUrl: null,
+          spotName: name,
+          author: row.tip?.author ?? row.device_id.slice(0, 12),
+          tipText: row.tip?.content ?? row.tip_id,
+          createdAt: row.created_at,
+        };
+      });
+    return [...remoteMapped, ...localTips];
+  }, [pending, remoteTipReports, resolvedRemoteIds, spotsById, lang]);
 
   const spotReports = useMemo<ModerationReport[]>(() => {
     const localSpots = pending
@@ -56,7 +110,7 @@ export function ModerationPanel() {
         return { ...r, spotName: name };
       });
     const remoteMapped: ModerationReport[] = remoteSpotReports
-      .filter((row) => !resolvedSpotIds.has(row.id))
+      .filter((row) => !resolvedRemoteIds.has(row.id))
       .map((row) => {
         const sp = spotsById.get(row.spot_id);
         const name = sp ? (lang === 'EUS' && sp.euskal_herria ? basqueName(sp.id, sp.name) : sp.name) : row.spot_id;
@@ -75,41 +129,41 @@ export function ModerationPanel() {
         };
       });
     return [...remoteMapped, ...localSpots];
-  }, [pending, remoteSpotReports, resolvedSpotIds, spotsById, lang]);
+  }, [pending, remoteSpotReports, resolvedRemoteIds, spotsById, lang]);
 
   const visible = tab === 'photo' ? photoReports : tab === 'tip' ? tipReports : spotReports;
 
   const reasonLabel = (reason: string) =>
     REASON_LABELS[lang as LangCode]?.[reason] ?? REASON_LABELS.ES?.[reason] ?? reason;
 
+  const markRemoteResolved = (id: string) => {
+    setResolvedRemoteIds((prev) => {
+      const next = new Set(prev);
+      next.add(id);
+      try { localStorage.setItem(RESOLVED_REMOTE_KEY, JSON.stringify([...next])); } catch { /* ignore */ }
+      return next;
+    });
+  };
+
   const handleDelete = (r: ModerationReport) => {
     if (r.type === 'spot') return;
     deleteReportedItem(r.id, r.type, r.targetId);
+    if (!moderationReports.some((m) => m.id === r.id)) markRemoteResolved(r.id);
     showToast(s.deletedToast, '🗑️');
   };
 
   const handleBan = (r: ModerationReport) => {
     banUser(r.author, r.id);
+    if (!moderationReports.some((m) => m.id === r.id)) markRemoteResolved(r.id);
     showToast(s.bannedToast, '🚫');
   };
 
   const handleDismiss = (r: ModerationReport) => {
-    if (r.type === 'spot') {
-      const isLocal = moderationReports.some((m) => m.id === r.id);
-      if (isLocal) {
-        dismissReport(r.id);
-      } else {
-        setResolvedSpotIds((prev) => {
-          const next = new Set(prev);
-          next.add(r.id);
-          try { localStorage.setItem(RESOLVED_SPOTS_KEY, JSON.stringify([...next])); } catch { /* ignore */ }
-          return next;
-        });
-      }
-      showToast(s.dismissedToast, '✓');
-      return;
+    if (moderationReports.some((m) => m.id === r.id)) {
+      dismissReport(r.id);
+    } else {
+      markRemoteResolved(r.id);
     }
-    dismissReport(r.id);
     showToast(s.dismissedToast, '✓');
   };
 
@@ -191,6 +245,10 @@ export function ModerationPanel() {
                   ) : r.type === 'spot' ? (
                     <div className="w-12 h-12 rounded-xl bg-terracotta-500/15 text-terracotta-600 dark:text-terracotta-400 grid place-items-center shrink-0">
                       <ReportOctagonIcon className="w-6 h-6" />
+                    </div>
+                  ) : r.type === 'photo' ? (
+                    <div className="w-20 h-20 rounded-xl bg-forest-100 dark:bg-slate2-800 grid place-items-center shrink-0 text-xs text-forest-700/50 dark:text-sand-300/50">
+                      📸
                     </div>
                   ) : (
                     <blockquote className="flex-1 text-sm text-forest-800 dark:text-sand-100 italic bg-white dark:bg-slate2-850 border-l-4 border-terracotta-400 rounded-r-xl px-3 py-2.5">
