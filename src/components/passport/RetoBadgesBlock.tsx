@@ -1,4 +1,4 @@
-import { MapPin, Camera, Compass, Landmark, Lock } from 'lucide-react';
+import { Landmark, Lock } from 'lucide-react';
 import { CategoryIcon, type EzetuCategory } from '../CategoryIcon';
 import { AnimatedBar } from './AnimatedBar';
 import { RetoMedal } from './RetoMedal';
@@ -17,12 +17,36 @@ const CATEGORY_ICONS: Partial<Record<RetoId, EzetuCategory>> = {
   naturazalea: 'nature',
 };
 
-const ICONS: Partial<Record<RetoId, typeof Landmark>> = {
-  ondarezalea: Landmark,
-  kartografoa: MapPin,
-  ojo: Camera,
-  guia: Compass,
-};
+function RetoCustomIcon({ id, className = 'w-5 h-5' }: { id: RetoId; className?: string }) {
+  if (id === 'kartografoa') {
+    return (
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className={`${className} shrink-0 text-sky-600 dark:text-sky-400`}>
+        <path d="M11 21 6.2 12.7a5.5 5.5 0 1 1 9.6 0L11 21Z" fill="currentColor" fillOpacity="0.16" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+        <circle cx="11" cy="9.8" r="2.1" fill="currentColor" />
+        <path d="M18.5 3l.7 1.8L21 5.5l-1.8.7-.7 1.8-.7-1.8L16 5.5l1.8-.7.7-1.8Z" fill="currentColor" />
+      </svg>
+    );
+  }
+  if (id === 'guia') {
+    return (
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className={`${className} shrink-0 text-amber-600 dark:text-amber-400`}>
+        <path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7.5a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 3.5V16.3A2.5 2.5 0 0 1 4 14V6.5Z" fill="currentColor" fillOpacity="0.15" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+        <path d="M12 7l1 2.1 2.3.3-1.65 1.6.4 2.3-2.05-1.1-2.05 1.1.4-2.3-1.65-1.6 2.3-.3L12 7Z" fill="currentColor" />
+      </svg>
+    );
+  }
+  if (id === 'ojo') {
+    return (
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className={`${className} shrink-0 text-teal-600 dark:text-teal-400`}>
+        <path d="M3 8.5a2 2 0 0 1 2-2h2.5l1.3-2h6.4l1.3 2H19a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-9Z" fill="currentColor" fillOpacity="0.14" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+        <circle cx="12" cy="13" r="3.8" stroke="currentColor" strokeWidth="1.8" />
+        <circle cx="12" cy="13" r="1.4" fill="currentColor" />
+        <circle cx="17.5" cy="9.5" r="0.9" fill="currentColor" />
+      </svg>
+    );
+  }
+  return <Landmark className={className} />;
+}
 
 const COPY_KEYS: Record<RetoId, { name: PassportKey; desc: PassportKey }> = {
   alma: { name: 'retoName_alma', desc: 'retoDesc_alma' },
