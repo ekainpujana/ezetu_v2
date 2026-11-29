@@ -72,14 +72,22 @@ export function QuickRateModal({ spot, onClose }: QuickRateModalProps) {
     // 3. Forzar refresco visual
     bumpSpotsRefresh();
 
-    // 4. Notificación honesta (Cero trampas de XP)
+    // 4. Notificación honesta de puntos ganados
     if (isFirstTime) {
       showToast(
         lang === 'EUS'
-          ? '⭐ Lekua baloratuta! +30 XP zure Pasaporterako'
+          ? '⭐ Lekua baloratuta! +30 puntu zure Pasaporterako'
           : lang === 'PT'
-          ? '⭐ Local avaliado! +30 XP para o teu Passaporte'
-          : '⭐ ¡Lugar valorado! +30 XP sumados a tu Pasaporte',
+          ? '⭐ Local avaliado! +30 pontos para o teu Passaporte'
+          : lang === 'EN'
+          ? '⭐ Place rated! +30 points added to your Passport'
+          : lang === 'FR'
+          ? '⭐ Lieu évalué ! +30 points ajoutés à votre Passeport'
+          : lang === 'IT'
+          ? '⭐ Luogo valutato! +30 punti aggiunti al tuo Passaporto'
+          : lang === 'DE'
+          ? '⭐ Ort bewertet! +30 Punkte zu deinem Pass hinzugefügt'
+          : '⭐ ¡Lugar valorado! +30 puntos sumados a tu Pasaporte',
         '🎉',
       );
     } else {
