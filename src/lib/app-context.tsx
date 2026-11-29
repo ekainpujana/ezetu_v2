@@ -93,6 +93,7 @@ interface AppCtx {
   rankingsFilter: RankingsFilter | null;
   navigateToRankings: (filter: RankingsFilter) => void;
   clearRankingsFilter: () => void;
+  isAdmin: boolean;
   userRole: 'user' | 'admin';
   setUserRole: (r: 'user' | 'admin') => void;
   moderationOpen: boolean;
