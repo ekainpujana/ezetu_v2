@@ -440,6 +440,21 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
+    if (!hasSupabase) return;
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      if ((event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED' || event === 'INITIAL_SESSION') && session?.user) {
+        const u = session.user;
+        login({
+          id: u.id,
+          email: u.email ?? '',
+          name: (u.user_metadata?.name as string) || u.email?.split('@')[0] || 'Explorer',
+        });
+      }
+    });
+    return () => { subscription.unsubscribe(); };
+  }, [login]);
+
+  useEffect(() => {
     const root = document.documentElement;
     if (theme === 'dark') root.classList.add('dark');
     else root.classList.remove('dark');
