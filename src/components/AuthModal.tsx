@@ -97,7 +97,36 @@ export function AuthModal({ onClose }: { onClose: () => void }) {
           </div>
         </div>
 
-        {/* Form */}
+        {/* Pantalla de confirmación por correo */}
+        {pendingEmail ? (
+          <div className="px-6 py-7 text-center space-y-4">
+            <div className="w-12 h-12 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 grid place-items-center mx-auto">
+              <Mail className="w-6 h-6" />
+            </div>
+            <div>
+              <h3 className="font-display text-lg font-700 text-forest-800 dark:text-sand-100">
+                {lang === 'EUS' ? 'Begiratu zure posta elektronikoa' : lang === 'EN' ? 'Check your email' : lang === 'PT' ? 'Verifica o teu e-mail' : 'Revisa tu correo'}
+              </h3>
+              <p className="text-sm text-forest-700/75 dark:text-sand-300/75 mt-1.5 leading-relaxed">
+                {lang === 'EUS'
+                  ? `Aktibazio-esteka bat bidali dugu ${pendingEmail} helbidera. Sakatu esteka zure kontua aktibatzeko.`
+                  : lang === 'EN'
+                  ? `We sent an activation link to ${pendingEmail}. Open it to activate your account.`
+                  : lang === 'PT'
+                  ? `Enviámos um link de ativação para ${pendingEmail}. Abre-o para ativar a tua conta.`
+                  : `Hemos enviado un enlace de activación a ${pendingEmail}. Ábrelo para activar tu cuenta (revisa también spam).`}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={onClose}
+              className="w-full py-2.5 rounded-xl bg-forest-600 text-white text-sm font-700 hover:bg-forest-700 transition-colors"
+            >
+              {t('close')}
+            </button>
+          </div>
+        ) : (
+        /* Form */
         <form onSubmit={submit} className="px-6 py-5 space-y-4">
           {mode === 'signup' && (
             <div>
