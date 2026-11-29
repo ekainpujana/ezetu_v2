@@ -293,6 +293,8 @@ export async function insertSpotWithPhoto(
   if (spotErr) throw spotErr;
   if (!spotData) return null;
 
+  const activeDeviceId = getDeviceId();
+
   // Insert the cover photo
   const { error: photoErr } = await supabase.from('photos').insert({
     spot_id: spotData.id,
@@ -300,7 +302,7 @@ export async function insertSpotWithPhoto(
     width: photoData.width,
     height: photoData.height,
     author: photoData.author || 'Viajero',
-    device_id: deviceId,
+    device_id: activeDeviceId,
     season: 'summer',
     likes: 0,
     trend_score: 50,
@@ -316,7 +318,7 @@ export async function insertSpotWithPhoto(
   // Insert the initial rating
   await supabase.from('ratings').insert({
     spot_id: spotData.id,
-    device_id: deviceId,
+    device_id: activeDeviceId,
     photogenic: ratings.photogenic,
     tranquility: ratings.tranquility,
     accessibility: ratings.accessibility,
@@ -326,7 +328,7 @@ export async function insertSpotWithPhoto(
   if (tip && tip.trim()) {
     await supabase.from('tips').insert({
       spot_id: spotData.id,
-      device_id: deviceId,
+      device_id: activeDeviceId,
       author: tipAuthor || 'Explorador',
       content: tip.trim(),
     });
