@@ -113,6 +113,7 @@ export function RankingsView({ refreshKey }: { refreshKey?: number }) {
   }, [spots, continent, isEus]);
 
   const availableProvinces = useMemo(() => {
+    if (country === 'all') return [];
     const set = new Set<string>();
     spots.forEach((s) => {
       if (continent !== 'all' && spotContinent(s) !== continent) return;
