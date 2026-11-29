@@ -1,6 +1,6 @@
 import { PassportModal } from './PassportModal';
 import { LEVELS, XP_WEIGHTS, type PassportLang } from '@/lib/passport-progress';
-import { type PassportT } from '@/lib/passport-strings';
+import { passportLocale, type PassportT } from '@/lib/passport-strings';
 
 interface LevelGuideModalProps {
   t: PassportT;
