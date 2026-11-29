@@ -65,7 +65,7 @@ export function PortfolioBlock({ t, lang, photos, awards, onOpenPhoto, visibleCo
       <div className="grid lg:grid-cols-5 gap-4 mb-6">
         <div className="lg:col-span-3 rounded-3xl bg-white dark:bg-slate2-850 border border-forest-100 dark:border-slate2-800 shadow-soft p-5">
           <h3 className="text-xs uppercase tracking-wider text-forest-700/60 dark:text-sand-300/60 mb-3 flex items-center gap-1.5">
-            <Trophy className="w-3.5 h-3.5" />
+            <TrophyAwardsNavIcon className="w-3.5 h-3.5 shrink-0" />
             {t('trophiesTitle')}
           </h3>
           {trophies.length === 0 ? (
