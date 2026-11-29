@@ -392,31 +392,12 @@ if (!isAuthenticated) {
             )}
           </div>
 
-          {/* TEST ROLE SWITCHER + MODERATION */}
-          <div className="px-4 py-3 border-t border-forest-100/60 dark:border-slate2-800/60">
-            <p className="text-[10px] uppercase tracking-wider font-700 text-forest-600/60 dark:text-sand-400/60 mb-2.5">{ms.role}</p>
-            <div className="flex gap-1 p-0.5 rounded-lg bg-forest-50/50 dark:bg-slate2-900/60 border border-forest-100 dark:border-slate2-800">
-              <button
-                onClick={() => setUserRole('user')}
-                className={`flex-1 flex items-center justify-center gap-1 px-2 py-1.5 rounded-md text-xs font-600 transition-all ${
-                  userRole === 'user' ? 'bg-forest-600 text-white shadow-soft' : 'text-forest-700/60 dark:text-sand-300/60 hover:text-forest-800 dark:hover:text-sand-100'
-                }`}
-              >
-                👤 <span className="truncate">{ms.roleUser}</span>
-              </button>
-              <button
-                onClick={() => setUserRole('admin')}
-                className={`flex-1 flex items-center justify-center gap-1 px-2 py-1.5 rounded-md text-xs font-600 transition-all ${
-                  userRole === 'admin' ? 'bg-forest-600 text-white shadow-soft' : 'text-forest-700/60 dark:text-sand-300/60 hover:text-forest-800 dark:hover:text-sand-100'
-                }`}
-              >
-                🛡️ <span className="truncate">{ms.roleAdmin}</span>
-              </button>
-            </div>
-            {userRole === 'admin' && (
+          {/* MODERATION PANEL (solo administrador autorizado) */}
+          {isAdmin && (
+            <div className="px-4 py-3 border-t border-forest-100/60 dark:border-slate2-800/60">
               <button
                 onClick={() => { setModerationOpen(true); setOpen(false); }}
-                className="mt-2 w-full flex items-center gap-2.5 px-2 py-2 rounded-lg bg-forest-600 text-white text-xs font-700 hover:bg-forest-700 transition-colors"
+                className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg bg-forest-600 text-white text-xs font-700 hover:bg-forest-700 transition-colors"
               >
                 <Shield className="w-4 h-4" />
                 <span className="flex-1 text-left">🛡️ {ms.moderationPanel}</span>
@@ -424,8 +405,8 @@ if (!isAuthenticated) {
                   {pendingReportCount}
                 </span>
               </button>
-            )}
-          </div>
+            </div>
+          )}
 
           {/* FOOTER */}
           <div className="px-4 py-3 border-t border-forest-100/60 dark:border-slate2-800/60">
