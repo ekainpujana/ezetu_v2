@@ -35,7 +35,7 @@ export function LevelGuideModal({ t, lang, onClose }: LevelGuideModalProps) {
             <span className="grid place-items-center w-8 h-8 shrink-0 rounded-full bg-forest-600 text-white font-display font-700 text-sm">{lv.level}</span>
             <div className="min-w-0 flex-1">
               <p className="font-600 text-sm text-forest-800 dark:text-sand-100">{lv.names[lang] ?? lv.names.en}</p>
-              <p className="text-xs text-forest-700/60 dark:text-sand-300/60">{lv.minXp.toLocaleString(lang === 'eu' ? 'eu-ES' : lang === 'es' ? 'es-ES' : lang === 'pt' ? 'pt-PT' : 'en-US')}+ XP</p>
+              <p className="text-xs text-forest-700/60 dark:text-sand-300/60">{t('xpCurrent', { xp: `${lv.minXp.toLocaleString(passportLocale(lang))}+` })}</p>
             </div>
           </li>
         ))}
