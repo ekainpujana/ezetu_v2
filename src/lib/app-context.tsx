@@ -469,6 +469,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     [moderationReports],
   );
 
+  const isAdmin = !!user?.email && ADMIN_EMAILS.includes(user.email.trim().toLowerCase());
+
   const value: AppCtx = {
     mapLayer, setMapLayer,
     photographerOpen, setPhotographerOpen,
