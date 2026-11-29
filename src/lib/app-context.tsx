@@ -393,8 +393,29 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const login = useCallback((u: AuthUser) => {
+    try {
+      const prevUid = localStorage.getItem(LAST_UID_KEY);
+      if (prevUid && prevUid !== u.id) {
+        setVisitedSpotIds(new Set());
+        saveVisited(new Set());
+        setSavedSpotIds([]);
+        persistSaved([]);
+        setLikedPhotoIds([]);
+        localStorage.removeItem(LIKED_PHOTOS_KEY);
+        setUserReviews({});
+        localStorage.removeItem(USER_REVIEWS_KEY);
+        setUserPhotos([]);
+        localStorage.removeItem(USER_PHOTOS_KEY);
+        setUserTips([]);
+        localStorage.removeItem('ezetu_pioneer_spots');
+        localStorage.removeItem('ezetu_passport_tiers');
+        localStorage.removeItem('ezetu_followed_users');
+        removeUserAvatar();
+      }
+      localStorage.setItem(LAST_UID_KEY, u.id);
+      localStorage.setItem(USER_KEY, JSON.stringify(u));
+    } catch { /* ignore */ }
     setUser(u);
-    try { localStorage.setItem(USER_KEY, JSON.stringify(u)); } catch { /* ignore */ }
   }, []);
 
   const logout = useCallback(async () => {
@@ -404,7 +425,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
     try {
       localStorage.removeItem(USER_KEY);
       localStorage.removeItem('supabase.auth.token');
+      localStorage.removeItem(ROLE_KEY);
     } catch { /* ignore */ }
+    setUserRoleState('user');
     setUser(null);
     setAuthOpen(false);
   }, []);
