@@ -46,21 +46,22 @@ export function UserMenu() {
   }, []);
 
   useEffect(() => {
-    if (!isAuthenticated) return;
+    if (!isAuthenticated) { setFetchedPhotos([]); return; }
+    const authorName = user?.name?.trim() || user?.email?.split('@')[0];
+    if (!authorName) { setFetchedPhotos([]); return; }
     let cancelled = false;
-    const authorName = user?.name?.trim() || PASSPORT_OWNER.name;
     fetchPhotosByAuthor(authorName)
       .then((photos) => { if (!cancelled) setFetchedPhotos(photos); })
       .catch(() => {});
     return () => { cancelled = true; };
-  }, [isAuthenticated, user?.name]);
+  }, [isAuthenticated, user?.name, user?.email]);
 
   const progress = useMemo(() => {
     const seen = new Set(userPhotos.map((p) => p.id));
     const allOwnPhotos = [...userPhotos, ...fetchedPhotos.filter((p) => !seen.has(p.id))];
     const totalLikes = allOwnPhotos.reduce((sum, p) => sum + (p.likes || 0), 0);
     const xp = computeXp({
-      visits: visitedSpotIds.size > 0 ? visitedSpotIds.size : 4,
+      visits: visitedSpotIds.size,
       reviews: Object.keys(userReviews).length,
       photos: allOwnPhotos.length,
       photoLikes: totalLikes,
