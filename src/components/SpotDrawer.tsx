@@ -43,6 +43,7 @@ export function SpotDrawer({ spot, allSpots, onClose, onVisitedChange, onWishlis
   const [submittingTip, setSubmittingTip] = useState(false);
   const [open, setOpen] = useState(false);
   const [reportTipId, setReportTipId] = useState<string | null>(null);
+  const [reportSpotOpen, setReportSpotOpen] = useState(false);
 
   useEffect(() => {
     if (!inline) setOpen(true);
