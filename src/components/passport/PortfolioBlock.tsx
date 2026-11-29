@@ -124,7 +124,11 @@ export function PortfolioBlock({ t, lang, photos, awards, onOpenPhoto, visibleCo
                   : 'bg-forest-50 dark:bg-slate2-900 border border-forest-100 dark:border-slate2-800 text-forest-700/70 dark:text-sand-300/70 hover:border-forest-300 dark:hover:border-slate2-700'
               }`}
             >
-              <Icon className="w-3.5 h-3.5" />
+              {tab.id === 'awards' ? (
+                <TrophyAwardsNavIcon className="w-3.5 h-3.5 shrink-0" />
+              ) : (
+                Icon && <Icon className="w-3.5 h-3.5" />
+              )}
               {tab.label}
             </button>
           );
