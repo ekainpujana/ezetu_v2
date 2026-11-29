@@ -230,11 +230,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [authOpen, setAuthOpen] = useState(false);
 
   useEffect(() => {
-    if (!hasSupabase) return;
+    if (!hasSupabase || !user?.id) return;
     let alive = true;
     fetchVisits()
       .then((rows) => {
-        if (!alive || rows.length === 0) return;
+        if (!alive) return;
         setVisitedSpotIds((prev) => {
           const next = new Set(prev);
           rows.forEach((r) => next.add(r.spot_id));
@@ -244,7 +244,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       })
       .catch(() => { /* ignore */ });
     return () => { alive = false; };
-  }, []);
+  }, [user?.id]);
 
   const t = useMemo(() => makeT(lang), [lang]);
 
