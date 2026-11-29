@@ -587,7 +587,7 @@ export function MapView({ refreshKey }: { refreshKey?: number }) {
         <div className="px-3 md:px-4 py-2 md:py-3">
           {/* Desktop & Tablet full header */}
           <h2 className="hidden md:flex font-display text-lg font-700 text-forest-800 dark:text-sand-100 items-center gap-2 truncate">
-            <Trophy className="w-4 h-4 text-terracotta-500 shrink-0" />
+            <MapNavIcon className="w-4 h-4 text-forest-500 shrink-0" />
             <span className="truncate">{t('zoneRanking')}</span>
           </h2>
           <p className="hidden md:flex text-xs text-forest-700/70 dark:text-sand-300/70 mt-1 items-center gap-1.5">
