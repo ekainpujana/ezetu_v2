@@ -224,10 +224,12 @@ export async function insertSpot(
   if (error) throw error;
   if (!data) return null;
 
+  const activeDeviceId = getDeviceId();
+
   // Insert the initial rating
   await supabase.from('ratings').insert({
     spot_id: data.id,
-    device_id: deviceId,
+    device_id: activeDeviceId,
     photogenic: ratings.photogenic,
     tranquility: ratings.tranquility,
     accessibility: ratings.accessibility,
@@ -237,7 +239,7 @@ export async function insertSpot(
   if (tip && tip.trim()) {
     await supabase.from('tips').insert({
       spot_id: data.id,
-      device_id: deviceId,
+      device_id: activeDeviceId,
       author: tipAuthor || 'Explorador',
       content: tip.trim(),
     });
