@@ -86,7 +86,15 @@ const [ratingSpot, setRatingSpot] = useState<Spot | null>(null);
 
   useEffect(() => {
     let cancelled = false;
-    const ownerName = user?.name?.trim() || PASSPORT_OWNER.name;
+    useEffect(() => {
+    let cancelled = false;
+    const ownerName = user?.name?.trim() || user?.email?.split('@')[0];
+    if (!ownerName) {
+      setFetchedPhotos([]);
+      setAwards([]);
+      fetchPhotos().then((everyPhoto) => { if (!cancelled) setAllPhotos(everyPhoto); }).catch(() => { if (!cancelled) setLoadError(true); });
+      return () => { cancelled = true; };
+    }
     Promise.all([fetchPhotosByAuthor(ownerName), fetchPhotoAwards(), fetchPhotos()])
       .then(([photos, allAwards, everyPhoto]) => {
         if (cancelled) return;
@@ -97,7 +105,7 @@ const [ratingSpot, setRatingSpot] = useState<Spot | null>(null);
       })
       .catch(() => { if (!cancelled) setLoadError(true); });
     return () => { cancelled = true; };
-  }, [user?.name]);
+  }, [user?.name, user?.email]);
 
   useEffect(() => {
     if (!supabase) return;
