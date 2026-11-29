@@ -153,7 +153,9 @@ export const REASON_LABELS: Record<LangCode, Record<string, string>> = {
 
 export const MOD_PANEL_STRINGS = {
   title: { es: 'Panel de Moderación', eu: 'Moderatzaile Panela', en: 'Moderation Panel', pt: 'Painel de Moderação' },
-  tabPhotos: { es: 'Fotos denunciadas', eu: 'Salatutako argazkiak', en: 'Reported Photos', pt: 'Fotos denunciadas' },
+ tabPhotos: { es: 'Fotos denunciadas', eu: 'Salatutako argazkiak', en: 'Reported Photos', pt: 'Fotos denunciadas' },
+  tabSpots: { es: 'Lugares denunciados', eu: 'Salatutako lekuak', en: 'Reported Spots', pt: 'Locais denunciados' },
+  tabTips: { es: 'Consejos denunciados', eu: 'Salatutako aholkuak', en: 'Reported Tips', pt: 'Dicas denunciadas' },
   tabTips: { es: 'Consejos denunciados', eu: 'Salatutako aholkuak', en: 'Reported Tips', pt: 'Dicas denunciadas' },
   empty: {
     es: 'Todo limpio. No hay denuncias pendientes de revisión.',
