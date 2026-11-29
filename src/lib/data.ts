@@ -549,7 +549,7 @@ export async function fetchFollowerCount(author: string): Promise<number> {
 export async function setAuthorFollowed(author: string, follow: boolean): Promise<void> {
   if (!hasSupabase) return;
   const { error } = await supabase.rpc('set_photographer_follow', {
-    p_device_id: deviceId,
+    p_device_id: getDeviceId(),
     p_author: author,
     p_follow: follow,
   });
@@ -568,7 +568,7 @@ export async function fetchTips(spotId: string): Promise<Tip[]> {
 export async function addTip(spotId: string, author: string, content: string): Promise<Tip | null> {
   if (!hasSupabase) return null;
   const { data, error } = await supabase
-    .from('tips').insert({ spot_id: spotId, device_id: deviceId, author: author || 'Viajero', content })
+    .from('tips').insert({ spot_id: spotId, device_id: getDeviceId(), author: author || 'Viajero', content })
     .select().single();
   if (error) throw error;
   return data as Tip;
@@ -577,7 +577,7 @@ export async function addTip(spotId: string, author: string, content: string): P
 export async function fetchMyRating(spotId: string): Promise<RatingRow | null> {
   if (!hasSupabase) return null;
   const { data, error } = await supabase
-    .from('ratings').select('*').eq('spot_id', spotId).eq('device_id', deviceId).maybeSingle();
+    .from('ratings').select('*').eq('spot_id', spotId).eq('device_id', getDeviceId()).maybeSingle();
   if (error) throw error;
   return data as RatingRow | null;
 }
@@ -586,7 +586,7 @@ export async function upsertRating(spotId: string, photogenic: number, tranquili
   if (!hasSupabase) return;
   const { error } = await supabase
     .from('ratings')
-    .upsert({ spot_id: spotId, device_id: deviceId, photogenic, tranquility, accessibility, overall: overall ?? null },
+    .upsert({ spot_id: spotId, device_id: getDeviceId(), photogenic, tranquility, accessibility, overall: overall ?? null },
       { onConflict: 'spot_id,device_id' });
   if (error) throw error;
 }
@@ -594,7 +594,7 @@ export async function upsertRating(spotId: string, photogenic: number, tranquili
 export async function fetchVisits(): Promise<Visit[]> {
   if (!hasSupabase) return [];
   const { data, error } = await supabase
-    .from('visits').select('*').eq('device_id', deviceId);
+    .from('visits').select('*').eq('device_id', getDeviceId());
   if (error) throw error;
   return data ?? [];
 }
@@ -602,7 +602,7 @@ export async function fetchVisits(): Promise<Visit[]> {
 export async function markVisited(spotId: string): Promise<boolean> {
   if (!hasSupabase) return false;
   const { error } = await supabase
-    .from('visits').upsert({ spot_id: spotId, device_id: deviceId }, { onConflict: 'spot_id,device_id' });
+    .from('visits').upsert({ spot_id: spotId, device_id: getDeviceId() }, { onConflict: 'spot_id,device_id' });
   if (error) throw error;
   return true;
 }
@@ -610,27 +610,28 @@ export async function markVisited(spotId: string): Promise<boolean> {
 export async function unmarkVisited(spotId: string): Promise<void> {
   if (!hasSupabase) return;
   const { error } = await supabase
-    .from('visits').delete().eq('spot_id', spotId).eq('device_id', deviceId);
+    .from('visits').delete().eq('spot_id', spotId).eq('device_id', getDeviceId());
   if (error) throw error;
 }
 
 export async function fetchWishlist(): Promise<WishlistRow[]> {
   if (!hasSupabase) return [];
   const { data, error } = await supabase
-    .from('wishlists').select('*').eq('device_id', deviceId);
+    .from('wishlists').select('*').eq('device_id', getDeviceId());
   if (error) throw error;
   return data ?? [];
 }
 
 export async function toggleWishlist(spotId: string, currentlySaved: boolean): Promise<boolean> {
   if (!hasSupabase) return false;
+  const did = getDeviceId();
   if (currentlySaved) {
     const { error } = await supabase.from('wishlists').delete()
-      .eq('spot_id', spotId).eq('device_id', deviceId);
+      .eq('spot_id', spotId).eq('device_id', did);
     if (error) throw error;
     return false;
   }
-  const { error } = await supabase.from('wishlists').insert({ spot_id: spotId, device_id: deviceId });
+  const { error } = await supabase.from('wishlists').insert({ spot_id: spotId, device_id: did });
   if (error) throw error;
   return true;
 }
@@ -638,19 +639,20 @@ export async function toggleWishlist(spotId: string, currentlySaved: boolean): P
 export async function isPhotoLiked(photoId: string): Promise<boolean> {
   if (!hasSupabase) return false;
   const { data, error } = await supabase
-    .from('photo_likes').select('id').eq('photo_id', photoId).eq('device_id', deviceId).maybeSingle();
+    .from('photo_likes').select('id').eq('photo_id', photoId).eq('device_id', getDeviceId()).maybeSingle();
   if (error) throw error;
   return !!data;
 }
 
 export async function togglePhotoLike(photoId: string, currentlyLiked: boolean): Promise<boolean> {
   if (!hasSupabase) return false;
+  const did = getDeviceId();
   if (currentlyLiked) {
-    await supabase.from('photo_likes').delete().eq('photo_id', photoId).eq('device_id', deviceId);
+    await supabase.from('photo_likes').delete().eq('photo_id', photoId).eq('device_id', did);
     try { await supabase.rpc('decrement_photo_likes', { p_photo_id: photoId }); } catch { /* ignore */ }
     return false;
   }
-  await supabase.from('photo_likes').insert({ photo_id: photoId, device_id: deviceId });
+  await supabase.from('photo_likes').insert({ photo_id: photoId, device_id: did });
   try { await supabase.rpc('increment_photo_likes', { p_photo_id: photoId }); } catch { /* ignore */ }
   return true;
 }
@@ -668,14 +670,14 @@ export async function searchSpots(query: string): Promise<Spot[]> {
 export async function submitReport(photoId: string, reason: ReportReason, details: string | null): Promise<void> {
   if (!hasSupabase) return;
   const { error } = await supabase.from('photo_reports')
-    .insert({ photo_id: photoId, device_id: deviceId, reason, details });
+    .insert({ photo_id: photoId, device_id: getDeviceId(), reason, details });
   if (error) throw error;
 }
 
 export async function submitTipReport(tipId: string, reason: TipReportReason, details: string | null): Promise<void> {
   if (!hasSupabase) return;
   const { error } = await supabase.from('tip_reports')
-    .insert({ tip_id: tipId, device_id: deviceId, reason, details });
+    .insert({ tip_id: tipId, device_id: getDeviceId(), reason, details });
   if (error) throw error;
 }
 
