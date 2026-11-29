@@ -14,16 +14,16 @@ const { t, tab, setTab, setContributeOpen, isAuthenticated, setAuthOpen } = useA
     { id: 'gallery' as ViewTab, Icon: GalleryNavIcon, label: t('gallery') },
     { id: 'rankings' as ViewTab, Icon: RankingNavIcon, label: t('rankings') },
     { id: 'map' as ViewTab, Icon: MapNavIcon, label: t('mapExplorer') },
-    ...(isAuthenticated ? [{ id: 'passport' as ViewTab, Icon: PassportNavIcon, label: t('myPassport') }] : []),
+    { id: 'passport' as ViewTab, Icon: PassportNavIcon, label: t('myPassport') },
   ];
 
   const onTabClick = (id: ViewTab) => {
+    setMobileOpen(false);
     if (id === 'passport' && !isAuthenticated) {
       setAuthOpen(true);
       return;
     }
     setTab(id);
-    setMobileOpen(false);
   };
 
   return (
