@@ -18,14 +18,6 @@ import { RetoBadgesBlock } from './passport/RetoBadgesBlock';
 import { PortfolioBlock } from './passport/PortfolioBlock';
 import { VisitedRankingBlock, type RankedSpotItem } from './passport/VisitedRankingBlock';
 
-// Pre-seeded demo visits shown when the user has none of their own yet.
-const SEED_VISIT_IDS = [
-  '11111111-1111-4111-8111-111111111101',
-  '11111111-1111-4111-8111-111111111102',
-  '11111111-1111-4111-8111-111111111103',
-  '11111111-1111-4111-8111-111111111108',
-];
-
 type OwnedPhoto = Photo & { spot?: Spot };
 
 const ACTIVITY_I18N = {
