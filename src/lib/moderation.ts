@@ -1,20 +1,17 @@
 import type { LangCode } from './types';
 
-export type ModerationReportType = 'photo' | 'tip';
+export type ModerationReportType = 'photo' | 'tip' | 'spot';
 export type ModerationReportStatus = 'pending' | 'resolved';
-
 export interface ModerationReport {
   id: string;
   type: ModerationReportType;
   status: ModerationReportStatus;
   reason: string;
   reporterComment: string | null;
-  /** Photo reports */
   targetId: string;
   imageUrl: string | null;
   spotName: string;
   author: string;
-  /** Tip reports */
   tipText: string | null;
   createdAt: string;
 }
