@@ -421,7 +421,7 @@ export function RankingsView({ refreshKey }: { refreshKey?: number }) {
                       openSpotPhotos(s);
                     }}
                     title={lang === 'EUS' ? 'Ikusi tokiko argazkiak' : lang === 'EN' ? 'View place photos' : lang === 'PT' ? 'Ver fotos do local' : 'Ver fotos del lugar'}
-                    className="group/thumb relative w-20 h-20 sm:w-24 sm:h-24 shrink-0 rounded-xl overflow-hidden bg-forest-100 dark:bg-slate2-800 cursor-pointer focus:outline-none focus:ring-2 focus:ring-forest-500"
+                    className="group/thumb relative w-[72px] h-[72px] sm:w-24 sm:h-24 shrink-0 rounded-xl overflow-hidden bg-forest-100 dark:bg-slate2-800 cursor-pointer focus:outline-none focus:ring-2 focus:ring-forest-500"
                   >
                     <ProtectedPhoto src={s.cover_photo.image_url} alt={s.name} loading="lazy" className="object-cover transition-transform duration-300 group-hover/thumb:scale-110" />
                     <span className="absolute bottom-1.5 right-1.5 z-10 grid place-items-center w-5 h-5 rounded-md bg-black/55 backdrop-blur-sm text-white/95 opacity-85 group-hover/thumb:opacity-100 group-hover/thumb:bg-forest-600 transition-all">
@@ -433,7 +433,7 @@ export function RankingsView({ refreshKey }: { refreshKey?: number }) {
                     </span>
                   </button>
                 ) : (
-                  <div className={`relative w-20 h-20 sm:w-24 sm:h-24 shrink-0 rounded-xl overflow-hidden bg-forest-100 dark:bg-slate2-800 ${isLocked ? 'filter blur-[3px] opacity-50 select-none pointer-events-none' : ''}`}>
+                  <div className={`relative w-[72px] h-[72px] sm:w-24 sm:h-24 shrink-0 rounded-xl overflow-hidden bg-forest-100 dark:bg-slate2-800 ${isLocked ? 'filter blur-[3px] opacity-50 select-none pointer-events-none' : ''}`}>
                     {s.cover_photo ? (
                       <ProtectedPhoto src={s.cover_photo.image_url} alt={s.name} loading="lazy" className="object-cover" />
                     ) : (
