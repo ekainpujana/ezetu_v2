@@ -24,7 +24,7 @@ export function LevelGuideModal({ t, lang, onClose }: LevelGuideModalProps) {
         {RULES.map((r) => (
           <li key={r.key} className="flex items-center justify-between py-2.5 text-sm text-forest-800 dark:text-sand-100">
             <span>{t(r.key)}</span>
-            <span className="font-display font-700 text-terracotta-600 dark:text-terracotta-300">+{r.xp} XP</span>
+            <span className="font-display font-700 text-terracotta-600 dark:text-terracotta-300">+{t('xpCurrent', { xp: r.xp })}</span>
           </li>
         ))}
       </ul>
