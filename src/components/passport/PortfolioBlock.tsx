@@ -39,9 +39,9 @@ export function PortfolioBlock({ t, lang, photos, awards, onOpenPhoto, visibleCo
     return [...photos].sort((a, b) => b.likes - a.likes);
   }, [photos, sort, awardedIds]);
 
-  const sortTabs: { id: SortMode; label: string; icon: typeof Flame }[] = [
+  const sortTabs: { id: SortMode; label: string; icon?: typeof Flame }[] = [
     { id: 'votes', label: t('sortVotes'), icon: Flame },
-    { id: 'awards', label: t('sortAwards'), icon: Trophy },
+    { id: 'awards', label: t('sortAwards') },
     { id: 'recent', label: t('sortRecent'), icon: Clock },
   ];
 
