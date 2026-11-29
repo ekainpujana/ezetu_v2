@@ -212,7 +212,7 @@ export function LightboxModal({ photos, spot, startIndex, onClose, photoSpots, o
                   className="relative z-30 pointer-events-auto cursor-pointer grid place-items-center w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 transition-colors shrink-0"
                   title={t('reportPhoto')}
                 >
-                  <Flag className="w-4 h-4" />
+                  <ReportOctagonIcon className="w-4 h-4" />
                 </button>
               </div>
             </div>
