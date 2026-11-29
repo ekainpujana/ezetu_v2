@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
-import { X, MapPin } from 'lucide-react';
+import { X, MapPin, Pencil, Trash2 } from 'lucide-react';
 import { useApp } from '@/lib/app-context';
 import { REASON_LABELS, modStrings } from '@/lib/moderation';
 import type { ModerationReport } from '@/lib/moderation';
-import type { LangCode } from '@/lib/types';
+import type { Category, LangCode } from '@/lib/types';
 import {
   fetchSpotReports, fetchPhotoReports, fetchTipReports, useSpots,
+  updateSpotAsAdmin, deleteSpotAsAdmin, deleteRemoteReport,
   type SpotReportRow, type PhotoReportRow, type TipReportRow,
 } from '@/lib/data';
 import { basqueName } from '@/lib/utils';
@@ -25,14 +26,24 @@ function loadResolvedRemoteIds(): Set<string> {
 export function ModerationPanel() {
   const {
     lang, moderationReports, deleteReportedItem, dismissReport, banUser,
-    setModerationOpen, showToast, setFocusedSpotId, setTab: setAppTab,
+    setModerationOpen, showToast, setFocusedSpotId, setTab: setAppTab, bumpSpotsRefresh,
   } = useApp();
   const [tab, setTab] = useState<'photo' | 'tip' | 'spot'>('photo');
   const [remotePhotoReports, setRemotePhotoReports] = useState<PhotoReportRow[]>([]);
   const [remoteTipReports, setRemoteTipReports] = useState<TipReportRow[]>([]);
   const [remoteSpotReports, setRemoteSpotReports] = useState<SpotReportRow[]>([]);
   const [resolvedRemoteIds, setResolvedRemoteIds] = useState<Set<string>>(() => loadResolvedRemoteIds());
-  const { spots } = useSpots();
+  const [editingReportId, setEditingReportId] = useState<string | null>(null);
+  const [editForm, setEditForm] = useState<{ name: string; category: Category; latitude: string; longitude: string }>({
+    name: '',
+    category: 'village',
+    latitude: '',
+    longitude: '',
+  });
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [busyId, setBusyId] = useState<string | null>(null);
+
+  const { spots, refresh: refreshSpots } = useSpots();
 
   useEffect(() => {
     let alive = true;
@@ -145,25 +156,38 @@ export function ModerationPanel() {
     });
   };
 
-  const handleDelete = (r: ModerationReport) => {
+  const removeReportEverywhere = async (r: ModerationReport) => {
+    if (moderationReports.some((m) => m.id === r.id)) {
+      dismissReport(r.id);
+      return;
+    }
+    const table = r.type === 'spot' ? 'spot_reports' : r.type === 'tip' ? 'tip_reports' : 'photo_reports';
+    try {
+      await deleteRemoteReport(table, r.id);
+    } catch {
+      /* fallback local si aún no hay sesión de admin */
+    }
+    if (r.type === 'spot') setRemoteSpotReports((prev) => prev.filter((x) => x.id !== r.id));
+    if (r.type === 'photo') setRemotePhotoReports((prev) => prev.filter((x) => x.id !== r.id));
+    if (r.type === 'tip') setRemoteTipReports((prev) => prev.filter((x) => x.id !== r.id));
+    markRemoteResolved(r.id);
+  };
+
+  const handleDelete = async (r: ModerationReport) => {
     if (r.type === 'spot') return;
     deleteReportedItem(r.id, r.type, r.targetId);
-    if (!moderationReports.some((m) => m.id === r.id)) markRemoteResolved(r.id);
+    await removeReportEverywhere(r);
     showToast(s.deletedToast, '🗑️');
   };
 
-  const handleBan = (r: ModerationReport) => {
+  const handleBan = async (r: ModerationReport) => {
     banUser(r.author, r.id);
-    if (!moderationReports.some((m) => m.id === r.id)) markRemoteResolved(r.id);
+    await removeReportEverywhere(r);
     showToast(s.bannedToast, '🚫');
   };
 
-  const handleDismiss = (r: ModerationReport) => {
-    if (moderationReports.some((m) => m.id === r.id)) {
-      dismissReport(r.id);
-    } else {
-      markRemoteResolved(r.id);
-    }
+  const handleDismiss = async (r: ModerationReport) => {
+    await removeReportEverywhere(r);
     showToast(s.dismissedToast, '✓');
   };
 
@@ -171,6 +195,62 @@ export function ModerationPanel() {
     setFocusedSpotId(spotId);
     setAppTab('map');
     setModerationOpen(false);
+  };
+
+  const startEditSpot = (r: ModerationReport) => {
+    const sp = spotsById.get(r.targetId);
+    setConfirmDeleteId(null);
+    setEditingReportId(r.id);
+    setEditForm({
+      name: sp?.name ?? r.spotName,
+      category: sp?.category ?? 'village',
+      latitude: sp ? String(sp.latitude) : '',
+      longitude: sp ? String(sp.longitude) : '',
+    });
+  };
+
+  const handleSaveSpotEdit = async (r: ModerationReport) => {
+    const lat = Number(editForm.latitude);
+    const lng = Number(editForm.longitude);
+    if (!editForm.name.trim() || !Number.isFinite(lat) || !Number.isFinite(lng)) {
+      showToast('Revisa el nombre y las coordenadas', '⚠️');
+      return;
+    }
+    setBusyId(r.id);
+    try {
+      await updateSpotAsAdmin(r.targetId, {
+        name: editForm.name,
+        category: editForm.category,
+        latitude: lat,
+        longitude: lng,
+      });
+      await removeReportEverywhere(r);
+      await refreshSpots();
+      bumpSpotsRefresh();
+      setEditingReportId(null);
+      showToast(lang === 'EUS' ? 'Lekua eguneratu da' : 'Lugar actualizado en Supabase', '✓');
+    } catch {
+      showToast('Error: inicia sesión con tu cuenta admin para editar', '⚠️');
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const handleDeleteSpot = async (r: ModerationReport) => {
+    setBusyId(r.id);
+    try {
+      await deleteSpotAsAdmin(r.targetId);
+      setRemoteSpotReports((prev) => prev.filter((x) => x.spot_id !== r.targetId));
+      markRemoteResolved(r.id);
+      await refreshSpots();
+      bumpSpotsRefresh();
+      setConfirmDeleteId(null);
+      showToast(lang === 'EUS' ? 'Lekua ezabatu da' : 'Lugar eliminado del mapa y Supabase', '🗑️');
+    } catch {
+      showToast('Error: inicia sesión con tu cuenta admin para eliminar', '⚠️');
+    } finally {
+      setBusyId(null);
+    }
   };
 
   return (
@@ -281,20 +361,122 @@ export function ModerationPanel() {
                   </div>
                 </div>
 
+                {/* Formulario rápido de edición de lugar */}
+                {r.type === 'spot' && editingReportId === r.id && (
+                  <div className="mt-3 p-3 rounded-xl bg-white dark:bg-slate2-900 border border-forest-200 dark:border-slate2-700 space-y-2.5">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <div>
+                        <label className="block text-[10px] font-700 uppercase text-forest-700/60 dark:text-sand-300/60 mb-1">Nombre</label>
+                        <input
+                          value={editForm.name}
+                          onChange={(e) => setEditForm((f) => ({ ...f, name: e.target.value }))}
+                          className="w-full px-2.5 py-1.5 rounded-lg border border-forest-100 dark:border-slate2-700 bg-sand-50 dark:bg-slate2-850 text-xs text-forest-900 dark:text-sand-100 outline-none"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[10px] font-700 uppercase text-forest-700/60 dark:text-sand-300/60 mb-1">Categoría</label>
+                        <select
+                          value={editForm.category}
+                          onChange={(e) => setEditForm((f) => ({ ...f, category: e.target.value as Category }))}
+                          className="w-full px-2.5 py-1.5 rounded-lg border border-forest-100 dark:border-slate2-700 bg-sand-50 dark:bg-slate2-850 text-xs text-forest-900 dark:text-sand-100 outline-none"
+                        >
+                          <option value="city">Ciudad (city)</option>
+                          <option value="village">Pueblo (village)</option>
+                          <option value="nature">Naturaleza (nature)</option>
+                          <option value="heritage">Patrimonio (heritage)</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label className="block text-[10px] font-700 uppercase text-forest-700/60 dark:text-sand-300/60 mb-1">Latitud</label>
+                        <input
+                          value={editForm.latitude}
+                          onChange={(e) => setEditForm((f) => ({ ...f, latitude: e.target.value }))}
+                          className="w-full px-2.5 py-1.5 rounded-lg border border-forest-100 dark:border-slate2-700 bg-sand-50 dark:bg-slate2-850 text-xs font-mono text-forest-900 dark:text-sand-100 outline-none"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[10px] font-700 uppercase text-forest-700/60 dark:text-sand-300/60 mb-1">Longitud</label>
+                        <input
+                          value={editForm.longitude}
+                          onChange={(e) => setEditForm((f) => ({ ...f, longitude: e.target.value }))}
+                          className="w-full px-2.5 py-1.5 rounded-lg border border-forest-100 dark:border-slate2-700 bg-sand-50 dark:bg-slate2-850 text-xs font-mono text-forest-900 dark:text-sand-100 outline-none"
+                        />
+                      </div>
+                    </div>
+                    <div className="flex gap-2 justify-end pt-1">
+                      <button
+                        type="button"
+                        onClick={() => setEditingReportId(null)}
+                        className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate2-700 text-xs font-600 text-slate-600 dark:text-sand-300"
+                      >
+                        Cancelar
+                      </button>
+                      <button
+                        type="button"
+                        disabled={busyId === r.id}
+                        onClick={() => handleSaveSpotEdit(r)}
+                        className="px-3 py-1.5 rounded-lg bg-forest-600 text-white text-xs font-700 hover:bg-forest-700 disabled:opacity-50"
+                      >
+                        {busyId === r.id ? 'Guardando...' : 'Guardar cambios'}
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {/* Confirmación antes de borrar el lugar */}
+                {r.type === 'spot' && confirmDeleteId === r.id && (
+                  <div className="mt-3 p-3 rounded-xl bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/50 flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-xs font-600 text-red-700 dark:text-red-300">
+                      ¿Eliminar este lugar de forma permanente?
+                    </span>
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setConfirmDeleteId(null)}
+                        className="px-3 py-1.5 rounded-lg bg-white dark:bg-slate2-800 text-xs font-600 text-slate-600 dark:text-sand-300"
+                      >
+                        Cancelar
+                      </button>
+                      <button
+                        type="button"
+                        disabled={busyId === r.id}
+                        onClick={() => handleDeleteSpot(r)}
+                        className="px-3 py-1.5 rounded-lg bg-red-600 text-white text-xs font-700 hover:bg-red-700 disabled:opacity-50"
+                      >
+                        {busyId === r.id ? 'Borrando...' : 'Sí, eliminar'}
+                      </button>
+                    </div>
+                  </div>
+                )}
+
                 {/* Actions */}
                 <div className="flex flex-wrap gap-2 mt-3">
                   {r.type === 'spot' ? (
                     <>
                       <button
                         onClick={() => handleViewSpot(r.targetId)}
-                        className="flex-1 min-w-[120px] flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-forest-600 text-white text-xs font-700 hover:bg-forest-700 transition-colors"
+                        className="flex-1 min-w-[100px] flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-forest-600 text-white text-xs font-700 hover:bg-forest-700 transition-colors"
                       >
                         <MapPin className="w-3.5 h-3.5" />
-                        {lang === 'EUS' ? 'Ikusi mapan' : lang === 'EN' ? 'View on map' : 'Ver en el mapa'}
+                        {lang === 'EUS' ? 'Mapan' : lang === 'EN' ? 'Map' : 'Mapa'}
+                      </button>
+                      <button
+                        onClick={() => startEditSpot(r)}
+                        className="flex-1 min-w-[100px] flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-xs font-700 hover:bg-amber-500/25 transition-colors"
+                      >
+                        <Pencil className="w-3.5 h-3.5" />
+                        {lang === 'EUS' ? 'Editatu' : lang === 'EN' ? 'Edit' : 'Editar'}
+                      </button>
+                      <button
+                        onClick={() => { setEditingReportId(null); setConfirmDeleteId(r.id); }}
+                        className="flex-1 min-w-[100px] flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-red-600 text-white text-xs font-700 hover:bg-red-700 transition-colors"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        {lang === 'EUS' ? 'Ezabatu' : lang === 'EN' ? 'Delete' : 'Eliminar'}
                       </button>
                       <button
                         onClick={() => handleDismiss(r)}
-                        className="flex-1 min-w-[120px] flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate2-800 text-slate-600 dark:text-sand-300 text-xs font-700 hover:bg-slate-200 dark:hover:bg-slate2-700 transition-colors"
+                        className="flex-1 min-w-[100px] flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate2-800 text-slate-600 dark:text-sand-300 text-xs font-700 hover:bg-slate-200 dark:hover:bg-slate2-700 transition-colors"
                       >
                         ✓ {s.dismissBtn}
                       </button>
