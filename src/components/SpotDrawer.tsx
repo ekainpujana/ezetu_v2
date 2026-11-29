@@ -512,7 +512,8 @@ export function SpotDrawer({ spot, allSpots, onClose, onVisitedChange, onWishlis
           {t('backToList')}
         </button>
         <div className="flex-1 overflow-y-auto">{body}</div>
-        {reportTipId && <ReportModal tipId={reportTipId} onClose={() => setReportTipId(null)} />}
+       {reportTipId && <ReportModal tipId={reportTipId} onClose={() => setReportTipId(null)} />}
+{reportSpotOpen && <ReportModal spotId={spot.id} onClose={() => setReportSpotOpen(false)} />}
       </div>
     );
   }
@@ -526,6 +527,7 @@ export function SpotDrawer({ spot, allSpots, onClose, onVisitedChange, onWishlis
         </button>
         {body}
         {reportTipId && <ReportModal tipId={reportTipId} onClose={() => setReportTipId(null)} />}
+{reportSpotOpen && <ReportModal spotId={spot.id} onClose={() => setReportSpotOpen(false)} />}
       </aside>
     </div>
   );
