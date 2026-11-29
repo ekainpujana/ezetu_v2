@@ -428,6 +428,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
       localStorage.removeItem('supabase.auth.token');
       localStorage.removeItem(ROLE_KEY);
     } catch { /* ignore */ }
+    setVisitedSpotIds(new Set());
+    setSavedSpotIds([]);
+    setLikedPhotoIds([]);
+    setUserReviews({});
+    setUserPhotos([]);
+    setUserTips([]);
     setUserRoleState('user');
     setUser(null);
     setAuthOpen(false);
