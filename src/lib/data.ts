@@ -681,6 +681,33 @@ export async function submitTipReport(tipId: string, reason: TipReportReason, de
   if (error) throw error;
 }
 
+export async function submitSpotReport(spotId: string, reason: string, details: string | null): Promise<void> {
+  if (!hasSupabase) return;
+  try {
+    const { error } = await supabase.from('spot_reports')
+      .insert({ spot_id: spotId, device_id: getDeviceId(), reason, details });
+    if (error) throw error;
+  } catch {
+    // Si la tabla no está creada en Supabase, lo registra en la moderación local
+    const raw = localStorage.getItem('ezetu_moderation_reports');
+    const existing = raw ? JSON.parse(raw) : [];
+    existing.push({
+      id: `rep_spot_${Date.now()}`,
+      type: 'spot',
+      status: 'pending',
+      reason,
+      reporterComment: details,
+      targetId: spotId,
+      spotName: spotId,
+      imageUrl: null,
+      author: 'Usuario',
+      tipText: null,
+      createdAt: new Date().toISOString(),
+    });
+    localStorage.setItem('ezetu_moderation_reports', JSON.stringify(existing));
+  }
+}
+
 export function computeStats(visits: Visit[], spotsById: Map<string, Spot>): Stats {
   let cities = 0, villages = 0, nature = 0;
   const countries = new Set<string>();
