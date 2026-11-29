@@ -26,12 +26,18 @@ export function AuthModal({ onClose }: { onClose: () => void }) {
           const { data, error: err } = await supabase.auth.signUp({
             email,
             password,
-            options: { data: { name: name || email.split('@')[0] } },
+            options: {
+              data: { name: name || email.split('@')[0] },
+              emailRedirectTo: window.location.origin,
+            },
           });
           if (err) throw err;
-          if (data.user) {
+          if (data.session && data.user) {
             login({ id: data.user.id, email, name: name || email.split('@')[0] });
             onClose();
+          } else {
+            // Confirmación por email activa: no inicia sesión hasta pulsar el enlace
+            setPendingEmail(email);
           }
         } else {
           const { data, error: err } = await supabase.auth.signInWithPassword({ email, password });
@@ -47,7 +53,20 @@ export function AuthModal({ onClose }: { onClose: () => void }) {
         onClose();
       }
     } catch (err: any) {
-      setError(err?.message || err?.error_description || String(err));
+      const msg = String(err?.message || err?.error_description || err);
+      if (msg.toLowerCase().includes('email not confirmed')) {
+        setError(
+          lang === 'EUS'
+            ? 'Egiaztatu zure posta elektronikoa sartu aurretik.'
+            : lang === 'EN'
+            ? 'Please confirm your email address before signing in.'
+            : lang === 'PT'
+            ? 'Confirma o teu e-mail antes de entrar.'
+            : 'Debes confirmar tu correo antes de iniciar sesión. Revisa tu bandeja de entrada.',
+        );
+      } else {
+        setError(msg);
+      }
     } finally {
       setLoading(false);
     }
