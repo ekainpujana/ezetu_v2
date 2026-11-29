@@ -141,19 +141,15 @@ function resolveTheme(mode: ThemeMode): ResolvedTheme {
   return mode;
 }
 
-const SEED_VISIT_IDS = [
-  '11111111-1111-4111-8111-111111111101',
-  '11111111-1111-4111-8111-111111111102',
-  '11111111-1111-4111-8111-111111111103',
-  '11111111-1111-4111-8111-111111111108',
-];
+const ADMIN_EMAILS = ['ekainpujana@gmail.com'];
+const LAST_UID_KEY = 'ezetu_last_uid';
 
 function loadVisited(): Set<string> {
   try {
     const raw = localStorage.getItem(VISITED_KEY);
-    if (raw === null) return new Set(SEED_VISIT_IDS);
+    if (raw === null) return new Set();
     const arr = JSON.parse(raw) as string[];
-    return new Set(arr);
+    return Array.isArray(arr) ? new Set(arr) : new Set();
   } catch { return new Set(); }
 }
 
