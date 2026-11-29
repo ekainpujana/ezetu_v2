@@ -112,7 +112,6 @@ export function RetoBadgesBlock({ t, values, tiers }: RetoBadgesBlockProps) {
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {RETOS.map((reto) => {
           const categoryIcon = CATEGORY_ICONS[reto.id];
-          const Icon = ICONS[reto.id] ?? Compass;
           const tier = tiers[reto.id];
           const value = values[reto.id];
           const base = tier > 0 ? reto.thresholds[tier - 1] : 0;
