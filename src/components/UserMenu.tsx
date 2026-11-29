@@ -186,7 +186,7 @@ if (!isAuthenticated) {
 
       {/* Dropdown panel */}
       {open && (
-        <div className="absolute right-0 mt-2 w-[340px] max-h-[80vh] overflow-y-auto rounded-2xl border border-forest-100 dark:border-slate2-800 bg-white dark:bg-slate-900 shadow-lift z-[2100] animate-popIn origin-top-right no-scrollbar">
+        <div className="fixed left-3 right-3 top-16 ml-auto max-w-[380px] max-h-[calc(100dvh-5.5rem)] sm:absolute sm:left-auto sm:top-auto sm:right-0 sm:mt-2 sm:w-[340px] sm:max-w-none sm:max-h-[80vh] overflow-y-auto rounded-2xl border border-forest-100 dark:border-slate2-800 bg-white dark:bg-slate-900 shadow-lift z-[2100] animate-popIn origin-top-right no-scrollbar">
          {/* HEADER: user info */}
           <div className="relative bg-gradient-to-br from-forest-600 to-forest-800 dark:from-slate2-800 dark:to-slate2-950 text-white px-4 pt-4 pb-3 rounded-t-2xl">
             <button
