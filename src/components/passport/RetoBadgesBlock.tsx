@@ -127,15 +127,15 @@ export function RetoBadgesBlock({ t, values, tiers }: RetoBadgesBlockProps) {
               className={`relative overflow-hidden p-5 rounded-2xl border transition-all ${CARD_STYLE[tier]}`}
             >
               <div className="flex items-start justify-between gap-3">
-                <div className={`grid place-items-center w-11 h-11 rounded-2xl ${
+                <div className={`grid place-items-center w-11 h-11 rounded-2xl text-forest-600 dark:text-forest-300 ${
                   hasMedal
                     ? 'bg-white/90 dark:bg-slate2-900/90 shadow-sm ring-1 ring-black/5 dark:ring-white/10'
-                    : 'bg-forest-50 dark:bg-slate2-900 text-forest-600 dark:text-forest-300'
+                    : 'bg-forest-50 dark:bg-slate2-900'
                 }`}>
                   {categoryIcon ? (
                     <CategoryIcon category={categoryIcon} variant="duotone" className="w-5 h-5" />
                   ) : (
-                    <Icon className="w-5 h-5" />
+                    <RetoCustomIcon id={reto.id} className="w-5 h-5" />
                   )}
                 </div>
 
