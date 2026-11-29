@@ -6,7 +6,6 @@ import { fetchPhotosByAuthor } from '@/lib/data';
 import { computeXp, levelProgress } from '@/lib/passport-progress';
 import { toPassportLang } from '@/lib/passport-strings';
 import { loadPioneerSpotIds } from '@/lib/pioneer-spots';
-import { PASSPORT_OWNER } from '@/lib/passport-social';
 import { LANGS } from '@/lib/i18n';
 import type { LangCode, Photo } from '@/lib/types';
 import { avatarText } from '@/lib/translations';
@@ -74,7 +73,7 @@ export function UserMenu() {
   const level = progress.level.level;
   const levelLabel = progress.level.names[passLang];
 
-const userName = user?.name?.trim() || user?.email?.split('@')[0] || t('guest');
+  const userName = user?.name?.trim() || user?.email?.split('@')[0] || t('guest');
   const userEmail = user?.email || 'explorer@ezetu.world';
   const avatarInitial = userName.charAt(0).toUpperCase();
 
@@ -111,61 +110,61 @@ const userName = user?.name?.trim() || user?.email?.split('@')[0] || t('guest');
     setLoggingOut(false);
   };
 
-if (!isAuthenticated) {
-  return (
-    <div className="flex items-center gap-2">
-      {/* Selector de idioma visible para visitantes */}
-      <div className="relative">
+  if (!isAuthenticated) {
+    return (
+      <div className="flex items-center gap-2">
+        {/* Selector de idioma visible para visitantes */}
+        <div className="relative">
+          <button
+            onClick={() => setLangOpen((v) => !v)}
+            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-forest-100 dark:border-slate2-800 bg-white dark:bg-slate2-900 text-xs font-600 text-forest-800 dark:text-sand-100 hover:border-forest-300 transition-colors shadow-soft"
+            aria-label={t('language')}
+          >
+            <FlagIcon
+              code={LANGS.find((l) => l.code === lang)?.flag}
+              isEH={lang === 'EUS'}
+              className="w-4 h-3"
+            />
+            <span className="hidden sm:inline">{lang}</span>
+            <ChevronDown className={`w-3 h-3 text-forest-700/60 dark:text-sand-300/60 transition-transform ${langOpen ? 'rotate-180' : ''}`} />
+          </button>
+
+          {langOpen && (
+            <div className="absolute right-0 mt-1 w-40 rounded-xl border border-forest-100 dark:border-slate2-800 bg-white dark:bg-slate-900 shadow-lift overflow-hidden z-[2200] animate-popIn">
+              {LANGS.map((l) => (
+                <button
+                  key={l.code}
+                  onClick={() => { setLang(l.code as LangCode); setLangOpen(false); }}
+                  className={`w-full flex items-center gap-2.5 px-3 py-2 text-xs transition-colors ${
+                    lang === l.code
+                      ? 'bg-forest-50 dark:bg-slate2-800 text-forest-800 dark:text-sand-100 font-600'
+                      : 'text-forest-700/80 dark:text-sand-300/80 hover:bg-forest-50/60 dark:hover:bg-slate2-800/60'
+                  }`}
+                >
+                  <FlagIcon code={l.flag} isEH={l.flag === 'IK'} className="w-4 h-3" />
+                  <span className="flex-1 text-left">{l.label}</span>
+                  {lang === l.code && <Check className="w-3 h-3 text-forest-500" />}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Botón de Iniciar sesión */}
         <button
-          onClick={() => setLangOpen((v) => !v)}
-          className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-forest-100 dark:border-slate2-800 bg-white dark:bg-slate2-900 text-xs font-600 text-forest-800 dark:text-sand-100 hover:border-forest-300 transition-colors shadow-soft"
-          aria-label={t('language')}
+          onClick={() => setAuthOpen(true)}
+          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-forest-600 hover:bg-forest-700 text-white text-sm font-600 shadow-soft transition-colors whitespace-nowrap"
         >
-         <FlagIcon
-            code={LANGS.find((l) => l.code === lang)?.flag}
-            isEH={lang === 'EUS'}
-            className="w-4 h-3"
-          />
-          <span className="hidden sm:inline">{lang}</span>
-          <ChevronDown className={`w-3 h-3 text-forest-700/60 dark:text-sand-300/60 transition-transform ${langOpen ? 'rotate-180' : ''}`} />
+          <LogIn className="w-4 h-4" />
+          <span className="hidden sm:inline">{t('login')}</span>
         </button>
-
-        {langOpen && (
-          <div className="absolute right-0 mt-1 w-40 rounded-xl border border-forest-100 dark:border-slate2-800 bg-white dark:bg-slate-900 shadow-lift overflow-hidden z-[2200] animate-popIn">
-            {LANGS.map((l) => (
-              <button
-                key={l.code}
-                onClick={() => { setLang(l.code as LangCode); setLangOpen(false); }}
-                className={`w-full flex items-center gap-2.5 px-3 py-2 text-xs transition-colors ${
-                  lang === l.code
-                    ? 'bg-forest-50 dark:bg-slate2-800 text-forest-800 dark:text-sand-100 font-600'
-                    : 'text-forest-700/80 dark:text-sand-300/80 hover:bg-forest-50/60 dark:hover:bg-slate2-800/60'
-                }`}
-              >
-                <FlagIcon code={l.flag} isEH={l.flag === 'IK'} className="w-4 h-3" />
-                <span className="flex-1 text-left">{l.label}</span>
-                {lang === l.code && <Check className="w-3 h-3 text-forest-500" />}
-              </button>
-            ))}
-          </div>
-        )}
       </div>
-
-      {/* Botón de Iniciar sesión */}
-      <button
-        onClick={() => setAuthOpen(true)}
-        className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-forest-600 hover:bg-forest-700 text-white text-sm font-600 shadow-soft transition-colors whitespace-nowrap"
-      >
-        <LogIn className="w-4 h-4" />
-        <span className="hidden sm:inline">{t('login')}</span>
-      </button>
-    </div>
-  );
-}
+    );
+  }
 
   return (
     <div ref={ref} className="relative">
-     {/* Avatar trigger */}
+      {/* Avatar trigger */}
       <button
         onClick={() => setOpen((v) => !v)}
         className="relative flex items-center gap-1.5 pl-1 pr-2.5 py-1 rounded-full border border-forest-100 dark:border-slate2-800 bg-white dark:bg-slate2-900 hover:border-forest-300 dark:hover:border-slate2-700 transition-colors"
@@ -174,9 +173,9 @@ if (!isAuthenticated) {
         <span className="grid place-items-center w-7 h-7 rounded-full bg-gradient-to-br from-forest-500 to-forest-700 text-white text-xs font-700 shadow-soft overflow-hidden shrink-0">
           {avatarUrl ? <img src={avatarUrl} alt="" className="w-full h-full object-cover" /> : avatarInitial}
         </span>
-       <span className="hidden xl:inline text-xs font-600 text-forest-800 dark:text-sand-100 max-w-[100px] truncate">
-         {userName}
-       </span>
+        <span className="hidden xl:inline text-xs font-600 text-forest-800 dark:text-sand-100 max-w-[100px] truncate">
+          {userName}
+        </span>
         <span className="hidden lg:flex items-center gap-0.5">
           <span className="grid place-items-center min-w-[18px] h-[18px] px-1 rounded-full bg-terracotta-500 text-white text-[9px] font-700 leading-none">
             {level}
@@ -188,7 +187,7 @@ if (!isAuthenticated) {
       {/* Dropdown panel */}
       {open && (
         <div className="fixed left-3 right-3 top-16 ml-auto max-w-[380px] max-h-[calc(100dvh-5.5rem)] sm:absolute sm:left-auto sm:top-auto sm:right-0 sm:mt-2 sm:w-[340px] sm:max-w-none sm:max-h-[80vh] overflow-y-auto rounded-2xl border border-forest-100 dark:border-slate2-800 bg-white dark:bg-slate-900 shadow-lift z-[2100] animate-popIn origin-top-right no-scrollbar">
-         {/* HEADER: user info */}
+          {/* HEADER: user info */}
           <div className="relative bg-gradient-to-br from-forest-600 to-forest-800 dark:from-slate2-800 dark:to-slate2-950 text-white px-4 pt-4 pb-3 rounded-t-2xl">
             <button
               onClick={() => setOpen(false)}
@@ -267,12 +266,12 @@ if (!isAuthenticated) {
                 <Globe className="w-3.5 h-3.5" />
                 {t('language')}
               </label>
-             <div className="relative">
+              <div className="relative">
                 <button
                   onClick={() => setLangOpen((v) => !v)}
                   className="w-full flex items-center justify-between px-3 py-2 rounded-lg border border-forest-100 dark:border-slate2-800 bg-forest-50 dark:bg-slate2-800 text-sm text-forest-800 dark:text-sand-100 hover:border-forest-300 dark:hover:border-slate2-700 transition-colors"
                 >
-                 <span className="flex items-center gap-2">
+                  <span className="flex items-center gap-2">
                     <FlagIcon
                       code={LANGS.find((l) => l.code === lang)?.flag}
                       isEH={lang === 'EUS'}
