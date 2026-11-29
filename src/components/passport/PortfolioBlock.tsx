@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import { Medal, Star, Flame, Trophy, Clock } from 'lucide-react';
+import { Medal, Star, Flame, Clock } from 'lucide-react';
+import { TrophyAwardsNavIcon } from '../NavIcons';
 import { type PassportT, type PassportLang, passportLocale } from '@/lib/passport-strings';
 import type { Photo, PhotoAward, Spot } from '@/lib/types';
 
