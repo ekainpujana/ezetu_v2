@@ -201,6 +201,7 @@ export function AuthModal({ onClose }: { onClose: () => void }) {
             {mode === 'signup' ? t('haveAccount') : t('noAccount')}
           </button>
         </form>
+        )}
       </div>
     </div>
   );
