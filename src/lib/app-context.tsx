@@ -144,6 +144,13 @@ function resolveTheme(mode: ThemeMode): ResolvedTheme {
 const ADMIN_EMAILS = ['ekainpujana@gmail.com'];
 const LAST_UID_KEY = 'ezetu_last_uid';
 
+const EMPTY_SET = new Set<string>();
+const EMPTY_STRINGS: string[] = [];
+const EMPTY_REVIEWS: Record<string, UserReview> = {};
+const EMPTY_PHOTOS: Photo[] = [];
+const EMPTY_TIPS: Tip[] = [];
+const RETURN_FALSE = () => false;
+
 function loadVisited(): Set<string> {
   try {
     const raw = localStorage.getItem(VISITED_KEY);
