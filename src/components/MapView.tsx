@@ -2,9 +2,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import {
-  Star, ShieldAlert, BadgeCheck, Footprints, MapPin, Trophy, Camera,
+  Star, ShieldAlert, BadgeCheck, Footprints, MapPin, Camera,
   Navigation, Flag, Mountain, X, ChevronUp, ChevronDown, Lock,
 } from 'lucide-react';
+import { MapNavIcon } from './NavIcons';
 import { ProtectedPhoto } from './ProtectedPhoto';
 import { PlaceBreadcrumb } from './PlaceBreadcrumb';
 import type { Spot } from '@/lib/types';
