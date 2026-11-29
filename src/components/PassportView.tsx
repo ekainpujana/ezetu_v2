@@ -6,7 +6,6 @@ import { supabase, getDeviceId } from '@/lib/supabase';
 import { basqueName, getLocalizedCountry } from '@/lib/utils';
 import { computeXp, levelProgress, mergeEarnedTiers, type RetoId } from '@/lib/passport-progress';
 import { buildConquest } from '@/lib/passport-conquest';
-import { PASSPORT_OWNER } from '@/lib/passport-social';
 import { createPassportT, toPassportLang } from '@/lib/passport-strings';
 import { loadPioneerSpotIds } from '@/lib/pioneer-spots';
 import type { Photo, PhotoAward, Spot } from '@/lib/types';
@@ -47,9 +46,9 @@ const ACTIVITY_I18N = {
     },
   },
   viewOnMap: { es: 'Ver en el mapa', eu: 'Ikusi mapan', en: 'View on map', pt: 'Ver no mapa' },
-rerate: { es: 'Revalorar', eu: 'Berriro baloratu', en: 'Re-rate', pt: 'Reavaliar' },
-unlike: { es: 'Quitar me gusta', eu: 'Kendu gustukoa', en: 'Remove like', pt: 'Remover gosto' },
-noTip: { es: 'Sin consejo escrito', eu: 'Aholkurik gabe', en: 'No tip written', pt: 'Sem dica escrita' },
+  rerate: { es: 'Revalorar', eu: 'Berriro baloratu', en: 'Re-rate', pt: 'Reavaliar' },
+  unlike: { es: 'Quitar me gusta', eu: 'Kendu gustukoa', en: 'Remove like', pt: 'Remover gosto' },
+  noTip: { es: 'Sin consejo escrito', eu: 'Aholkurik gabe', en: 'No tip written', pt: 'Sem dica escrita' },
 } as const;
 
 type ActivityTab = 'photos' | 'likes' | 'reviews';
@@ -66,9 +65,11 @@ interface ReviewedSpot {
 }
 
 export function PassportView({ refreshKey }: { refreshKey?: number }) {
-  const { lang, setTab, setFocusedSpotId, setMapLayer, visitedSpotIds, openLightbox, setPhotographerOpen,
-likedPhotoIds, toggleLikedPhoto, userReviews, userPhotos: ctxUserPhotos, userTips, user } = useApp();
-const [ratingSpot, setRatingSpot] = useState<Spot | null>(null);
+  const {
+    lang, setTab, setFocusedSpotId, setMapLayer, visitedSpotIds, openLightbox, setPhotographerOpen,
+    likedPhotoIds, toggleLikedPhoto, userReviews, userPhotos: ctxUserPhotos, userTips, user,
+  } = useApp();
+  const [ratingSpot, setRatingSpot] = useState<Spot | null>(null);
   const { spots } = useSpots(refreshKey);
   const passLang = toPassportLang(lang);
   const t = useMemo(() => createPassportT(passLang), [passLang]);
@@ -86,13 +87,13 @@ const [ratingSpot, setRatingSpot] = useState<Spot | null>(null);
 
   useEffect(() => {
     let cancelled = false;
-    useEffect(() => {
-    let cancelled = false;
     const ownerName = user?.name?.trim() || user?.email?.split('@')[0];
     if (!ownerName) {
       setFetchedPhotos([]);
       setAwards([]);
-      fetchPhotos().then((everyPhoto) => { if (!cancelled) setAllPhotos(everyPhoto); }).catch(() => { if (!cancelled) setLoadError(true); });
+      fetchPhotos()
+        .then((everyPhoto) => { if (!cancelled) setAllPhotos(everyPhoto); })
+        .catch(() => { if (!cancelled) setLoadError(true); });
       return () => { cancelled = true; };
     }
     Promise.all([fetchPhotosByAuthor(ownerName), fetchPhotoAwards(), fetchPhotos()])
@@ -108,7 +109,10 @@ const [ratingSpot, setRatingSpot] = useState<Spot | null>(null);
   }, [user?.name, user?.email]);
 
   useEffect(() => {
-    if (!supabase) return;
+    if (!supabase || !user?.id) {
+      setRemoteLikedPhotos([]);
+      return;
+    }
     let cancelled = false;
     const did = getDeviceId();
     (async () => {
@@ -123,7 +127,7 @@ const [ratingSpot, setRatingSpot] = useState<Spot | null>(null);
       } catch { /* offline — local state still shows */ }
     })();
     return () => { cancelled = true; };
-  }, [refreshKey]);
+  }, [refreshKey, user?.id]);
 
   const ownPhotos = useMemo<OwnedPhoto[]>(() => {
     const local = ctxUserPhotos.map((p) => ({ ...p, spot: spots.find((s) => s.id === p.spot_id) }));
@@ -173,9 +177,9 @@ const [ratingSpot, setRatingSpot] = useState<Spot | null>(null);
   const conquest = useMemo(() => buildConquest(passLang, visitedSpots), [passLang, visitedSpots]);
 
   const villagesVisited = visitedSpots.filter((s) => s.category === 'village').length;
-const citiesVisited = visitedSpots.filter((s) => s.category === 'city').length;
-const natureVisited = visitedSpots.filter((s) => s.category === 'nature').length;
-const heritageVisited = visitedSpots.filter((s) => s.category === 'heritage').length;
+  const citiesVisited = visitedSpots.filter((s) => s.category === 'city').length;
+  const natureVisited = visitedSpots.filter((s) => s.category === 'nature').length;
+  const heritageVisited = visitedSpots.filter((s) => s.category === 'heritage').length;
   const pioneerCount = pioneerIds.length;
   const totalLikes = useMemo(() => ownPhotos.reduce((sum, p) => sum + p.likes, 0), [ownPhotos]);
 
@@ -218,43 +222,43 @@ const heritageVisited = visitedSpots.filter((s) => s.category === 'heritage').le
   };
 
   const openPhoto = (photos: OwnedPhoto[], index: number) => {
-const photoSpots = Object.fromEntries(photos.flatMap((p): [string, Spot][] => (p.spot ? [[p.spot_id, p.spot]] : [])));
-const current = photos[index];
-openLightbox(photos, current?.spot ?? null, index, {
-photoSpots,
-onViewSpot: viewOnMap,
-});
-};
+    const photoSpots = Object.fromEntries(photos.flatMap((p): [string, Spot][] => (p.spot ? [[p.spot_id, p.spot]] : [])));
+    const current = photos[index];
+    openLightbox(photos, current?.spot ?? null, index, {
+      photoSpots,
+      onViewSpot: viewOnMap,
+    });
+  };
 
-const openSpotPhotos = async (spotId: string) => {
-const spot = spots.find((s) => s.id === spotId);
-if (!spot) return;
-setLoadingPhotosId(spotId);
-try {
-const photos = await fetchSpotGalleryPhotos(spot);
-const list = photos.length > 0 ? photos : allPhotos.filter((p) => p.spot_id === spotId);
-if (list.length > 0) {
-openLightbox(list, spot, 0, { onViewSpot: viewOnMap });
-} else {
-viewOnMap(spot);
-}
-} finally {
-setLoadingPhotosId((cur) => (cur === spotId ? null : cur));
-}
-};
+  const openSpotPhotos = async (spotId: string) => {
+    const spot = spots.find((s) => s.id === spotId);
+    if (!spot) return;
+    setLoadingPhotosId(spotId);
+    try {
+      const photos = await fetchSpotGalleryPhotos(spot);
+      const list = photos.length > 0 ? photos : allPhotos.filter((p) => p.spot_id === spotId);
+      if (list.length > 0) {
+        openLightbox(list, spot, 0, { onViewSpot: viewOnMap });
+      } else {
+        viewOnMap(spot);
+      }
+    } finally {
+      setLoadingPhotosId((cur) => (cur === spotId ? null : cur));
+    }
+  };
 
-const handleUnlike = async (e: React.MouseEvent, photo: OwnedPhoto) => {
-e.stopPropagation();
-const isInCtx = likedPhotoIds.map(String).includes(String(photo.id));
-if (isInCtx) {
-toggleLikedPhoto(photo.id);
-} else if (supabase) {
-try {
-await supabase.from('photo_likes').delete().eq('device_id', getDeviceId()).eq('photo_id', photo.id);
-} catch { /* ignore */ }
-}
-setRemoteLikedPhotos((prev) => prev.filter((item) => String(item.id) !== String(photo.id)));
-};
+  const handleUnlike = async (e: React.MouseEvent, photo: OwnedPhoto) => {
+    e.stopPropagation();
+    const isInCtx = likedPhotoIds.map(String).includes(String(photo.id));
+    if (isInCtx) {
+      toggleLikedPhoto(photo.id);
+    } else if (supabase) {
+      try {
+        await supabase.from('photo_likes').delete().eq('device_id', getDeviceId()).eq('photo_id', photo.id);
+      } catch { /* ignore */ }
+    }
+    setRemoteLikedPhotos((prev) => prev.filter((item) => String(item.id) !== String(photo.id)));
+  };
 
   if (loadError) {
     return <div className="max-w-[1600px] mx-auto px-4 py-16 text-center text-sm text-forest-700/70 dark:text-sand-300/70">{t('loadError')}</div>;
@@ -334,47 +338,47 @@ setRemoteLikedPhotos((prev) => prev.filter((item) => String(item.id) !== String(
               <EmptyHint text={ACTIVITY_I18N.empty.likes[actLang]} />
             ) : (
               <>
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
-            {likedWithSpots.slice(0, visibleCount).map((p, i) => (
-              <div
-                key={p.id}
-                className="group relative aspect-[4/3] rounded-2xl overflow-hidden bg-forest-50 dark:bg-slate2-900"
-              >
-                <button
-                  type="button"
-                  onClick={() => openPhoto(likedWithSpots, i)}
-                  className="block w-full h-full text-left cursor-pointer"
-                >
-                  <img
-                    src={p.image_url}
-                    alt={p.spot ? spotName(p.spot) : ''}
-                    className="w-full h-full object-cover transition-transform group-hover:scale-105"
-                    loading="lazy"
-                  />
-                  {p.spot && (
-                    <span className="absolute inset-x-0 bottom-0 px-3 py-2 text-left text-xs font-600 text-white bg-gradient-to-t from-black/70 to-transparent">
-                      {spotName(p.spot)}
-                    </span>
-                  )}
-                </button>
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+                  {likedWithSpots.slice(0, visibleCount).map((p, i) => (
+                    <div
+                      key={p.id}
+                      className="group relative aspect-[4/3] rounded-2xl overflow-hidden bg-forest-50 dark:bg-slate2-900"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => openPhoto(likedWithSpots, i)}
+                        className="block w-full h-full text-left cursor-pointer"
+                      >
+                        <img
+                          src={p.image_url}
+                          alt={p.spot ? spotName(p.spot) : ''}
+                          className="w-full h-full object-cover transition-transform group-hover:scale-105"
+                          loading="lazy"
+                        />
+                        {p.spot && (
+                          <span className="absolute inset-x-0 bottom-0 px-3 py-2 text-left text-xs font-600 text-white bg-gradient-to-t from-black/70 to-transparent">
+                            {spotName(p.spot)}
+                          </span>
+                        )}
+                      </button>
 
-                <button
-                  type="button"
-                  onClick={(e) => handleUnlike(e, p)}
-                  title={ACTIVITY_I18N.unlike[actLang]}
-                  aria-label={ACTIVITY_I18N.unlike[actLang]}
-                  className="absolute top-2.5 right-2.5 z-10 grid place-items-center w-8 h-8 rounded-full bg-white/85 dark:bg-slate2-900/85 backdrop-blur shadow-soft hover:scale-110 active:scale-95 transition-transform"
-                >
-                  <Heart className="w-4 h-4 text-terracotta-500 fill-terracotta-500" />
-                </button>
-              </div>
-            ))}
-          </div>
-              {likedWithSpots.length > visibleCount && (
-                <button onClick={() => setVisibleCount((p) => p + 6)} className="w-full py-2.5 mt-4 rounded-xl border border-slate-700 bg-slate-800/80 hover:bg-slate-700 text-slate-200 text-sm font-medium transition-all active:scale-[0.99]">
-                  ▾ {t('loadMore')} ({t('showingCounter', { current: visibleCount, total: likedWithSpots.length })})
-                </button>
-              )}
+                      <button
+                        type="button"
+                        onClick={(e) => handleUnlike(e, p)}
+                        title={ACTIVITY_I18N.unlike[actLang]}
+                        aria-label={ACTIVITY_I18N.unlike[actLang]}
+                        className="absolute top-2.5 right-2.5 z-10 grid place-items-center w-8 h-8 rounded-full bg-white/85 dark:bg-slate2-900/85 backdrop-blur shadow-soft hover:scale-110 active:scale-95 transition-transform"
+                      >
+                        <Heart className="w-4 h-4 text-terracotta-500 fill-terracotta-500" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+                {likedWithSpots.length > visibleCount && (
+                  <button onClick={() => setVisibleCount((p) => p + 6)} className="w-full py-2.5 mt-4 rounded-xl border border-slate-700 bg-slate-800/80 hover:bg-slate-700 text-slate-200 text-sm font-medium transition-all active:scale-[0.99]">
+                    ▾ {t('loadMore')} ({t('showingCounter', { current: visibleCount, total: likedWithSpots.length })})
+                  </button>
+                )}
               </>
             ))}
 
@@ -382,77 +386,77 @@ setRemoteLikedPhotos((prev) => prev.filter((item) => String(item.id) !== String(
               <EmptyHint text={ACTIVITY_I18N.empty.reviews[actLang]} />
             ) : (
               <>
-              <ul className="flex flex-col gap-3">
-            {reviewedSpots.slice(0, visibleCount).map((r) => {
-              const spot = spots.find((s) => s.id === r.spotId);
-              return (
-                <li
-                  key={r.spotId}
-                  className="flex flex-col sm:flex-row sm:items-center gap-4 p-4 rounded-2xl bg-forest-50 dark:bg-slate2-900 border border-forest-100 dark:border-slate2-800"
-                >
-                  {r.image && (
-  <button
-    type="button"
-    onClick={() => openSpotPhotos(r.spotId)}
-    title={lang === 'EUS' ? 'Ikusi tokiko argazkiak' : lang === 'EN' ? 'View place photos' : lang === 'PT' ? 'Ver fotos do local' : 'Ver fotos del lugar'}
-    className="group/thumb relative w-full sm:w-20 h-36 sm:h-20 rounded-xl overflow-hidden shrink-0 cursor-pointer focus:outline-none focus:ring-2 focus:ring-forest-500"
-  >
-    <img src={r.image} alt={r.spotName} className="w-full h-full object-cover transition-transform duration-300 group-hover/thumb:scale-110" loading="lazy" />
-    <span className="absolute bottom-1.5 right-1.5 z-10 grid place-items-center w-5 h-5 rounded-md bg-black/55 backdrop-blur-sm text-white/95 opacity-85 group-hover/thumb:opacity-100 group-hover/thumb:bg-forest-600 transition-all">
-      {loadingPhotosId === r.spotId ? (
-        <span className="w-2.5 h-2.5 rounded-full border border-white/40 border-t-white animate-spin" />
-      ) : (
-        <Camera className="w-3 h-3" />
-      )}
-    </span>
-  </button>
-)}
-                  <div className="min-w-0 flex-1">
-                    <p className="font-700 text-forest-800 dark:text-sand-100">{r.spotName}</p>
-                    <p className="text-xs text-forest-700/60 dark:text-sand-300/60 mt-0.5">{r.province}</p>
-                    <p className="text-sm text-amber-600 dark:text-amber-400 mt-1.5 font-700">⭐ {r.overall.toFixed(1)} / 5</p>
-                    {r.tip && <p className="text-sm text-forest-700/80 dark:text-sand-300/80 mt-2">“{r.tip}”</p>}
-                  </div>
-                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0 sm:self-center">
-                    {spot && (
-                      <button
-                        type="button"
-                        onClick={() => setRatingSpot(spot)}
-                        className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-sm font-600 transition-colors text-center"
+                <ul className="flex flex-col gap-3">
+                  {reviewedSpots.slice(0, visibleCount).map((r) => {
+                    const spot = spots.find((s) => s.id === r.spotId);
+                    return (
+                      <li
+                        key={r.spotId}
+                        className="flex flex-col sm:flex-row sm:items-center gap-4 p-4 rounded-2xl bg-forest-50 dark:bg-slate2-900 border border-forest-100 dark:border-slate2-800"
                       >
-                        <Star className="w-4 h-4 fill-amber-400 text-amber-400" />
-                        {ACTIVITY_I18N.rerate[actLang]}
-                      </button>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => { if (spot) viewOnMap(spot); }}
-                      className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-forest-600 text-white text-sm font-600 hover:bg-forest-700 transition-colors text-center"
-                    >
-                      🗺️ {ACTIVITY_I18N.viewOnMap[actLang]}
-                    </button>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-              {reviewedSpots.length > visibleCount && (
-                <button onClick={() => setVisibleCount((p) => p + 6)} className="w-full py-2.5 mt-4 rounded-xl border border-slate-700 bg-slate-800/80 hover:bg-slate-700 text-slate-200 text-sm font-medium transition-all active:scale-[0.99]">
-                  ▾ {t('loadMore')} ({t('showingCounter', { current: visibleCount, total: reviewedSpots.length })})
-                </button>
-              )}
+                        {r.image && (
+                          <button
+                            type="button"
+                            onClick={() => openSpotPhotos(r.spotId)}
+                            title={lang === 'EUS' ? 'Ikusi tokiko argazkiak' : lang === 'EN' ? 'View place photos' : lang === 'PT' ? 'Ver fotos do local' : 'Ver fotos del lugar'}
+                            className="group/thumb relative w-full sm:w-20 h-36 sm:h-20 rounded-xl overflow-hidden shrink-0 cursor-pointer focus:outline-none focus:ring-2 focus:ring-forest-500"
+                          >
+                            <img src={r.image} alt={r.spotName} className="w-full h-full object-cover transition-transform duration-300 group-hover/thumb:scale-110" loading="lazy" />
+                            <span className="absolute bottom-1.5 right-1.5 z-10 grid place-items-center w-5 h-5 rounded-md bg-black/55 backdrop-blur-sm text-white/95 opacity-85 group-hover/thumb:opacity-100 group-hover/thumb:bg-forest-600 transition-all">
+                              {loadingPhotosId === r.spotId ? (
+                                <span className="w-2.5 h-2.5 rounded-full border border-white/40 border-t-white animate-spin" />
+                              ) : (
+                                <Camera className="w-3 h-3" />
+                              )}
+                            </span>
+                          </button>
+                        )}
+                        <div className="min-w-0 flex-1">
+                          <p className="font-700 text-forest-800 dark:text-sand-100">{r.spotName}</p>
+                          <p className="text-xs text-forest-700/60 dark:text-sand-300/60 mt-0.5">{r.province}</p>
+                          <p className="text-sm text-amber-600 dark:text-amber-400 mt-1.5 font-700">⭐ {r.overall.toFixed(1)} / 5</p>
+                          {r.tip && <p className="text-sm text-forest-700/80 dark:text-sand-300/80 mt-2">“{r.tip}”</p>}
+                        </div>
+                        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0 sm:self-center">
+                          {spot && (
+                            <button
+                              type="button"
+                              onClick={() => setRatingSpot(spot)}
+                              className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-sm font-600 transition-colors text-center"
+                            >
+                              <Star className="w-4 h-4 fill-amber-400 text-amber-400" />
+                              {ACTIVITY_I18N.rerate[actLang]}
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => { if (spot) viewOnMap(spot); }}
+                            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-forest-600 text-white text-sm font-600 hover:bg-forest-700 transition-colors text-center"
+                          >
+                            🗺️ {ACTIVITY_I18N.viewOnMap[actLang]}
+                          </button>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+                {reviewedSpots.length > visibleCount && (
+                  <button onClick={() => setVisibleCount((p) => p + 6)} className="w-full py-2.5 mt-4 rounded-xl border border-slate-700 bg-slate-800/80 hover:bg-slate-700 text-slate-200 text-sm font-medium transition-all active:scale-[0.99]">
+                    ▾ {t('loadMore')} ({t('showingCounter', { current: visibleCount, total: reviewedSpots.length })})
+                  </button>
+                )}
               </>
             ))}
           </section>
 
-         <VisitedRankingBlock t={t} items={ranked} onViewOnMap={viewOnMap} />
+          <VisitedRankingBlock t={t} items={ranked} onViewOnMap={viewOnMap} />
 
-      {ratingSpot && (
-        <QuickRateModal spot={ratingSpot} onClose={() => setRatingSpot(null)} />
+          {ratingSpot && (
+            <QuickRateModal spot={ratingSpot} onClose={() => setRatingSpot(null)} />
+          )}
+        </>
       )}
-    </>
-  )}
-</div>
+    </div>
   );
 }
 
