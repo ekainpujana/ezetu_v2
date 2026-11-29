@@ -224,7 +224,7 @@ export function RankingsView({ refreshKey }: { refreshKey?: number }) {
     <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 pb-16">
      <section className="mt-2.5 mb-2 sm:mt-6 sm:mb-5 animate-fadeIn">
         <h1 className="font-display text-2xl sm:text-4xl font-700 tracking-tight text-forest-800 dark:text-sand-100 flex items-center gap-2">
-          <Trophy className="w-5 h-5 sm:w-7 sm:h-7 text-terracotta-500" />
+          <RankingNavIcon className="w-6 h-6 sm:w-7 sm:h-7 text-terracotta-500 shrink-0" />
           {t('rankings')}
         </h1>
         <p className="hidden sm:block mt-2 text-sm text-forest-700/70 dark:text-sand-300/70 max-w-2xl">{t('rankingsSubtitle')}</p>
