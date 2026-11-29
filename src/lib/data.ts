@@ -727,6 +727,62 @@ export async function fetchSpotReports(): Promise<SpotReportRow[]> {
   return (data ?? []) as SpotReportRow[];
 }
 
+export interface PhotoReportRow {
+  id: string;
+  photo_id: string;
+  device_id: string;
+  reason: string;
+  details: string | null;
+  created_at: string;
+  photo?: (Photo & { spot?: Spot }) | null;
+}
+
+export interface TipReportRow {
+  id: string;
+  tip_id: string;
+  device_id: string;
+  reason: string;
+  details: string | null;
+  created_at: string;
+  tip?: Tip | null;
+}
+
+export async function fetchPhotoReports(): Promise<PhotoReportRow[]> {
+  if (!hasSupabase) return [];
+  const { data: reports, error } = await supabase
+    .from('photo_reports')
+    .select('*')
+    .order('created_at', { ascending: false });
+  if (error) throw error;
+  const rows = (reports ?? []) as PhotoReportRow[];
+  if (rows.length === 0) return [];
+  const photoIds = [...new Set(rows.map((r) => r.photo_id))];
+  const { data: photosData } = await supabase
+    .from('photos')
+    .select('*, spot:spots(*)')
+    .in('id', photoIds);
+  const byId = new Map(((photosData ?? []) as (Photo & { spot?: Spot })[]).map((p) => [p.id, p]));
+  return rows.map((r) => ({ ...r, photo: byId.get(r.photo_id) ?? null }));
+}
+
+export async function fetchTipReports(): Promise<TipReportRow[]> {
+  if (!hasSupabase) return [];
+  const { data: reports, error } = await supabase
+    .from('tip_reports')
+    .select('*')
+    .order('created_at', { ascending: false });
+  if (error) throw error;
+  const rows = (reports ?? []) as TipReportRow[];
+  if (rows.length === 0) return [];
+  const tipIds = [...new Set(rows.map((r) => r.tip_id))];
+  const { data: tipsData } = await supabase
+    .from('tips')
+    .select('*')
+    .in('id', tipIds);
+  const byId = new Map(((tipsData ?? []) as Tip[]).map((tp) => [tp.id, tp]));
+  return rows.map((r) => ({ ...r, tip: byId.get(r.tip_id) ?? null }));
+}
+
 export function computeStats(visits: Visit[], spotsById: Map<string, Spot>): Stats {
   let cities = 0, villages = 0, nature = 0;
   const countries = new Set<string>();
