@@ -151,10 +151,7 @@ const [ratingSpot, setRatingSpot] = useState<Spot | null>(null);
     return result;
   }, [likedPhotoIds, remoteLikedPhotos, allPhotos, spots]);
 
-  const visitedIds = useMemo(() => {
-    if (visitedSpotIds.size > 0) return visitedSpotIds;
-    return new Set(SEED_VISIT_IDS);
-  }, [visitedSpotIds]);
+  const visitedIds = visitedSpotIds;
 
   const rankedSpots = useMemo(
     () => [...spots].sort((a, b) => b.bayesian_rating - a.bayesian_rating),
