@@ -527,9 +527,10 @@ interface DropdownProps {
   allLabel: string;
   options: DropdownOption[];
   onChange: (v: string) => void;
+  className?: string;
 }
 
-function Dropdown({ label, value, allLabel, options, onChange }: DropdownProps) {
+function Dropdown({ label, value, allLabel, options, onChange, className = '' }: DropdownProps) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const current = value === 'all' ? null : options.find((o) => o.value === value) ?? null;
@@ -546,12 +547,12 @@ function Dropdown({ label, value, allLabel, options, onChange }: DropdownProps) 
   const select = (v: string) => { onChange(v); setOpen(false); };
 
   return (
-    <div ref={ref} className="relative">
-      <span className="text-[10px] uppercase tracking-wider font-600 text-forest-700/60 dark:text-sand-300/60">{label}</span>
+    <div ref={ref} className={`relative ${className}`}>
+      <span className="hidden sm:inline text-[10px] uppercase tracking-wider font-600 text-forest-700/60 dark:text-sand-300/60">{label}</span>
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="w-full flex items-center justify-between gap-2 px-3 py-2 mt-1 rounded-xl border border-forest-100 dark:border-slate2-800 bg-white dark:bg-slate2-900 text-sm text-forest-800 dark:text-sand-100 font-600 focus:outline-none focus:border-forest-400 cursor-pointer hover:border-forest-300 transition-colors"
+        className="w-full flex items-center justify-between gap-1.5 sm:gap-2 px-2.5 py-1.5 sm:px-3 sm:py-2 sm:mt-1 rounded-xl border border-forest-100 dark:border-slate2-800 bg-white dark:bg-slate2-900 text-xs sm:text-sm text-forest-800 dark:text-sand-100 font-600 focus:outline-none focus:border-forest-400 cursor-pointer hover:border-forest-300 transition-colors"
       >
         <span className="truncate">{current ? current.label : allLabel}</span>
         <ChevronDown className={`w-4 h-4 text-forest-600/60 shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} />
