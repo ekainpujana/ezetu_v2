@@ -417,8 +417,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
         setUserTips([]);
         localStorage.removeItem('ezetu_pioneer_spots');
         localStorage.removeItem('ezetu_passport_tiers');
-        localStorage.removeItem('ezetu_followed_users');
+       localStorage.removeItem('ezetu_followed_users');
         removeUserAvatar();
+      } else {
+        setVisitedSpotIds(loadVisited());
+        setSavedSpotIds(loadSaved());
+        try { setLikedPhotoIds(JSON.parse(localStorage.getItem(LIKED_PHOTOS_KEY) ?? '[]')); } catch { setLikedPhotoIds([]); }
+        try { setUserReviews(JSON.parse(localStorage.getItem(USER_REVIEWS_KEY) ?? '{}')); } catch { setUserReviews({}); }
+        try { setUserPhotos(JSON.parse(localStorage.getItem(USER_PHOTOS_KEY) ?? '[]')); } catch { setUserPhotos([]); }
       }
       localStorage.setItem(LAST_UID_KEY, u.id);
       localStorage.setItem(USER_KEY, JSON.stringify(u));
