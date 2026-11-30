@@ -11,6 +11,7 @@ import { useAutoTranslatedText, AutoTranslatedText } from '@/lib/auto-translate'
 import { pickNearbySpots } from '@/lib/geo';
 import { criterionName, criterionTooltip, generalTitle, generalQuestion, type CriterionIndex } from '@/lib/ratings-i18n';
 import { getOverride, saveRatingOverride, type SpotRatingOverride } from '@/lib/rating-overrides';
+import { calculateEzetuScore } from '@/lib/scoring';
 import { Ikurrina } from './Ikurrina';
 import { ProtectedPhoto } from './ProtectedPhoto';
 import { PlaceBreadcrumb } from './PlaceBreadcrumb';
@@ -101,11 +102,11 @@ export function SpotDrawer({ spot, allSpots, onClose, onVisitedChange, onWishlis
     await upsertRating(spot.id, ratings.photogenic, ratings.tranquility, ratings.accessibility, overallRating);
     const result = saveRatingOverride({
       spotId: spot.id,
-      baseRating: spot.bayesian_rating,
+      baseRating: spot.bayesian_rating || 0,
       baseCount: spot.ratings_count,
-      basePhotogenic: spot.bayesian_rating,
-      baseTranquility: spot.bayesian_rating,
-      baseAccessibility: spot.bayesian_rating,
+      basePhotogenic: spot.bayesian_rating || 0,
+      baseTranquility: spot.bayesian_rating || 0,
+      baseAccessibility: spot.bayesian_rating || 0,
       overall: overallRating,
       photogenic: ratings.photogenic,
       tranquility: ratings.tranquility,
@@ -156,6 +157,8 @@ export function SpotDrawer({ spot, allSpots, onClose, onVisitedChange, onWishlis
   const isSoleLocalVoter = !override && savedRatings !== null && spot.ratings_count <= 1;
   const communityAvg = override?.rating ?? (isSoleLocalVoter && savedRatings.overall > 0 ? savedRatings.overall : spot.bayesian_rating);
   const communityCount = override?.reviewsCount ?? spot.ratings_count;
+  const effectiveCount = isSoleLocalVoter ? Math.max(1, communityCount) : communityCount;
+  const ezetuScore = calculateEzetuScore(communityAvg, effectiveCount);
   const communityPhotogenic = override?.photogenic ?? (isSoleLocalVoter ? savedRatings.photogenic : spot.bayesian_rating);
   const communityTranquility = override?.tranquility ?? (isSoleLocalVoter ? savedRatings.tranquility : spot.bayesian_rating);
   const communityAccessibility = override?.accessibility ?? (isSoleLocalVoter ? savedRatings.accessibility : spot.bayesian_rating);
@@ -173,17 +176,17 @@ export function SpotDrawer({ spot, allSpots, onClose, onVisitedChange, onWishlis
         {photos[0] && !deletedPhotoIds.includes(photos[0].id) && <img src={photos[0].image_url} alt={spot.name} className="w-full h-full object-cover" />}
         <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-black/10" />
         <div className="absolute bottom-4 left-4 right-4 text-white">
-         <div className="flex items-center gap-2 mb-1.5 flex-wrap">
-  <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-600 ${cc.bg} ${cc.text} ring-1 ${cc.ring}`}>
-    <CategoryIcon category={spot.category} className="w-3.5 h-3.5" />
-   <span>{t(spot.category === 'city' ? 'cities' : spot.category === 'village' ? 'villages' : spot.category === 'heritage' ? 'heritage' : 'nature')}</span>
-  </span>
-  {isEus && (
-    <span className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-white/15 backdrop-blur">
-      <Ikurrina className="w-4 h-2.5" /> <span className="text-[11px] font-600">{spot.euskal_herria}</span>
-    </span>
-  )}
-</div>
+          <div className="flex items-center gap-2 mb-1.5 flex-wrap">
+            <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-600 ${cc.bg} ${cc.text} ring-1 ${cc.ring}`}>
+              <CategoryIcon category={spot.category} className="w-3.5 h-3.5" />
+              <span>{t(spot.category === 'city' ? 'cities' : spot.category === 'village' ? 'villages' : spot.category === 'heritage' ? 'heritage' : 'nature')}</span>
+            </span>
+            {isEus && (
+              <span className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-white/15 backdrop-blur">
+                <Ikurrina className="w-4 h-2.5" /> <span className="text-[11px] font-600">{spot.euskal_herria}</span>
+              </span>
+            )}
+          </div>
           <h2 className="font-display text-3xl font-700 drop-shadow">{isEus ? basqueName(spot.id, spot.name) : spot.name}</h2>
           <p className="text-white/85 text-sm flex items-center gap-1.5 mt-1">
             <PlaceBreadcrumb spot={spot} tone="onDark" />
@@ -228,7 +231,7 @@ export function SpotDrawer({ spot, allSpots, onClose, onVisitedChange, onWishlis
           </section>
         )}
 
-       {/* Action buttons */}
+        {/* Action buttons */}
         <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-2.5 sm:gap-3">
           <button
             onClick={handleToggleVisited}
@@ -285,13 +288,15 @@ export function SpotDrawer({ spot, allSpots, onClose, onVisitedChange, onWishlis
           <div className="flex items-baseline gap-3 mb-1">
             <div className="flex items-baseline gap-1">
               <Star className="w-6 h-6 fill-terracotta-500 text-terracotta-500 self-center" />
-              <span className="font-display text-3xl font-700 text-forest-800 dark:text-sand-100">{communityAvg.toFixed(1)}</span>
-              <span className="text-sm font-500 text-forest-700/50 dark:text-sand-300/50">/ 5.0</span>
+              <span className="font-display text-3xl font-700 text-forest-800 dark:text-sand-100">
+                {ezetuScore.displayScore ?? '—'}
+              </span>
+              <span className="text-sm font-500 text-forest-700/50 dark:text-sand-300/50">/ 100</span>
             </div>
             <span className="text-xs font-600 text-forest-700/70 dark:text-sand-300/70">{t('communityScore')}</span>
           </div>
           <p className="text-xs text-forest-700/50 dark:text-sand-300/50 mb-4">
-            ({communityCount} {t('reviewsCount')}) · {generalQuestion(spot.category, lang)}
+            ({effectiveCount} {t('reviewsCount')}) · {generalQuestion(spot.category, lang)}
           </p>
 
           {/* 3 criteria breakdown bars — community averages */}
@@ -333,7 +338,7 @@ export function SpotDrawer({ spot, allSpots, onClose, onVisitedChange, onWishlis
             <p className="text-xs font-600 text-forest-700/70 dark:text-sand-300/70 uppercase tracking-wider mb-2.5">{t('yourReview')}</p>
             {savedRatings !== null && (
               <p className="text-xs font-600 text-emerald-700 dark:text-emerald-400 mb-2.5">
-               ✓ {lang === 'EUS' ? 'Leku hau baloratu duzu dagoeneko · Aldatu balorazioa' : lang === 'PT' ? 'Já avaliaste este local · Editar avaliação' : lang === 'EN' ? 'You have already reviewed this spot · Edit review' : 'Ya has valorado este lugar · Editar valoración'}
+                ✓ {lang === 'EUS' ? 'Leku hau baloratu duzu dagoeneko · Aldatu balorazioa' : lang === 'PT' ? 'Já avaliaste este local · Editar avaliação' : lang === 'EN' ? 'You have already reviewed this spot · Edit review' : 'Ya has valorado este lugar · Editar valoración'}
               </p>
             )}
             {/* Overall rating picker */}
@@ -360,22 +365,22 @@ export function SpotDrawer({ spot, allSpots, onClose, onVisitedChange, onWishlis
             <div className="space-y-2.5">
               {([0, 1, 2] as CriterionIndex[]).map((idx) => {
                 const k = (['photogenic', 'tranquility', 'accessibility'] as const)[idx];
-               return (
-                <div key={k} className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-sm text-forest-700/80 dark:text-sand-300/80">{criterionName(spot.category, idx, lang)}</span>
-                  <div className="flex gap-1">
-                    {[1, 2, 3, 4, 5].map((n) => (
-                      <button
-                        key={n}
-                        onClick={() => setRatings((p) => ({ ...p, [k]: n }))}
-                        className="p-0.5"
-                        aria-label={`${n} stars`}
-                      >
-                        <Star className={`w-5 h-5 transition-colors ${n <= ratings[k] ? 'fill-terracotta-500 text-terracotta-500' : 'text-forest-300 dark:text-slate2-700'}`} />
-                      </button>
-                    ))}
+                return (
+                  <div key={k} className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-sm text-forest-700/80 dark:text-sand-300/80">{criterionName(spot.category, idx, lang)}</span>
+                    <div className="flex gap-1">
+                      {[1, 2, 3, 4, 5].map((n) => (
+                        <button
+                          key={n}
+                          onClick={() => setRatings((p) => ({ ...p, [k]: n }))}
+                          className="p-0.5"
+                          aria-label={`${n} stars`}
+                        >
+                          <Star className={`w-5 h-5 transition-colors ${n <= ratings[k] ? 'fill-terracotta-500 text-terracotta-500' : 'text-forest-300 dark:text-slate2-700'}`} />
+                        </button>
+                      ))}
+                    </div>
                   </div>
-                </div>
                 );
               })}
             </div>
@@ -397,27 +402,27 @@ export function SpotDrawer({ spot, allSpots, onClose, onVisitedChange, onWishlis
           </h3>
           <div className="space-y-2.5">
             {visibleTips.length === 0 && <p className="text-sm text-forest-700/50 dark:text-sand-300/50">{t('noTips')}</p>}
-           {visibleTips.map((tip) => {
+            {visibleTips.map((tip) => {
               return (
-              <div key={tip.id} className="group/tip p-3 rounded-2xl bg-white dark:bg-slate2-850 border border-forest-100 dark:border-slate2-800">
-                <p className="text-sm text-forest-800 dark:text-sand-100">
-                  <AutoTranslatedText table="tips" id={tip.id} translations={tip.translations} langKey={langKey} fallback={tip.content} />
-                </p>
-                <div className="flex items-center justify-between mt-1.5">
-                  <p className="text-[11px] text-forest-700/50 dark:text-sand-300/50">— {tip.author}</p>
-                  <button
-                    onClick={(e) => {
-                      e.preventDefault();
-                      e.stopPropagation();
-                      setReportTipId(tip.id);
-                    }}
-                    className="relative z-30 pointer-events-auto cursor-pointer flex items-center gap-1 text-[11px] text-forest-700/40 dark:text-sand-300/40 hover:text-terracotta-500 dark:hover:text-terracotta-400 transition-colors opacity-0 group-hover/tip:opacity-100"
-                  >
-                    <Flag className="w-3 h-3" />
-                   {lang === 'EUS' ? 'Salatu' : lang === 'PT' ? 'Denunciar' : lang === 'EN' ? 'Report' : 'Reportar'}
-                  </button>
+                <div key={tip.id} className="group/tip p-3 rounded-2xl bg-white dark:bg-slate2-850 border border-forest-100 dark:border-slate2-800">
+                  <p className="text-sm text-forest-800 dark:text-sand-100">
+                    <AutoTranslatedText table="tips" id={tip.id} translations={tip.translations} langKey={langKey} fallback={tip.content} />
+                  </p>
+                  <div className="flex items-center justify-between mt-1.5">
+                    <p className="text-[11px] text-forest-700/50 dark:text-sand-300/50">— {tip.author}</p>
+                    <button
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        setReportTipId(tip.id);
+                      }}
+                      className="relative z-30 pointer-events-auto cursor-pointer flex items-center gap-1 text-[11px] text-forest-700/40 dark:text-sand-300/40 hover:text-terracotta-500 dark:hover:text-terracotta-400 transition-colors opacity-0 group-hover/tip:opacity-100"
+                    >
+                      <Flag className="w-3 h-3" />
+                      {lang === 'EUS' ? 'Salatu' : lang === 'PT' ? 'Denunciar' : lang === 'EN' ? 'Report' : 'Reportar'}
+                    </button>
+                  </div>
                 </div>
-              </div>
               );
             })}
           </div>
@@ -513,8 +518,8 @@ export function SpotDrawer({ spot, allSpots, onClose, onVisitedChange, onWishlis
           {t('backToList')}
         </button>
         <div className="flex-1 overflow-y-auto">{body}</div>
-       {reportTipId && <ReportModal tipId={reportTipId} onClose={() => setReportTipId(null)} />}
-{reportSpotOpen && <ReportModal spotId={spot.id} onClose={() => setReportSpotOpen(false)} />}
+        {reportTipId && <ReportModal tipId={reportTipId} onClose={() => setReportTipId(null)} />}
+        {reportSpotOpen && <ReportModal spotId={spot.id} onClose={() => setReportSpotOpen(false)} />}
       </div>
     );
   }
@@ -528,7 +533,7 @@ export function SpotDrawer({ spot, allSpots, onClose, onVisitedChange, onWishlis
         </button>
         {body}
         {reportTipId && <ReportModal tipId={reportTipId} onClose={() => setReportTipId(null)} />}
-{reportSpotOpen && <ReportModal spotId={spot.id} onClose={() => setReportSpotOpen(false)} />}
+        {reportSpotOpen && <ReportModal spotId={spot.id} onClose={() => setReportSpotOpen(false)} />}
       </aside>
     </div>
   );
