@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { supabase, hasSupabase, getDeviceId } from './supabase';
+import { canonicalProvince } from './geo';
 import { getSeedSpots, getSeedPhotos, getSeedHeroPhoto, SEED_SPOTS_BY_ID, SEED_PHOTOS } from './seed-data';
 import type { Photo, Spot, Tip, RatingRow, WishlistRow, Visit, Category, PhotoAward, AwardPeriod, AwardRank, ReportReason, TipReportReason } from './types';
 
@@ -7,7 +8,7 @@ const SEED_PHOTOS_BY_LIKES = new Map<string, Photo>();
 for (const p of [...SEED_PHOTOS].sort((a, b) => b.likes - a.likes)) {
   if (!SEED_PHOTOS_BY_LIKES.has(p.spot_id)) SEED_PHOTOS_BY_LIKES.set(p.spot_id, p);
 }
-const SEED_PHOTOS_BY_TREND = SEED_PHOTOS_BY_LIKES; // alias for compatibility
+const SEED_PHOTOS_BY_TREND = SEED_PHOTOS_BY_LIKES;
 
 export const deviceId = getDeviceId();
 
@@ -21,12 +22,6 @@ async function getAuthUserId(): Promise<string | null> {
   }
 }
 
-// ---------------------------------------------------------------------------
-// Worldwide autocomplete dataset for the "Registrar Nuevo Rincón" flow.
-// These are real places not yet in the DB, ready to be unlocked by explorers.
-// Each entry has enough geographic data to prefill the form.
-// ---------------------------------------------------------------------------
-
 export interface AutocompletePlace {
   name: string;
   country: string;
@@ -36,38 +31,33 @@ export interface AutocompletePlace {
   latitude: number;
   longitude: number;
   category_hint: Category;
+  place_id?: string;
 }
 
 const AUTOCOMPLETE_PLACES: AutocompletePlace[] = [
-  // Basque Country
   { name: 'Otsagabia', country: 'Spain', country_code: 'ES', region: 'Sakanako Harana', euskal_herria: 'Nafarroa', latitude: 42.8833, longitude: -0.9167, category_hint: 'village' },
   { name: 'Oñati', country: 'Spain', country_code: 'ES', region: 'Debagoiena', euskal_herria: 'Gipuzkoa', latitude: 43.0324, longitude: -2.4144, category_hint: 'village' },
   { name: 'Lekeitio', country: 'Spain', country_code: 'ES', region: 'Lea-Artibai', euskal_herria: 'Bizkaia', latitude: 43.3653, longitude: -2.4983, category_hint: 'village' },
   { name: 'Maule-Lextarre', country: 'France', country_code: 'FR', region: 'Xiberuko Lurraldea', euskal_herria: 'Zuberoa', latitude: 43.2322, longitude: -0.7333, category_hint: 'village' },
-  // Spain
   { name: 'Potes', country: 'Spain', country_code: 'ES', region: 'Cantabria', euskal_herria: null, latitude: 43.1528, longitude: -4.6778, category_hint: 'village' },
   { name: 'Cadaqués', country: 'Spain', country_code: 'ES', region: 'Girona', euskal_herria: null, latitude: 42.2881, longitude: 3.2778, category_hint: 'village' },
   { name: 'Ronda', country: 'Spain', country_code: 'ES', region: 'Málaga', euskal_herria: null, latitude: 36.7421, longitude: -5.1664, category_hint: 'city' },
   { name: 'Cangas de Onís', country: 'Spain', country_code: 'ES', region: 'Asturias', euskal_herria: null, latitude: 43.3500, longitude: -5.1333, category_hint: 'village' },
   { name: 'Albarracín', country: 'Spain', country_code: 'ES', region: 'Teruel', euskal_herria: null, latitude: 40.4083, longitude: -1.4444, category_hint: 'village' },
   { name: 'Comillas', country: 'Spain', country_code: 'ES', region: 'Cantabria', euskal_herria: null, latitude: 43.3889, longitude: -4.2917, category_hint: 'village' },
-  // France
   { name: 'Chamonix', country: 'France', country_code: 'FR', region: 'Haute-Savoie', euskal_herria: null, latitude: 45.9237, longitude: 6.8694, category_hint: 'nature' },
   { name: 'Annecy', country: 'France', country_code: 'FR', region: 'Haute-Savoie', euskal_herria: null, latitude: 45.8992, longitude: 6.1294, category_hint: 'city' },
   { name: 'Colmar', country: 'France', country_code: 'FR', region: 'Alsace', euskal_herria: null, latitude: 48.0775, longitude: 7.3550, category_hint: 'village' },
-  // Italy
   { name: 'Manarola', country: 'Italy', country_code: 'IT', region: 'Liguria', euskal_herria: null, latitude: 44.1208, longitude: 9.7344, category_hint: 'village' },
   { name: 'Alberobello', country: 'Italy', country_code: 'IT', region: 'Puglia', euskal_herria: null, latitude: 40.7864, longitude: 17.2403, category_hint: 'village' },
   { name: 'Castelluccio', country: 'Italy', country_code: 'IT', region: 'Umbria', euskal_herria: null, latitude: 42.8264, longitude: 13.1750, category_hint: 'nature' },
   { name: 'Siena', country: 'Italy', country_code: 'IT', region: 'Siena', euskal_herria: null, latitude: 43.3188, longitude: 11.3308, category_hint: 'city' },
-  // Other Europe
   { name: 'Hallstatt', country: 'Austria', country_code: 'AT', region: 'Oberösterreich', euskal_herria: null, latitude: 47.5622, longitude: 13.6494, category_hint: 'village' },
   { name: 'Garmisch-Partenkirchen', country: 'Germany', country_code: 'DE', region: 'Bayern', euskal_herria: null, latitude: 47.4917, longitude: 11.0956, category_hint: 'nature' },
   { name: 'Piran', country: 'Slovenia', country_code: 'SI', region: 'Primorska', euskal_herria: null, latitude: 45.5275, longitude: 13.5683, category_hint: 'village' },
   { name: 'Mostar', country: 'Bosnia and Herzegovina', country_code: 'BA', region: 'Herzegovina', euskal_herria: null, latitude: 43.3438, longitude: 17.8078, category_hint: 'city' },
   { name: 'Kotor', country: 'Montenegro', country_code: 'ME', region: 'Boka Kotorska', euskal_herria: null, latitude: 42.4247, longitude: 18.7711, category_hint: 'village' },
   { name: 'Tromsø', country: 'Norway', country_code: 'NO', region: 'Troms', euskal_herria: null, latitude: 69.6492, longitude: 18.9553, category_hint: 'nature' },
-  // Beyond Europe
   { name: 'Banff', country: 'Canada', country_code: 'CA', region: 'Alberta', euskal_herria: null, latitude: 51.1784, longitude: -115.5708, category_hint: 'nature' },
   { name: 'Quebec City', country: 'Canada', country_code: 'CA', region: 'Québec', euskal_herria: null, latitude: 46.8139, longitude: -71.2080, category_hint: 'city' },
   { name: 'Ushuaia', country: 'Argentina', country_code: 'AR', region: 'Tierra del Fuego', euskal_herria: null, latitude: -54.8019, longitude: -68.3030, category_hint: 'nature' },
@@ -129,6 +119,7 @@ interface GeoapifyItem {
   village?: string;
   result_type?: string;
   category?: string;
+  place_id?: string;
   bbox?: { lon1: number; lat1: number; lon2: number; lat2: number };
 }
 
@@ -148,7 +139,8 @@ function guessCategoryHint(item: GeoapifyItem, name: string): Category {
     cat.includes('mountain') || cat.includes('water') || cat.includes('island') ||
     n.includes('playa') || n.includes('cala') || n.includes('hondartza') ||
     n.includes('mirador') || n.includes('cascada') || n.includes('lago') ||
-    n.includes('pico') || n.includes('monte') || n.includes('arrecife')
+    n.includes('pico') || n.includes('monte') || n.includes('arrecife') ||
+    n.includes('pantano') || n.includes('embalse') || n.includes('uharka')
   ) {
     return 'nature';
   }
@@ -205,7 +197,6 @@ export async function searchPlacesWorldwide(
     const cat = String(item.category ?? '').toLowerCase();
     const normName = stripAccents(placeName);
 
-    // Filtro anti-parques / zonas amplias
     let tooLarge = false;
     if (item.bbox) {
       const latKm = Math.abs(item.bbox.lat2 - item.bbox.lat1) * 111;
@@ -235,7 +226,7 @@ export async function searchPlacesWorldwide(
     }
 
     const cc = (item.country_code ?? '').toUpperCase();
-    const region = item.county || item.state || item.country || '';
+    const region = canonicalProvince(item.county || item.state || item.country || '');
     const dedupKey = `${normName}-${cc}`;
     if (seen.has(dedupKey)) continue;
     seen.add(dedupKey);
@@ -249,6 +240,7 @@ export async function searchPlacesWorldwide(
       latitude: item.lat,
       longitude: item.lon,
       category_hint: guessCategoryHint(item, placeName),
+      place_id: item.place_id,
     });
   }
 
@@ -258,10 +250,50 @@ export async function searchPlacesWorldwide(
   };
 }
 
-// ---------------------------------------------------------------------------
-// Broad regions — too large to register as a single spot.
-// Each carries a curated list of concrete sub-spots the user is redirected to.
-// ---------------------------------------------------------------------------
+/** Obtiene nombres multilingües desde OpenStreetMap/Geoapify al crear un lugar nuevo. */
+async function resolveSpotTranslations(
+  place: AutocompletePlace,
+  confirmedName: string,
+  activeLang?: string,
+): Promise<{ canonicalName: string; translations: Record<string, string> }> {
+  const translations: Record<string, string> = {};
+  const shortLang = activeLang === 'EUS' ? 'eu' : activeLang ? activeLang.toLowerCase().slice(0, 2) : '';
+  if (shortLang) translations[`name_${shortLang}`] = confirmedName;
+
+  if (place.place_id && GEOAPIFY_KEY && !GEOAPIFY_KEY.startsWith('PON_AQUI')) {
+    try {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 2800);
+      const url = `https://api.geoapify.com/v2/place-details?id=${encodeURIComponent(place.place_id)}&lang=es&apiKey=${GEOAPIFY_KEY}`;
+      const res = await fetch(url, { signal: ctrl.signal });
+      clearTimeout(timer);
+      if (res.ok) {
+        const json = await res.json() as {
+          features?: Array<{
+            properties?: {
+              name?: string;
+              datasource?: { raw?: Record<string, unknown> };
+            };
+          }>;
+        };
+        const props = json.features?.[0]?.properties;
+        const raw = props?.datasource?.raw;
+        for (const lk of ['es', 'eu', 'en', 'fr', 'it', 'de', 'pt']) {
+          const tagVal = raw?.[`name:${lk}`];
+          if (typeof tagVal === 'string' && tagVal.trim() && !translations[`name_${lk}`]) {
+            translations[`name_${lk}`] = tagVal.trim();
+          }
+        }
+        if (typeof props?.name === 'string' && props.name.trim() && !translations.name_es) {
+          translations.name_es = props.name.trim();
+        }
+      }
+    } catch { /* fallback to confirmedName */ }
+  }
+
+  const canonicalName = translations.name_es || confirmedName;
+  return { canonicalName, translations };
+}
 
 export interface BroadSubSpot {
   name: string;
@@ -391,30 +423,36 @@ export async function insertSpot(
   ratings: { photogenic: number; tranquility: number; accessibility: number; overall?: number },
   tip: string | null,
   tipAuthor: string,
+  activeLang?: string,
 ): Promise<SpotWithRelations | null> {
   if (!hasSupabase) throw new Error('Supabase is not configured');
+  const uid = await getAuthUserId();
   const bayesian = +(ratings.overall ?? (ratings.photogenic + ratings.tranquility + ratings.accessibility) / 3).toFixed(1);
+  const { canonicalName, translations } = await resolveSpotTranslations(place, place.name, activeLang);
+  const prov = canonicalProvince(place.euskal_herria ?? place.region);
+
   const { data, error } = await supabase
     .from('spots')
     .insert({
-      name: place.name,
+      ...(uid ? { user_id: uid } : {}),
+      name: canonicalName,
       country: place.country,
       country_code: place.country_code,
-      region: place.region,
+      region: canonicalProvince(place.region),
       category,
       latitude: place.latitude,
       longitude: place.longitude,
       elevation_m: null,
       protected_zone: false,
       euskal_herria: place.euskal_herria,
-      province: place.euskal_herria ?? place.region,
-      provinces: [place.euskal_herria ?? place.region],
+      province: prov,
+      provinces: prov ? [prov] : [],
       comarca: place.euskal_herria ? place.region : null,
       bayesian_rating: bayesian,
       ratings_count: 1,
       verified: false,
       description: null,
-      translations: {},
+      translations,
       iconic_spots: { spots: [] },
     })
     .select('*, cover_photo:photos!photos_spot_id_fkey(*)')
@@ -424,19 +462,31 @@ export async function insertSpot(
 
   const activeDeviceId = getDeviceId();
 
-  // Insert the initial rating
-  const uid = await getAuthUserId();
-  await supabase.from('ratings').insert({
-    spot_id: data.id,
-    ...(uid ? { user_id: uid } : {}),
-    device_id: activeDeviceId,
-    photogenic: ratings.photogenic,
-    tranquility: ratings.tranquility,
-    accessibility: ratings.accessibility,
-    overall: ratings.overall ?? bayesian,
-  });
+  if (uid) {
+    const { error: rErr } = await supabase.from('ratings').upsert(
+      {
+        spot_id: data.id,
+        user_id: uid,
+        device_id: activeDeviceId,
+        photogenic: ratings.photogenic,
+        tranquility: ratings.tranquility,
+        accessibility: ratings.accessibility,
+        overall: ratings.overall ?? bayesian,
+      },
+      { onConflict: 'spot_id,user_id' },
+    );
+    if (rErr) console.warn('[insertSpot] ratings upsert:', rErr.message);
+  } else {
+    await supabase.from('ratings').insert({
+      spot_id: data.id,
+      device_id: activeDeviceId,
+      photogenic: ratings.photogenic,
+      tranquility: ratings.tranquility,
+      accessibility: ratings.accessibility,
+      overall: ratings.overall ?? bayesian,
+    });
+  }
 
-  // Insert optional tip
   if (tip && tip.trim()) {
     await supabase.from('tips').insert({
       spot_id: data.id,
@@ -446,7 +496,6 @@ export async function insertSpot(
     });
   }
 
-  // Normalize iconic_spots like fetchSpots does
   const rawIconic = (data as Record<string, unknown>).iconic_spots as { spots?: string[] } | string[] | null;
   const iconicSpots: string[] | null = Array.isArray(rawIconic)
     ? rawIconic
@@ -454,8 +503,7 @@ export async function insertSpot(
   return { ...(data as unknown as Spot), iconic_spots: iconicSpots };
 }
 
-
-/** Insert a new spot AND its first cover photo in a single operation. The photo becomes the #1 cover. */
+/** Insert a new spot AND its first cover photo in a single operation. */
 export async function insertSpotWithPhoto(
   place: AutocompletePlace,
   category: Category,
@@ -463,30 +511,36 @@ export async function insertSpotWithPhoto(
   tip: string | null,
   tipAuthor: string,
   photoData: { imageUrl: string; width: number; height: number; author: string; exif?: { camera_model?: string | null; lens?: string | null; aperture?: string | null; shutter_speed?: string | null; iso?: number | null } },
+  activeLang?: string,
 ): Promise<SpotWithRelations | null> {
   if (!hasSupabase) throw new Error('Supabase is not configured');
+  const uid = await getAuthUserId();
   const bayesian = +(ratings.overall ?? (ratings.photogenic + ratings.tranquility + ratings.accessibility) / 3).toFixed(1);
+  const { canonicalName, translations } = await resolveSpotTranslations(place, place.name, activeLang);
+  const prov = canonicalProvince(place.euskal_herria ?? place.region);
+
   const { data: spotData, error: spotErr } = await supabase
     .from('spots')
     .insert({
-      name: place.name,
+      ...(uid ? { user_id: uid } : {}),
+      name: canonicalName,
       country: place.country,
       country_code: place.country_code,
-      region: place.region,
+      region: canonicalProvince(place.region),
       category,
       latitude: place.latitude,
       longitude: place.longitude,
       elevation_m: null,
       protected_zone: false,
       euskal_herria: place.euskal_herria,
-      province: place.euskal_herria ?? place.region,
-      provinces: [place.euskal_herria ?? place.region],
+      province: prov,
+      provinces: prov ? [prov] : [],
       comarca: place.euskal_herria ? place.region : null,
       bayesian_rating: bayesian,
       ratings_count: 1,
       verified: false,
       description: null,
-      translations: {},
+      translations,
       iconic_spots: { spots: [] },
     })
     .select('*, cover_photo:photos!photos_spot_id_fkey(*)')
@@ -496,39 +550,55 @@ export async function insertSpotWithPhoto(
 
   const activeDeviceId = getDeviceId();
 
-  // Insert the cover photo
-  const { error: photoErr } = await supabase.from('photos').insert({
-    spot_id: spotData.id,
-    image_url: photoData.imageUrl,
-    width: photoData.width,
-    height: photoData.height,
-    author: photoData.author || 'Viajero',
-    device_id: activeDeviceId,
-    season: 'summer',
-    likes: 0,
-    trend_score: 50,
-    is_hero: false,
-    camera_model: photoData.exif?.camera_model ?? null,
-    lens: photoData.exif?.lens ?? null,
-    aperture: photoData.exif?.aperture ?? null,
-    shutter_speed: photoData.exif?.shutter_speed ?? null,
-    iso: photoData.exif?.iso ?? null,
-  });
+  const { data: insertedPhoto, error: photoErr } = await supabase
+    .from('photos')
+    .insert({
+      ...(uid ? { user_id: uid } : {}),
+      spot_id: spotData.id,
+      image_url: photoData.imageUrl,
+      width: photoData.width,
+      height: photoData.height,
+      author: photoData.author || 'Viajero',
+      device_id: activeDeviceId,
+      season: 'summer',
+      likes: 0,
+      trend_score: 50,
+      is_hero: false,
+      camera_model: photoData.exif?.camera_model ?? null,
+      lens: photoData.exif?.lens ?? null,
+      aperture: photoData.exif?.aperture ?? null,
+      shutter_speed: photoData.exif?.shutter_speed ?? null,
+      iso: photoData.exif?.iso ?? null,
+    })
+    .select('*')
+    .single();
   if (photoErr) throw photoErr;
 
-  // Insert the initial rating
-  const uid = await getAuthUserId();
-  await supabase.from('ratings').insert({
-    spot_id: spotData.id,
-    ...(uid ? { user_id: uid } : {}),
-    device_id: activeDeviceId,
-    photogenic: ratings.photogenic,
-    tranquility: ratings.tranquility,
-    accessibility: ratings.accessibility,
-    overall: ratings.overall ?? bayesian,
-  });
+  if (uid) {
+    const { error: rErr } = await supabase.from('ratings').upsert(
+      {
+        spot_id: spotData.id,
+        user_id: uid,
+        device_id: activeDeviceId,
+        photogenic: ratings.photogenic,
+        tranquility: ratings.tranquility,
+        accessibility: ratings.accessibility,
+        overall: ratings.overall ?? bayesian,
+      },
+      { onConflict: 'spot_id,user_id' },
+    );
+    if (rErr) console.warn('[insertSpotWithPhoto] ratings upsert:', rErr.message);
+  } else {
+    await supabase.from('ratings').insert({
+      spot_id: spotData.id,
+      device_id: activeDeviceId,
+      photogenic: ratings.photogenic,
+      tranquility: ratings.tranquility,
+      accessibility: ratings.accessibility,
+      overall: ratings.overall ?? bayesian,
+    });
+  }
 
-  // Insert optional tip
   if (tip && tip.trim()) {
     await supabase.from('tips').insert({
       spot_id: spotData.id,
@@ -542,7 +612,11 @@ export async function insertSpotWithPhoto(
   const iconicSpots: string[] | null = Array.isArray(rawIconic)
     ? rawIconic
     : (rawIconic && Array.isArray(rawIconic.spots) ? rawIconic.spots : null);
-  return { ...(spotData as unknown as Spot), iconic_spots: iconicSpots };
+  return {
+    ...(spotData as unknown as Spot),
+    cover_photo: (insertedPhoto as Photo | null) ?? undefined,
+    iconic_spots: iconicSpots,
+  };
 }
 
 export interface SpotWithRelations extends Spot {
@@ -558,7 +632,6 @@ export interface Stats {
   totalVisited: number;
 }
 
-// Country -> continents mapping for badges
 const COUNTRY_CONTINENT: Record<string, string> = {
   ES: 'Europe', FR: 'Europe', IT: 'Europe', GB: 'Europe', AT: 'Europe',
   CH: 'Europe', NO: 'Europe', FO: 'Europe', HR: 'Europe', CZ: 'Europe',
@@ -582,19 +655,25 @@ export async function fetchSpots(): Promise<SpotWithRelations[]> {
     .select('*, cover_photo:photos!photos_spot_id_fkey(*)')
     .order('bayesian_rating', { ascending: false });
   if (error) throw error;
-  // Democratic cover: pick the #1 most-liked photo for each spot.
-  // Supabase returns the FK relation as an array; we sort by likes desc.
   return (data ?? []).map((s: Record<string, unknown>) => {
     const cp = s.cover_photo as Photo | Photo[] | null;
     let cover: Photo | undefined;
     if (Array.isArray(cp)) cover = cp.sort((a, b) => b.likes - a.likes)[0];
     else cover = cp ?? undefined;
-    // Normalize iconic_spots: stored as {"spots": [...]} JSONB
     const rawIconic = s.iconic_spots as { spots?: string[] } | string[] | null;
     const iconicSpots: string[] | null = Array.isArray(rawIconic)
       ? rawIconic
       : (rawIconic && Array.isArray(rawIconic.spots) ? rawIconic.spots : null);
-    return { ...(s as unknown as Spot), cover_photo: cover, iconic_spots: iconicSpots };
+    const spotObj = s as unknown as Spot;
+    const normProv = spotObj.province ? canonicalProvince(spotObj.province) : spotObj.province;
+    const normProvs = spotObj.provinces ? spotObj.provinces.map(canonicalProvince) : spotObj.provinces;
+    return {
+      ...spotObj,
+      province: normProv,
+      provinces: normProvs,
+      cover_photo: cover,
+      iconic_spots: iconicSpots,
+    };
   });
 }
 
@@ -941,7 +1020,6 @@ export async function fetchMyPhotos(): Promise<(Photo & { spot?: Spot })[]> {
   return (data ?? []) as (Photo & { spot?: Spot })[];
 }
 
-// Search for the upload modal — municipalities + natural landmarks
 export async function searchSpots(query: string): Promise<Spot[]> {
   if (!query.trim()) return [];
   if (!hasSupabase) return getSeedSpots().filter((s) => s.name.toLowerCase().includes(query.trim().toLowerCase())).slice(0, 8);
@@ -972,7 +1050,6 @@ export async function submitSpotReport(spotId: string, reason: string, details: 
       .insert({ spot_id: spotId, device_id: getDeviceId(), reason, details });
     if (error) throw error;
   } catch {
-    // Si la tabla no está creada en Supabase, lo registra en la moderación local
     const raw = localStorage.getItem('ezetu_moderation_reports');
     const existing = raw ? JSON.parse(raw) : [];
     existing.push({
@@ -1134,7 +1211,6 @@ export function computeStats(visits: Visit[], spotsById: Map<string, Spot>): Sta
   return { cities, villages, nature, countries, totalVisited: visits.length };
 }
 
-// Hook: load all spots once
 export function useSpots(refreshKey?: number) {
   const [spots, setSpots] = useState<SpotWithRelations[]>([]);
   const [loading, setLoading] = useState(true);
@@ -1157,7 +1233,7 @@ export function useSpots(refreshKey?: number) {
       try {
         const s = await fetchSpots();
         if (alive) { setSpots(s); setLoading(false); }
-      } catch (e) {
+      } catch {
         if (alive) {
           const s = getSeedSpots().map((sp) => ({ ...sp, cover_photo: SEED_PHOTOS_BY_TREND.get(sp.id) }));
           setSpots(s); setLoading(false);
@@ -1189,7 +1265,6 @@ export function useVisits() {
 
   return { visits, visitedIds, loading, refresh, setVisits };
 }
-
 
 export function useWishlist() {
   const [items, setItems] = useState<WishlistRow[]>([]);
