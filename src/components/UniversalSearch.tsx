@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Search, X, Mountain, CornerDownLeft, User } from 'lucide-react';
+import { Search, X, Mountain, CornerDownLeft, User, MapPinPlus, Sparkles } from 'lucide-react';
 import { useApp } from '@/lib/app-context';
-import { useSpots, fetchAllPhotographers } from '@/lib/data';
+import { useSpots, fetchAllPhotographers, type SpotWithRelations } from '@/lib/data';
 import { basqueName, getLocalizedCountry } from '@/lib/utils';
+import { getSpotScore } from '@/lib/scoring';
 import { socialText } from '@/lib/translations';
 import { Ikurrina } from './Ikurrina';
 import { CategoryIcon } from './CategoryIcon';
-import type { Spot, Category } from '@/lib/types';
+import type { Category } from '@/lib/types';
 
 type AreaBounds = [[number, number], [number, number]];
 interface SpotResult {
@@ -16,6 +17,7 @@ interface SpotResult {
   category: Category;
   country_code: string;
   euskal_herria: string | null;
+  score: number | null;
 }
 interface AreaResult {
   type: 'area';
@@ -29,6 +31,10 @@ interface AuthorResult {
 }
 type SearchResult = SpotResult | AreaResult | AuthorResult;
 
+function norm(s: string): string {
+  return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+}
+
 const BROAD_AREAS: Omit<AreaResult, 'type'>[] = [
   { name: 'Costa Amalfitana', aliases: ['Amalfi Coast', 'Costiera Amalfitana'], bounds: [[40.58, 14.42], [40.72, 14.70]] },
   { name: 'Dolomiti', aliases: ['Dolomitas', 'Dolomites', 'Dolomiten'], bounds: [[46.2, 11.5], [46.9, 12.6]] },
@@ -38,36 +44,45 @@ const BROAD_AREAS: Omit<AreaResult, 'type'>[] = [
   { name: 'Gorbeia', aliases: ['Gorbea'], bounds: [[42.98, -2.86], [43.15, -2.65]] },
   { name: "Val d'Orcia", bounds: [[42.9, 11.3], [43.2, 11.9]] },
   { name: 'Euskal Herria', bounds: [[42.8, -2.0], [43.5, -0.5]] },
-  { name: 'Alps', bounds: [[45.5, 6.0], [47.5, 12.5]] },
+  { name: 'Alps', aliases: ['Alpes'], bounds: [[45.5, 6.0], [47.5, 12.5]] },
   { name: 'Patagonia', bounds: [[-52.0, -74.0], [-49.0, -71.0]] },
-  { name: 'Andalucía', bounds: [[36.0, -6.5], [38.5, -1.5]] },
+  { name: 'Andalucía', aliases: ['Andalucia', 'Andalusia'], bounds: [[36.0, -6.5], [38.5, -1.5]] },
   { name: 'Cabo de Gata', aliases: ['Parque Natural Cabo de Gata', 'Cabo de Gata-Níjar'], bounds: [[36.70, -2.22], [36.97, -1.88]] },
 ];
 
 function searchAreas(query: string): AreaResult[] {
-  const q = query.trim().toLowerCase();
+  const q = norm(query);
   if (!q) return [];
-  return BROAD_AREAS.filter((a) => a.name.toLowerCase().includes(q) || (a.aliases ?? []).some((alias) => alias.toLowerCase().includes(q)))
+  return BROAD_AREAS
+    .filter((a) => norm(a.name).includes(q) || (a.aliases ?? []).some((alias) => norm(alias).includes(q)))
     .slice(0, 4)
     .map((a) => ({ ...a, type: 'area' as const }));
 }
 
 function searchAuthorsList(authors: string[], query: string): AuthorResult[] {
-  const q = query.trim().toLowerCase();
+  const q = norm(query);
   if (!q) return [];
   return authors
-    .filter((name) => name.toLowerCase().includes(q))
+    .filter((name) => norm(name).includes(q))
     .slice(0, 4)
     .map((name) => ({ type: 'author' as const, name }));
 }
 
-function searchSpotsList(spots: Spot[], query: string, lang: string): SpotResult[] {
-  const q = query.trim().toLowerCase();
+function searchSpotsList(spots: SpotWithRelations[], query: string, lang: string): SpotResult[] {
+  const q = norm(query);
   if (!q) return [];
   return spots
     .filter((s) => {
-      const name = (lang === 'EUS' && s.euskal_herria ? basqueName(s.id, s.name) : s.name).toLowerCase();
-      return name.includes(q) || (s.region?.toLowerCase().includes(q) ?? false);
+      const displayName = lang === 'EUS' && s.euskal_herria ? basqueName(s.id, s.name) : s.name;
+      const eusAlt = s.euskal_herria ? basqueName(s.id, s.name) : '';
+      return (
+        norm(displayName).includes(q) ||
+        norm(s.name).includes(q) ||
+        (eusAlt ? norm(eusAlt).includes(q) : false) ||
+        (s.province ? norm(s.province).includes(q) : false) ||
+        (s.region ? norm(s.region).includes(q) : false) ||
+        (s.country ? norm(s.country).includes(q) : false)
+      );
     })
     .slice(0, 8)
     .map((s) => ({
@@ -77,13 +92,78 @@ function searchSpotsList(spots: Spot[], query: string, lang: string): SpotResult
       category: s.category,
       country_code: s.country_code,
       euskal_herria: s.euskal_herria,
+      score: getSpotScore(s).displayScore,
     }));
 }
 
+function getPioneerCopy(lang: string, rawQuery: string) {
+  const q = rawQuery.trim();
+  switch (lang) {
+    case 'EUS':
+      return {
+        notFoundTitle: `«${q}» ez dago oraindik Ezetun`,
+        notFoundSub: 'Hemen izan zara? Izan zaitez lehena mapan desblokeatzen eta puntuak irabazten.',
+        registerBtn: `Erregistratu «${q}»`,
+        footerHint: `«${q}» izeneko beste leku baten bila?`,
+        footerBtn: 'Erregistratu',
+      };
+    case 'EN':
+      return {
+        notFoundTitle: `“${q}” isn’t on Ezetu yet`,
+        notFoundSub: 'Been here? Be the pioneer to unlock it on the map and earn Passport points.',
+        registerBtn: `Register “${q}”`,
+        footerHint: `Looking for another place called “${q}”?`,
+        footerBtn: 'Register it',
+      };
+    case 'FR':
+      return {
+        notFoundTitle: `« ${q} » n’est pas encore sur Ezetu`,
+        notFoundSub: 'Vous y êtes allé ? Soyez le premier à le débloquer sur la carte.',
+        registerBtn: `Enregistrer « ${q} »`,
+        footerHint: `Vous cherchez un autre lieu nommé « ${q} » ?`,
+        footerBtn: 'L’enregistrer',
+      };
+    case 'IT':
+      return {
+        notFoundTitle: `«${q}» non è ancora su Ezetu`,
+        notFoundSub: 'Ci sei stato? Sii il primo a sbloccarlo sulla mappa.',
+        registerBtn: `Registra «${q}»`,
+        footerHint: `Cerchi un altro luogo chiamato «${q}»?`,
+        footerBtn: 'Registralo',
+      };
+    case 'DE':
+      return {
+        notFoundTitle: `„${q}“ ist noch nicht auf Ezetu`,
+        notFoundSub: 'Schon dort gewesen? Schalte den Ort als Erster auf der Karte frei.',
+        registerBtn: `„${q}“ registrieren`,
+        footerHint: `Einen anderen Ort namens „${q}“ gemeint?`,
+        footerBtn: 'Registrieren',
+      };
+    case 'PT':
+      return {
+        notFoundTitle: `«${q}» ainda não está na Ezetu`,
+        notFoundSub: 'Já estiveste aqui? Sê o primeiro a desbloqueá-lo no mapa.',
+        registerBtn: `Registar «${q}»`,
+        footerHint: `Procuras outro local chamado «${q}»?`,
+        footerBtn: 'Regista-o',
+      };
+    default:
+      return {
+        notFoundTitle: `«${q}» aún no está en Ezetu`,
+        notFoundSub: '¿Has estado aquí? Sé el primero en desbloquearlo en el mapa y sumar puntos.',
+        registerBtn: `Registrar «${q}»`,
+        footerHint: `¿Buscas otro lugar llamado «${q}»?`,
+        footerBtn: 'Regístralo',
+      };
+  }
+}
 
 export function UniversalSearch() {
-  const { lang, setTab, setFocusedSpotId, setFocusedAreaBounds, setPhotographerOpen } = useApp();
-  const { spots } = useSpots();
+  const {
+    lang, setTab, setFocusedSpotId, setFocusedAreaBounds, setPhotographerOpen,
+    spotsRefreshKey, isAuthenticated, setAuthOpen, setAddPlaceOpen, setPrefilledPlaceQuery,
+  } = useApp();
+  const { spots } = useSpots(spotsRefreshKey);
   const social = socialText(lang);
   const [authors, setAuthors] = useState<string[]>([]);
   const [query, setQuery] = useState('');
@@ -100,12 +180,24 @@ export function UniversalSearch() {
       .then((list) => { if (alive) setAuthors(list.map((a) => a.author)); })
       .catch(() => { if (alive) setAuthors([]); });
     return () => { alive = false; };
-  }, []);
+  }, [spotsRefreshKey]);
 
   const results = useMemo<SearchResult[]>(() => {
     if (query.trim().length < 2) return [];
     return [...searchAreas(query), ...searchAuthorsList(authors, query), ...searchSpotsList(spots, query, lang)];
   }, [spots, authors, query, lang]);
+
+  const hasExactSpotOrAreaMatch = useMemo(() => {
+    const q = norm(query);
+    if (!q) return false;
+    return results.some((r) => {
+      if (r.type === 'spot') return norm(r.name) === q;
+      if (r.type === 'area') {
+        return norm(r.name) === q || (r.aliases ?? []).some((a) => norm(a) === q);
+      }
+      return false;
+    });
+  }, [results, query]);
 
   useEffect(() => { setHighlighted(0); }, [query]);
 
@@ -165,10 +257,26 @@ export function UniversalSearch() {
     }
   };
 
+  const handleRegisterPlace = () => {
+    const cleanQuery = query.trim();
+    setOpen(false);
+    setMobileOpen(false);
+    setQuery('');
+    if (!isAuthenticated) {
+      setAuthOpen(true);
+      return;
+    }
+    setPrefilledPlaceQuery(cleanQuery || null);
+    setAddPlaceOpen(true);
+  };
+
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'ArrowDown') { e.preventDefault(); setHighlighted((h) => Math.min(h + 1, results.length - 1)); }
     else if (e.key === 'ArrowUp') { e.preventDefault(); setHighlighted((h) => Math.max(h - 1, 0)); }
-    else if (e.key === 'Enter') { e.preventDefault(); if (results[highlighted]) selectResult(results[highlighted]); }
+    else if (e.key === 'Enter') {
+      e.preventDefault();
+      if (results[highlighted]) selectResult(results[highlighted]);
+    }
   };
 
   const placeholder =
@@ -186,12 +294,31 @@ export function UniversalSearch() {
   const areaLabel = lang === 'EUS' ? 'Zonalde handiak' : lang === 'EN' ? 'Broad areas' : lang === 'PT' ? 'Grandes áreas' : lang === 'FR' ? 'Grandes zones' : lang === 'IT' ? 'Grandi aree' : lang === 'DE' ? 'Große Regionen' : 'Grandes zonas';
   const spotLabel = lang === 'EUS' ? 'Leku zehatzak' : lang === 'EN' ? 'Specific places' : lang === 'PT' ? 'Locais específicos' : lang === 'FR' ? 'Lieux précis' : lang === 'IT' ? 'Luoghi specifici' : lang === 'DE' ? 'Bestimmte Orte' : 'Lugares específicos';
   const viewAreaLabel = lang === 'EUS' ? 'Ikusi area mapan' : lang === 'EN' ? 'View area on map' : lang === 'PT' ? 'Ver área no mapa' : lang === 'FR' ? 'Voir la zone sur la carte' : lang === 'IT' ? 'Vedi area sulla mappa' : lang === 'DE' ? 'Gebiet auf Karte ansehen' : 'Ver área en el mapa';
-  const noResultsLabel = lang === 'EUS' ? 'Emaitzarik ez' : lang === 'EN' ? 'No results' : lang === 'PT' ? 'Sem resultados' : lang === 'FR' ? 'Aucun résultat' : lang === 'IT' ? 'Nessun risultato' : lang === 'DE' ? 'Keine Ergebnisse' : 'Sin resultados';
+
+  const pioneer = getPioneerCopy(lang, query);
 
   const dropdownContent = open && query.trim().length >= 2 && (
-    <div className="mt-1.5 rounded-2xl border border-forest-100 dark:border-slate2-800 bg-white dark:bg-slate2-900 shadow-lift overflow-hidden z-[2100] animate-popIn origin-top max-h-[60vh] overflow-y-auto no-scrollbar">
+    <div className="mt-1.5 rounded-2xl border border-forest-100 dark:border-slate2-800 bg-white dark:bg-slate2-900 shadow-lift overflow-hidden z-[2100] animate-popIn origin-top max-h-[65vh] overflow-y-auto no-scrollbar">
       {results.length === 0 ? (
-        <div className="px-4 py-6 text-center text-sm text-forest-700/50 dark:text-sand-300/50">{noResultsLabel}</div>
+        <div className="p-4 sm:p-5 text-center space-y-3">
+          <div className="w-11 h-11 rounded-2xl bg-sky-500/10 dark:bg-sky-400/15 text-[#0284C7] dark:text-sky-300 border border-[#0284C7]/20 grid place-items-center mx-auto">
+            <MapPinPlus className="w-5 h-5" />
+          </div>
+          <div className="space-y-1">
+            <p className="text-sm font-700 text-forest-800 dark:text-sand-100">{pioneer.notFoundTitle}</p>
+            <p className="text-xs text-forest-700/65 dark:text-sand-300/65 max-w-xs mx-auto leading-relaxed">
+              {pioneer.notFoundSub}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={handleRegisterPlace}
+            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-forest-600 hover:bg-forest-700 text-white text-xs font-700 shadow-soft transition-all active:scale-95 cursor-pointer"
+          >
+            <Sparkles className="w-3.5 h-3.5" />
+            <span>{pioneer.registerBtn}</span>
+          </button>
+        </div>
       ) : (
         <div className="py-1.5">
           {results.filter((r) => r.type === 'area').length > 0 && (
@@ -234,6 +361,7 @@ export function UniversalSearch() {
                     isAuthor ? 'bg-forest-100 dark:bg-slate2-800 text-forest-700 dark:text-sand-200' :
                     spotR!.category === 'city' ? 'bg-slate-500/15' :
                     spotR!.category === 'village' ? 'bg-amber-500/15' :
+                    spotR!.category === 'heritage' ? 'bg-indigo-500/15' :
                     'bg-emerald-500/15'
                   }`}>
                     {isArea ? (
@@ -259,11 +387,32 @@ export function UniversalSearch() {
                           : `${getLocalizedCountry({ country_code: spotR!.country_code, country: '', euskal_herria: spotR!.euskal_herria }, lang).name}${spotR!.euskal_herria ? ' · ' + spotR!.euskal_herria : ''}`}
                     </div>
                   </div>
+                  {spotR && spotR.score !== null && (
+                    <span className="px-1.5 py-0.5 rounded-md bg-terracotta-500/10 dark:bg-terracotta-400/15 text-[10px] font-700 text-terracotta-700 dark:text-terracotta-300 shrink-0">
+                      {spotR.score}<span className="opacity-60">/100</span>
+                    </span>
+                  )}
                   {isActive && <CornerDownLeft className="w-3.5 h-3.5 text-forest-400 dark:text-sand-300/40 shrink-0" />}
                 </button>
               </div>
             );
           })}
+
+          {!hasExactSpotOrAreaMatch && (
+            <button
+              type="button"
+              onClick={handleRegisterPlace}
+              className="w-full flex items-center justify-between gap-2 px-3.5 py-2.5 mt-1 border-t border-forest-100/80 dark:border-slate2-800 text-left hover:bg-forest-50 dark:hover:bg-slate2-800/70 transition-colors cursor-pointer"
+            >
+              <span className="flex items-center gap-2 text-xs text-forest-700/70 dark:text-sand-300/70 truncate">
+                <MapPinPlus className="w-3.5 h-3.5 text-[#0284C7] dark:text-sky-400 shrink-0" />
+                <span className="truncate">{pioneer.footerHint}</span>
+              </span>
+              <span className="text-xs font-700 text-forest-600 dark:text-sky-400 shrink-0">
+                + {pioneer.footerBtn}
+              </span>
+            </button>
+          )}
         </div>
       )}
     </div>
