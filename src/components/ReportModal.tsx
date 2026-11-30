@@ -35,7 +35,7 @@ interface ReasonEntry {
 }
 
 const SPOT_REASONS: ReasonEntry[] = [
-  { key: 'wrong_location', icon: '📍', label: { es: 'Ubicación o pin incorrecto en el mapa', eu: 'Kokapen edo pin okerra mapan', en: 'Incorrect map pin location' } },
+  { key: 'wrong_location', icon: 'pin', label: { es: 'Ubicación o pin incorrecto en el mapa', eu: 'Kokapen edo pin okerra mapan', en: 'Incorrect map pin location' } },
   { key: 'broad_area', icon: '🏞️', label: { es: 'Zona demasiado amplia (parque natural, comarca)', eu: 'Eremu zabalegia (parke naturala, eskualdea)', en: 'Too broad area (entire park or region)' } },
   { key: 'wrong_category', icon: '🏷️', label: { es: 'Categoría errónea (es pueblo, naturaleza, patrimonio...)', eu: 'Kategoria okerra (herria, natura, ondarea da...)', en: 'Incorrect category tag' } },
   { key: 'fake_closed', icon: '⛔', label: { es: 'Lugar inexistente, inaccesible o cerrado', eu: 'Leku ez-erreala, eskuraezina edo itxia', en: 'Non-existent, inaccessible or closed place' } },
