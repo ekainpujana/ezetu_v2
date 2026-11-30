@@ -78,6 +78,23 @@ const GEOAPIFY_KEY =
 
 const BLOCKED_RESULT_TYPES = new Set(['country', 'state', 'county', 'postcode', 'street']);
 
+const BLOCKED_POI_CATEGORIES = [
+  'catering', 'commercial', 'accommodation', 'service', 'office', 'healthcare',
+  'education', 'parking', 'rental', 'childcare', 'pet', 'production',
+  'public_transport', 'airport', 'activity', 'adult', 'sport.fitness',
+];
+
+const ALLOWED_LANDMARK_KEYWORDS = [
+  'tourism', 'heritage', 'historic', 'natural', 'beach', 'peak', 'mountain',
+  'viewpoint', 'castle', 'monument', 'archaeolog', 'ruins', 'waterfall', 'island', 'lake',
+];
+
+const BLOCKED_NAME_KEYWORDS = [
+  'bar ', 'restaurante', 'cafeteria', 'taberna', 'pub ', 'cerveceria', 'asador',
+  'sidreria', 'sagardotegi', 'jatetxea', 'pizzeria', 'burger', 'kebab',
+  'hotel ', 'hostal', 'camping', 'supermercado', 'farmacia', 'gasolinera',
+];
+
 const BROAD_KEYWORDS = [
   'parque nacional', 'parque natural', 'parke natural', 'national park', 'natural park',
   'parc naturel', 'parc national', 'parco nazionale', 'parco naturale', 'nationalpark', 'naturpark',
