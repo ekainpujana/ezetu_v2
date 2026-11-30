@@ -11,7 +11,7 @@ import { PlaceBreadcrumb } from './PlaceBreadcrumb';
 import type { Spot } from '@/lib/types';
 import { useApp } from '@/lib/app-context';
 import { useSpots, fetchSpotGalleryPhotos, type SpotWithRelations } from '@/lib/data';
-import { categoryColor, basqueName, getLocalizedCountry } from '@/lib/utils';
+import { categoryColor, localizedSpotName, getLocalizedCountry } from '@/lib/utils';
 import { getSpotScore } from '@/lib/scoring';
 import { SpotDrawer } from './SpotDrawer';
 import { Ikurrina } from './Ikurrina';
