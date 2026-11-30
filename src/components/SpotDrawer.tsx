@@ -115,9 +115,9 @@ export function SpotDrawer({ spot, allSpots, onClose, onVisitedChange, onWishlis
     });
     setOverride(result);
     setSavedRatings({ ...ratings, overall: overallRating });
-    saveUserReview({
-      spotId: spot.id,
-      spotName: isEus ? basqueName(spot.id, spot.name) : spot.name,
+   saveUserReview({
+  spotId: spot.id,
+  spotName: localizedSpotName(spot, lang),
       province: spot.province ?? getLocalizedCountry(spot, lang).name,
       image: photos[0]?.image_url,
       overall: overallRating,
