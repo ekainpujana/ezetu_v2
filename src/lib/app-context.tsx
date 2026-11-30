@@ -246,19 +246,67 @@ export function AppProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!hasSupabase || !user?.id) return;
     let alive = true;
+
     fetchVisits()
       .then((rows) => {
         if (!alive) return;
-        setVisitedSpotIds((prev) => {
-          const next = new Set(prev);
-          rows.forEach((r) => next.add(r.spot_id));
-          saveVisited(next);
-          return next;
-        });
+        const next = new Set(rows.map((r) => r.spot_id));
+        setVisitedSpotIds(next);
+        saveVisited(next);
       })
-      .catch(() => { /* ignore */ });
+      .catch(() => {});
+
+    fetchWishlist()
+      .then((rows) => {
+        if (!alive) return;
+        const next = rows.map((r) => r.spot_id);
+        setSavedSpotIds(next);
+        persistSaved(next);
+      })
+      .catch(() => {});
+
+    fetchLikedPhotoIds()
+      .then((ids) => {
+        if (!alive) return;
+        setLikedPhotoIds(ids);
+        try { localStorage.setItem(LIKED_PHOTOS_KEY, JSON.stringify(ids)); } catch { /* ignore */ }
+      })
+      .catch(() => {});
+
+    fetchMyRatings()
+      .then((rows) => {
+        if (!alive) return;
+        const next: Record<string, UserReview> = {};
+        for (const r of rows) {
+          const sp = r.spot;
+          const cp = sp?.cover_photo;
+          const cover = Array.isArray(cp)
+            ? [...cp].sort((a, b) => b.likes - a.likes)[0]
+            : cp ?? undefined;
+          const overallVal = r.overall ?? Math.round((r.photogenic + r.tranquility + r.accessibility) / 3);
+          next[r.spot_id] = {
+            spotId: r.spot_id,
+            spotName: sp ? (lang === 'EUS' && sp.euskal_herria ? basqueName(sp.id, sp.name) : sp.name) : r.spot_id,
+            province: sp ? (sp.province ?? getLocalizedCountry(sp, lang).name) : '',
+            image: cover?.image_url,
+            overall: overallVal,
+            date: r.created_at ?? new Date().toISOString(),
+          };
+        }
+        setUserReviews(next);
+        try { localStorage.setItem(USER_REVIEWS_KEY, JSON.stringify(next)); } catch { /* ignore */ }
+      })
+      .catch(() => {});
+
+    fetchFollowedAuthors()
+      .then((authors) => {
+        if (!alive) return;
+        replaceFollowedUsers(authors.map((a) => toUserProfile(a)));
+      })
+      .catch(() => {});
+
     return () => { alive = false; };
-  }, [user?.id]);
+  }, [user?.id, lang]);
 
   const t = useMemo(() => makeT(lang), [lang]);
 
