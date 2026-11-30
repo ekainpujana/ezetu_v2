@@ -304,8 +304,20 @@ export function AddPlaceModal({ onClose, onCreated, withPhoto = false }: { onClo
                 </div>
               )}
 
-              {query && results.length === 0 && broadResults.length === 0 && !selectedBroad && (
-                <p className="text-xs text-forest-700/50 dark:text-sand-300/50">{t('noResults')}</p>
+              {searching && (
+                <p className="text-xs text-forest-700/60 dark:text-sand-300/60">
+                  {lang === 'EUS' ? 'Munduan bilatzen...' : lang === 'EN' ? 'Searching worldwide...' : 'Buscando en todo el mundo...'}
+                </p>
+              )}
+
+              {!searching && query && results.length === 0 && broadResults.length === 0 && !selectedBroad && (
+                blockedBroad ? (
+                  <p className="text-xs text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/50 rounded-xl p-3 leading-relaxed">
+                    {t('broadAreaWarning')}
+                  </p>
+                ) : (
+                  <p className="text-xs text-forest-700/50 dark:text-sand-300/50">{t('noResults')}</p>
+                )
               )}
             </div>
           )}
