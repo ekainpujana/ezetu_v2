@@ -467,8 +467,17 @@ const starBreakdown = Math.round(spotScore.bayesianStars);
                         />
                       ))}
                     </div>
-                    <span className="text-[11px] font-700 text-terracotta-600 dark:text-terracotta-300">{spotRating.toFixed(1)}</span>
-                    <span className="text-[11px] text-forest-700/40 dark:text-sand-300/40">· {spotReviewsCount} {
+                   <span className="inline-flex items-baseline gap-0.5 px-1.5 py-0.5 rounded-md bg-terracotta-500/10 dark:bg-terracotta-400/15 text-[11px] font-700 text-terracotta-700 dark:text-terracotta-300">
+  {spotScore.displayScore !== null ? (
+    <>
+      <span>{spotScore.displayScore}</span>
+      <span className="text-[9px] font-600 opacity-65">/100</span>
+    </>
+  ) : (
+    <span>—</span>
+  )}
+</span>
+<span className="text-[11px] text-forest-700/40 dark:text-sand-300/40">· {spotScore.reviewsCount} {
                       isEus ? 'balorazio' :
                       lang === 'EN' ? 'ratings' :
                       lang === 'FR' ? 'évaluations' :
