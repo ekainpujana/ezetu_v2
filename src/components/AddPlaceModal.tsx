@@ -104,8 +104,8 @@ export function AddPlaceModal({ onClose, onCreated, withPhoto = false }: { onClo
   };
 
   const canSubmit = withPhoto
-    ? ratings.photogenic >= 1 && ratings.tranquility >= 1 && ratings.accessibility >= 1 && !!imageUrl && pledge
-    : ratings.photogenic >= 1 && ratings.tranquility >= 1 && ratings.accessibility >= 1;
+    ? overallRating >= 1 && ratings.photogenic >= 1 && ratings.tranquility >= 1 && ratings.accessibility >= 1 && !!imageUrl && pledge
+    : overallRating >= 1 && ratings.photogenic >= 1 && ratings.tranquility >= 1 && ratings.accessibility >= 1;
 
   const readExif = (file: File) => {
     const reader = new FileReader();
