@@ -80,10 +80,22 @@ export function PassportView({ refreshKey }: { refreshKey?: number }) {
   const [awards, setAwards] = useState<PhotoAward[]>([]);
   const [loadError, setLoadError] = useState(false);
   const [remoteLikedPhotos, setRemoteLikedPhotos] = useState<OwnedPhoto[]>([]);
-  const [pioneerIds] = useState<string[]>(() => loadPioneerSpotIds());
+  const [pioneerIds, setPioneerIds] = useState<string[]>(() => loadPioneerSpotIds());
   const [activityTab, setActivityTab] = useState<ActivityTab>('photos');
   const [visibleCount, setVisibleCount] = useState(6);
   const [loadingPhotosId, setLoadingPhotosId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!user?.id) return;
+    let cancelled = false;
+    fetchMyPioneerSpotIds()
+      .then((remoteIds) => {
+        if (cancelled) return;
+        setPioneerIds((prev) => Array.from(new Set([...prev, ...remoteIds])));
+      })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, [user?.id]);
 
   useEffect(() => {
     let cancelled = false;
@@ -96,17 +108,18 @@ export function PassportView({ refreshKey }: { refreshKey?: number }) {
         .catch(() => { if (!cancelled) setLoadError(true); });
       return () => { cancelled = true; };
     }
-    Promise.all([fetchPhotosByAuthor(ownerName), fetchPhotoAwards(), fetchPhotos()])
-      .then(([photos, allAwards, everyPhoto]) => {
+    Promise.all([fetchMyPhotos(), fetchPhotosByAuthor(ownerName), fetchPhotoAwards(), fetchPhotos()])
+      .then(([byUid, byAuthor, allAwards, everyPhoto]) => {
         if (cancelled) return;
-        setFetchedPhotos(photos);
+        const seen = new Set(byUid.map((p) => p.id));
+        setFetchedPhotos([...byUid, ...byAuthor.filter((p) => !seen.has(p.id))]);
         setAllPhotos(everyPhoto);
         const owner = ownerName.toLowerCase();
         setAwards(allAwards.filter((a) => a.authorId.toLowerCase() === owner));
       })
       .catch(() => { if (!cancelled) setLoadError(true); });
     return () => { cancelled = true; };
-  }, [user?.name, user?.email]);
+  }, [user?.id, user?.name, user?.email]);
 
   useEffect(() => {
     if (!supabase || !user?.id) {
@@ -114,10 +127,9 @@ export function PassportView({ refreshKey }: { refreshKey?: number }) {
       return;
     }
     let cancelled = false;
-    const did = getDeviceId();
     (async () => {
       try {
-        const likesRes = await supabase.from('photo_likes').select('photos(*)').eq('device_id', did);
+        const likesRes = await supabase.from('photo_likes').select('photos(*)').eq('user_id', user.id);
         if (cancelled) return;
         const liked = (likesRes.data ?? []).flatMap((r) => {
           const p = (r as { photos: Photo | Photo[] | null }).photos;
