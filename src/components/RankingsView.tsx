@@ -5,7 +5,7 @@ import { LANG_KEY, type Spot, type Category } from '@/lib/types';
 import { useApp } from '@/lib/app-context';
 import { useSpots, fetchSpotGalleryPhotos, type SpotWithRelations } from '@/lib/data';
 import { geoLabel } from '@/lib/geo';
-import { categoryColor, basqueName, getLocalizedCountry } from '@/lib/utils';
+import { categoryColor, localizedSpotName, getLocalizedCountry } from '@/lib/utils';
 import { getSpotScore } from '@/lib/scoring';
 import { Ikurrina } from './Ikurrina';
 import { ProtectedPhoto } from './ProtectedPhoto';
