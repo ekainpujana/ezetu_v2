@@ -421,6 +421,7 @@ export async function insertSpot(
     photogenic: ratings.photogenic,
     tranquility: ratings.tranquility,
     accessibility: ratings.accessibility,
+    overall: ratings.overall ?? bayesian,
   });
 
   // Insert optional tip
