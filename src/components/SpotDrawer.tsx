@@ -187,7 +187,7 @@ export function SpotDrawer({ spot, allSpots, onClose, onVisitedChange, onWishlis
               </span>
             )}
           </div>
-          <h2 className="font-display text-3xl font-700 drop-shadow">{isEus ? basqueName(spot.id, spot.name) : spot.name}</h2>
+          <h2 className="font-display text-3xl font-700 drop-shadow">{localizedSpotName(spot, lang)}</h2>
           <p className="text-white/85 text-sm flex items-center gap-1.5 mt-1">
             <PlaceBreadcrumb spot={spot} tone="onDark" />
           </p>
