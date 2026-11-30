@@ -1,21 +1,23 @@
 import { useEffect, useRef, useState } from 'react';
-import { X, Search, Camera, Upload, MapPin, Check, MapPinPlus, Star } from 'lucide-react';
+import { X, Search, Camera, Upload, MapPin, Check, MapPinPlus } from 'lucide-react';
 import { useApp } from '@/lib/app-context';
 import { searchSpots, deviceId } from '@/lib/data';
-import { supabase } from '@/lib/supabase';
-import { basqueName, getLocalizedCountry } from '@/lib/utils';
+import { compressAndUploadPhoto } from '@/lib/image-upload';
+import { supabase, hasSupabase } from '@/lib/supabase';
+import { localizedSpotName, getLocalizedCountry } from '@/lib/utils';
 import { FlagIcon } from './FlagIcon';
-import type { Spot } from '@/lib/types';
+import type { Photo, Spot } from '@/lib/types';
 
 export function UploadModal({ onClose, onUploaded }: { onClose: () => void; onUploaded: () => void }) {
-  const { t, lang, setAddPlaceWithPhotoOpen, addUserPhoto } = useApp();
+  const { t, lang, setAddPlaceWithPhotoOpen, addUserPhoto, ensureVisited, bumpSpotsRefresh, user } = useApp();
   const [mode, setMode] = useState<'menu' | 'photo'>('menu');
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<Spot[]>([]);
   const [selected, setSelected] = useState<Spot | null>(null);
   const [searching, setSearching] = useState(false);
   const [author, setAuthor] = useState('');
-  const [imageUrl, setImageUrl] = useState('');
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [previewUrl, setPreviewUrl] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [done, setDone] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -37,8 +39,23 @@ export function UploadModal({ onClose, onUploaded }: { onClose: () => void; onUp
     }, 250);
   }, [query]);
 
+  useEffect(() => {
+    return () => {
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+    };
+  }, [previewUrl]);
+
+  const readString = (view: DataView, offset: number, count: number): string => {
+    let str = '';
+    for (let i = 0; i < count - 1; i++) {
+      const c = view.getUint8(offset + i);
+      if (c === 0) break;
+      str += String.fromCharCode(c);
+    }
+    return str;
+  };
+
   const readExif = (file: File) => {
-    // Basic EXIF extraction from JPEG via DataView
     const reader = new FileReader();
     reader.onload = () => {
       const buf = reader.result as ArrayBuffer;
@@ -61,11 +78,11 @@ export function UploadModal({ onClose, onUploaded }: { onClose: () => void; onUp
           const count = read32(entry + 4);
           const valOffset = entry + 8;
           if (tag === 0x010F && type === 2) {
-            const s = readString(view, valOffset, count, bigEndian);
+            const s = readString(view, valOffset, count);
             if (s) exif.camera_model = s;
           }
           if (tag === 0x0110 && type === 2) {
-            const s = readString(view, valOffset, count, bigEndian);
+            const s = readString(view, valOffset, count);
             if (s) exif.camera_model = exif.camera_model ? `${exif.camera_model} ${s}` : s;
           }
         }
@@ -76,60 +93,48 @@ export function UploadModal({ onClose, onUploaded }: { onClose: () => void; onUp
     reader.readAsArrayBuffer(file.slice(0, 65536));
   };
 
-  const readString = (view: DataView, offset: number, count: number, bigEndian: boolean): string => {
-    let str = '';
-    for (let i = 0; i < count - 1; i++) {
-      const c = bigEndian ? view.getUint8(offset + i) : view.getUint8(offset + i);
-      if (c === 0) break;
-      str += String.fromCharCode(c);
-    }
-    return str;
-  };
-
   const onFile = (file: File) => {
-   if (!file.type.startsWith('image/')) { setError(lang === 'EUS' ? 'Irudi-fitxategiak bakarrik' : lang === 'PT' ? 'Apenas ficheiros de imagem' : lang === 'ES' ? 'Solo archivos de imagen' : 'Only image files'); return; }
+    if (!file.type.startsWith('image/')) {
+      setError(lang === 'EUS' ? 'Irudi-fitxategiak bakarrik' : lang === 'PT' ? 'Apenas ficheiros de imagem' : lang === 'ES' ? 'Solo archivos de imagen' : 'Only image files');
+      return;
+    }
     setError(null);
-    const reader = new FileReader();
-    reader.onload = () => setImageUrl(reader.result as string);
-    reader.readAsDataURL(file);
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    setSelectedFile(file);
+    setPreviewUrl(URL.createObjectURL(file));
     readExif(file);
   };
 
+  const clearSelectedFile = () => {
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    setSelectedFile(null);
+    setPreviewUrl('');
+    setExifData(null);
+  };
+
   const submit = async () => {
-    if (!selected || !imageUrl || !pledge) return;
+    if (!selected || !selectedFile || !pledge) return;
     setSubmitting(true);
     setError(null);
     try {
-      const img = new Image();
-      img.src = imageUrl;
-      await new Promise((res) => { img.onload = res; img.onerror = res; });
-      const w = img.naturalWidth || 1200;
-      const h = img.naturalHeight || 800;
-      const { error: insErr } = await supabase.from('photos').insert({
-        spot_id: selected.id,
-        image_url: imageUrl,
-        width: w,
-        height: h,
-        author: author || 'Viajero',
-        device_id: deviceId,
-        season: 'summer',
-        likes: 0,
-        trend_score: 50,
-        is_hero: false,
-        camera_model: exifData?.camera_model ?? null,
-        lens: exifData?.lens ?? null,
-        aperture: exifData?.aperture ?? null,
-        shutter_speed: exifData?.shutter_speed ?? null,
-        iso: exifData?.iso ?? null,
-      });
-      if (insErr) throw insErr;
-      addUserPhoto({
+      const { publicUrl, width, height } = await compressAndUploadPhoto(selectedFile);
+      const finalAuthor = author.trim() || user?.name || 'Viajero';
+
+      let uid: string | null = user?.id ?? null;
+      if (!uid && hasSupabase) {
+        try {
+          const { data } = await supabase.auth.getSession();
+          uid = data.session?.user?.id ?? null;
+        } catch { /* ignore */ }
+      }
+
+      let createdPhoto: Photo = {
         id: `local-${Date.now()}`,
         spot_id: selected.id,
-        image_url: imageUrl,
-        width: w,
-        height: h,
-        author: author || 'Viajero',
+        image_url: publicUrl,
+        width,
+        height,
+        author: finalAuthor,
         device_id: deviceId,
         season: 'summer',
         likes: 0,
@@ -141,9 +146,40 @@ export function UploadModal({ onClose, onUploaded }: { onClose: () => void; onUp
         aperture: exifData?.aperture ?? null,
         shutter_speed: exifData?.shutter_speed ?? null,
         iso: exifData?.iso ?? null,
-      });
+      };
+
+      if (hasSupabase) {
+        const { data: inserted, error: insErr } = await supabase
+          .from('photos')
+          .insert({
+            ...(uid ? { user_id: uid } : {}),
+            spot_id: selected.id,
+            image_url: publicUrl,
+            width,
+            height,
+            author: finalAuthor,
+            device_id: deviceId,
+            season: 'summer',
+            likes: 0,
+            trend_score: 50,
+            is_hero: false,
+            camera_model: exifData?.camera_model ?? null,
+            lens: exifData?.lens ?? null,
+            aperture: exifData?.aperture ?? null,
+            shutter_speed: exifData?.shutter_speed ?? null,
+            iso: exifData?.iso ?? null,
+          })
+          .select('*')
+          .single();
+        if (insErr) throw insErr;
+        if (inserted) createdPhoto = inserted as Photo;
+      }
+
+      addUserPhoto(createdPhoto);
+      ensureVisited(selected.id);
+      bumpSpotsRefresh();
       setDone(true);
-      setTimeout(() => { onUploaded(); onClose(); }, 1200);
+      setTimeout(() => { onUploaded(); onClose(); }, 1000);
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -178,7 +214,6 @@ export function UploadModal({ onClose, onUploaded }: { onClose: () => void; onUp
           </div>
         ) : mode === 'menu' ? (
           <div className="p-5 space-y-3">
-            {/* Sub-option 1.1: Existing place */}
             <button
               onClick={() => setMode('photo')}
               className="w-full flex items-center gap-3.5 p-4 rounded-2xl border-2 border-forest-100 dark:border-slate2-800 bg-white dark:bg-slate2-850 hover:border-forest-400 dark:hover:border-forest-500 transition-all hover:shadow-soft text-left group"
@@ -191,7 +226,6 @@ export function UploadModal({ onClose, onUploaded }: { onClose: () => void; onUp
                 <div className="text-xs text-forest-700/50 dark:text-sand-300/50 mt-0.5">{t('searchPlace')}</div>
               </div>
             </button>
-            {/* Sub-option 1.2: New place + photo */}
             <button
               onClick={() => { onClose(); setAddPlaceWithPhotoOpen(true); }}
               className="w-full flex items-center gap-3.5 p-4 rounded-2xl border-2 border-terracotta-200 dark:border-terracotta-800/40 bg-terracotta-50 dark:bg-terracotta-900/20 hover:border-terracotta-400 dark:hover:border-terracotta-600 transition-all hover:shadow-soft text-left group"
@@ -207,14 +241,13 @@ export function UploadModal({ onClose, onUploaded }: { onClose: () => void; onUp
           </div>
         ) : (
           <div className="p-5 space-y-5">
-            {/* Place search — existing spots only */}
             <div>
               <label className="text-xs font-600 text-forest-700/70 dark:text-sand-300/70 uppercase tracking-wider">{t('searchPlace')}</label>
               {selected ? (
                 <div className="mt-2 flex items-center justify-between p-3 rounded-2xl bg-forest-50 dark:bg-slate2-850 border border-forest-200 dark:border-slate2-700">
                   <div className="flex items-center gap-2 min-w-0">
                     <MapPin className="w-4 h-4 text-forest-600 dark:text-forest-300 shrink-0" />
-                    <span className="text-sm font-600 text-forest-800 dark:text-sand-100 truncate">{lang === 'EUS' && selected.euskal_herria ? basqueName(selected.id, selected.name) : selected.name}</span>
+                    <span className="text-sm font-600 text-forest-800 dark:text-sand-100 truncate">{localizedSpotName(selected, lang)}</span>
                     <FlagIcon code={selected.country_code} isEH={lang === 'EUS' && !!selected.euskal_herria} className="w-4 h-3" />
                   </div>
                   <button onClick={() => setSelected(null)} className="text-xs text-terracotta-600 dark:text-terracotta-300 font-600 shrink-0">{t('cancel')}</button>
@@ -241,7 +274,7 @@ export function UploadModal({ onClose, onUploaded }: { onClose: () => void; onUp
                         >
                           <FlagIcon code={s.country_code} isEH={lang === 'EUS' && !!s.euskal_herria} className="w-5 h-3.5" />
                           <div className="flex-1 min-w-0">
-                            <div className="text-sm font-600 text-forest-800 dark:text-sand-100 truncate">{lang === 'EUS' && s.euskal_herria ? basqueName(s.id, s.name) : s.name}</div>
+                            <div className="text-sm font-600 text-forest-800 dark:text-sand-100 truncate">{localizedSpotName(s, lang)}</div>
                             <div className="text-[11px] text-forest-700/50 dark:text-sand-300/50 truncate">{getLocalizedCountry(s, lang).name} · {s.category}</div>
                           </div>
                         </button>
@@ -255,14 +288,13 @@ export function UploadModal({ onClose, onUploaded }: { onClose: () => void; onUp
               )}
             </div>
 
-            {/* Photo upload with drag & drop */}
             <div>
               <label className="text-xs font-600 text-forest-700/70 dark:text-sand-300/70 uppercase tracking-wider">{t('uploadPhoto')}</label>
               <input ref={fileInput} type="file" accept="image/*" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) onFile(f); }} />
-              {imageUrl ? (
+              {previewUrl ? (
                 <div className="mt-2 relative rounded-2xl overflow-hidden border border-forest-100 dark:border-slate2-800">
-                  <img src={imageUrl} alt="preview" className="w-full max-h-64 object-cover" />
-                  <button onClick={() => { setImageUrl(''); setExifData(null); }} className="absolute top-2 right-2 grid place-items-center w-8 h-8 rounded-full bg-black/60 text-white"><X className="w-4 h-4" /></button>
+                  <img src={previewUrl} alt="preview" className="w-full max-h-64 object-cover" />
+                  <button onClick={clearSelectedFile} className="absolute top-2 right-2 grid place-items-center w-8 h-8 rounded-full bg-black/60 text-white"><X className="w-4 h-4" /></button>
                   {exifData && (
                     <div className="absolute bottom-2 left-2 flex flex-wrap gap-1.5">
                       {exifData.camera_model && (
@@ -299,19 +331,18 @@ export function UploadModal({ onClose, onUploaded }: { onClose: () => void; onUp
               )}
             </div>
 
-            {/* Author */}
             <div>
               <label className="text-xs font-600 text-forest-700/70 dark:text-sand-300/70 uppercase tracking-wider">{t('authorName')}</label>
               <input
                 value={author}
                 onChange={(e) => setAuthor(e.target.value.slice(0, 40))}
+                placeholder={user?.name || 'Viajero'}
                 className="mt-2 w-full px-3 py-2 rounded-xl border border-forest-100 dark:border-slate2-800 bg-white dark:bg-slate2-850 text-sm text-forest-800 dark:text-sand-100 outline-none focus:border-forest-400"
               />
             </div>
 
             {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
 
-            {/* Anti-AI pledge */}
             <label className={`flex items-start gap-3 p-3.5 rounded-2xl border-2 cursor-pointer transition-colors ${pledge ? 'border-emerald-400 bg-emerald-50 dark:bg-emerald-900/20' : 'border-forest-100 dark:border-slate2-800 bg-white dark:bg-slate2-850 hover:border-forest-300'}`}>
               <input
                 type="checkbox"
@@ -325,12 +356,12 @@ export function UploadModal({ onClose, onUploaded }: { onClose: () => void; onUp
             </label>
 
             <div className="flex gap-2">
-              <button onClick={() => { setMode('menu'); setSelected(null); setImageUrl(''); setExifData(null); setPledge(false); }} className="flex items-center gap-1.5 py-2.5 px-4 rounded-xl border border-forest-100 dark:border-slate2-800 text-forest-700 dark:text-sand-300 font-600 text-sm hover:bg-forest-50 dark:hover:bg-slate2-850 transition-colors">
+              <button onClick={() => { setMode('menu'); setSelected(null); clearSelectedFile(); setPledge(false); }} className="flex items-center gap-1.5 py-2.5 px-4 rounded-xl border border-forest-100 dark:border-slate2-800 text-forest-700 dark:text-sand-300 font-600 text-sm hover:bg-forest-50 dark:hover:bg-slate2-850 transition-colors">
                 {t('back')}
               </button>
               <button
                 onClick={submit}
-                disabled={!selected || !imageUrl || !pledge || submitting}
+                disabled={!selected || !selectedFile || !pledge || submitting}
                 className="flex-1 py-2.5 rounded-xl bg-terracotta-500 text-white font-600 text-sm disabled:opacity-40 hover:bg-terracotta-600 transition-colors"
               >
                 {submitting ? '...' : t('save')}
