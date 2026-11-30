@@ -171,11 +171,11 @@ export async function searchPlacesWorldwide(
 
   for (const item of raw) {
     if (typeof item.lat !== 'number' || typeof item.lon !== 'number') continue;
-    const placeName = (item.name || item.address_line1 || item.city || item.village || '').trim();
+    const placeName = (item.name || item.city || item.town || item.village || item.address_line1 || '').trim();
     if (!placeName) continue;
 
     const rType = item.result_type ?? '';
-    const cat = (item.category ?? '').toLowerCase();
+    const cat = String(item.category ?? '').toLowerCase();
     const normName = stripAccents(placeName);
 
     // Filtro anti-parques / zonas amplias
@@ -184,7 +184,7 @@ export async function searchPlacesWorldwide(
       const latKm = Math.abs(item.bbox.lat2 - item.bbox.lat1) * 111;
       const lonKm = Math.abs(item.bbox.lon2 - item.bbox.lon1) * 111 * Math.cos((item.lat * Math.PI) / 180);
       const maxDim = Math.max(latKm, lonKm);
-      if (rType === 'city' ? maxDim > 55 : maxDim > 18) tooLarge = true;
+      if (rType === 'city' ? maxDim > 75 : maxDim > 25) tooLarge = true;
     }
 
     const isBlockedCategory =
@@ -192,7 +192,6 @@ export async function searchPlacesWorldwide(
       cat.includes('national_park') ||
       cat.includes('protected_area') ||
       cat.includes('nature_reserve') ||
-      cat.includes('administrative') ||
       BROAD_KEYWORDS.some((kw) => normName.includes(kw));
 
     if (tooLarge || isBlockedCategory) {
