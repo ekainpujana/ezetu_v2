@@ -32,8 +32,7 @@ export function QuickRateModal({ spot, onClose }: QuickRateModalProps) {
   });
   const [openTip, setOpenTip] = useState<number | null>(null);
 
-  const isEus = lang === 'EUS' && spot.euskal_herria;
-  const displayName = isEus ? basqueName(spot.id, spot.name) : spot.name;
+  const displayName = localizedSpotName(spot, lang);
   const cc = categoryColor(spot.category);
 
   const handleSave = () => {
