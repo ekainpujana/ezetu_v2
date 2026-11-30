@@ -206,7 +206,14 @@ export function ReportModal({ spotId, photoId, tipId, onClose }: ReportModalProp
                       : 'border-forest-100 dark:border-slate2-800 bg-white dark:bg-slate2-850 hover:border-forest-300'
                   }`}
                 >
-                  <span className="text-xl shrink-0">{r.icon}</span>
+                  {r.icon === 'pin' ? (
+                    <svg viewBox="0 0 24 24" fill="none" className="w-5 h-5 shrink-0 text-slate-600 dark:text-slate-300 mt-0.5" aria-hidden="true">
+                      <path d="M12 21.5 6.8 12.5a6 6 0 1 1 10.4 0L12 21.5Z" stroke="currentColor" strokeWidth="1.9" strokeLinejoin="round" />
+                      <circle cx="12" cy="9.5" r="2.2" className="fill-[#0284C7] dark:fill-sky-400" />
+                    </svg>
+                  ) : (
+                    <span className="text-xl shrink-0">{r.icon}</span>
+                  )}
                   <span className="text-sm font-500 text-forest-800 dark:text-sand-100 leading-snug">
                     {r.label[l]}
                   </span>
