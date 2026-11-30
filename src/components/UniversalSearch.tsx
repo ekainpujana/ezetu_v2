@@ -41,6 +41,7 @@ const BROAD_AREAS: Omit<AreaResult, 'type'>[] = [
   { name: 'Alps', bounds: [[45.5, 6.0], [47.5, 12.5]] },
   { name: 'Patagonia', bounds: [[-52.0, -74.0], [-49.0, -71.0]] },
   { name: 'Andalucía', bounds: [[36.0, -6.5], [38.5, -1.5]] },
+  { name: 'Cabo de Gata', aliases: ['Parque Natural Cabo de Gata', 'Cabo de Gata-Níjar'], bounds: [[36.70, -2.22], [36.97, -1.88]] },
 ];
 
 function searchAreas(query: string): AreaResult[] {
