@@ -53,7 +53,7 @@ export function getOverride(spotId: string): SpotRatingOverride | null {
  */
 function calcNew(prevAvg: number, baseCount: number, userVal: number): number {
   const newCount = baseCount + 1;
-  return Number((((prevAvg * baseCount) + userVal) / newCount).toFixed(1));
+  return Number((((prevAvg * baseCount) + userVal) / newCount).toFixed(2));
 }
 
 /**
@@ -61,7 +61,7 @@ function calcNew(prevAvg: number, baseCount: number, userVal: number): number {
  *   newAvg = (prevAvg * count - oldVal + newVal) / count
  */
 function calcEdit(prevAvg: number, count: number, oldVal: number, newVal: number): number {
-  return Number((((prevAvg * count) - oldVal + newVal) / count).toFixed(1));
+  return Number((((prevAvg * count) - oldVal + newVal) / count).toFixed(2));
 }
 
 export interface SaveRatingInput {
