@@ -73,6 +73,157 @@ export function searchAutocomplete(query: string): AutocompletePlace[] {
   ).slice(0, 8);
 }
 
+const GEOAPIFY_KEY =
+  (import.meta.env.VITE_GEOAPIFY_API_KEY as string | undefined) || '03fe7ce4b3594820a8d21b756ceea867';
+
+const BLOCKED_RESULT_TYPES = new Set(['country', 'state', 'county', 'postcode', 'street']);
+
+const BROAD_KEYWORDS = [
+  'parque nacional', 'parque natural', 'parke natural', 'national park', 'natural park',
+  'parc naturel', 'parc national', 'parco nazionale', 'parco naturale', 'nationalpark', 'naturpark',
+  'reserva natural', 'biosfera', 'sierra de', 'cordillera', 'macizo', 'comarca', 'archipielago',
+];
+
+function stripAccents(s: string): string {
+  return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+}
+
+interface GeoapifyItem {
+  name?: string;
+  address_line1?: string;
+  lat?: number;
+  lon?: number;
+  country?: string;
+  country_code?: string;
+  state?: string;
+  county?: string;
+  city?: string;
+  town?: string;
+  village?: string;
+  result_type?: string;
+  category?: string;
+  bbox?: { lon1: number; lat1: number; lon2: number; lat2: number };
+}
+
+function guessCategoryHint(item: GeoapifyItem, name: string): Category {
+  const cat = (item.category ?? '').toLowerCase();
+  const n = stripAccents(name);
+  if (
+    cat.includes('heritage') || cat.includes('historic') || cat.includes('castle') ||
+    cat.includes('ruins') || cat.includes('monument') || cat.includes('archaeolog') ||
+    n.includes('castillo') || n.includes('gaztelu') || n.includes('ruinas') ||
+    n.includes('abadia') || n.includes('ermita') || n.includes('templo') || n.includes('santuario')
+  ) {
+    return 'heritage';
+  }
+  if (
+    cat.includes('natural') || cat.includes('beach') || cat.includes('peak') ||
+    cat.includes('mountain') || cat.includes('water') || cat.includes('island') ||
+    n.includes('playa') || n.includes('cala') || n.includes('hondartza') ||
+    n.includes('mirador') || n.includes('cascada') || n.includes('lago') ||
+    n.includes('pico') || n.includes('monte') || n.includes('arrecife')
+  ) {
+    return 'nature';
+  }
+  if (item.village || cat.includes('village') || cat.includes('hamlet') || cat.includes('town')) {
+    return 'village';
+  }
+  if (item.result_type === 'city' || cat.includes('populated_place.city')) {
+    return 'city';
+  }
+  return 'village';
+}
+
+function detectEuskalProvince(item: GeoapifyItem): string | null {
+  if ((item.country_code ?? '').toLowerCase() !== 'es') return null;
+  const text = stripAccents(`${item.county ?? ''} ${item.state ?? ''}`);
+  if (text.includes('bizkaia') || text.includes('vizcaya')) return 'Bizkaia';
+  if (text.includes('gipuzkoa') || text.includes('guipuzcoa')) return 'Gipuzkoa';
+  if (text.includes('araba') || text.includes('alava')) return 'Araba';
+  if (text.includes('nafarroa') || text.includes('navarra')) return 'Nafarroa';
+  return null;
+}
+
+export async function searchPlacesWorldwide(
+  query: string,
+  lang: string,
+  signal?: AbortSignal,
+): Promise<{ places: AutocompletePlace[]; blockedBroadArea: boolean }> {
+  const q = query.trim();
+  if (q.length < 3) return { places: searchAutocomplete(q), blockedBroadArea: false };
+
+  if (!GEOAPIFY_KEY || GEOAPIFY_KEY === '03fe7ce4b3594820a8d21b756ceea867') {
+    return { places: searchAutocomplete(q), blockedBroadArea: false };
+  }
+
+  const apiLang = lang === 'EUS' ? 'eu' : lang.toLowerCase();
+  const url = `https://api.geoapify.com/v1/geocode/autocomplete?text=${encodeURIComponent(q)}&limit=10&lang=${apiLang}&format=json&apiKey=${GEOAPIFY_KEY}`;
+
+  const res = await fetch(url, { signal });
+  if (!res.ok) return { places: searchAutocomplete(q), blockedBroadArea: false };
+
+  const data = (await res.json()) as { results?: GeoapifyItem[] };
+  const raw = data.results ?? [];
+
+  let blockedBroad = false;
+  const places: AutocompletePlace[] = [];
+  const seen = new Set<string>();
+
+  for (const item of raw) {
+    if (typeof item.lat !== 'number' || typeof item.lon !== 'number') continue;
+    const placeName = (item.name || item.address_line1 || item.city || item.village || '').trim();
+    if (!placeName) continue;
+
+    const rType = item.result_type ?? '';
+    const cat = (item.category ?? '').toLowerCase();
+    const normName = stripAccents(placeName);
+
+    // Filtro anti-parques / zonas amplias
+    let tooLarge = false;
+    if (item.bbox) {
+      const latKm = Math.abs(item.bbox.lat2 - item.bbox.lat1) * 111;
+      const lonKm = Math.abs(item.bbox.lon2 - item.bbox.lon1) * 111 * Math.cos((item.lat * Math.PI) / 180);
+      const maxDim = Math.max(latKm, lonKm);
+      if (rType === 'city' ? maxDim > 55 : maxDim > 18) tooLarge = true;
+    }
+
+    const isBlockedCategory =
+      BLOCKED_RESULT_TYPES.has(rType) ||
+      cat.includes('national_park') ||
+      cat.includes('protected_area') ||
+      cat.includes('nature_reserve') ||
+      cat.includes('administrative') ||
+      BROAD_KEYWORDS.some((kw) => normName.includes(kw));
+
+    if (tooLarge || isBlockedCategory) {
+      blockedBroad = true;
+      continue;
+    }
+
+    const cc = (item.country_code ?? '').toUpperCase();
+    const region = item.county || item.state || item.country || '';
+    const dedupKey = `${normName}-${cc}`;
+    if (seen.has(dedupKey)) continue;
+    seen.add(dedupKey);
+
+    places.push({
+      name: placeName,
+      country: item.country ?? '',
+      country_code: cc,
+      region,
+      euskal_herria: detectEuskalProvince(item),
+      latitude: item.lat,
+      longitude: item.lon,
+      category_hint: guessCategoryHint(item, placeName),
+    });
+  }
+
+  return {
+    places: places.slice(0, 8),
+    blockedBroadArea: places.length === 0 && blockedBroad,
+  };
+}
+
 // ---------------------------------------------------------------------------
 // Broad regions — too large to register as a single spot.
 // Each carries a curated list of concrete sub-spots the user is redirected to.
