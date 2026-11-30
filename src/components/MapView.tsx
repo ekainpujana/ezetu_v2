@@ -856,7 +856,7 @@ export function MapView({ refreshKey }: { refreshKey?: number }) {
                     <CategoryIcon category={s.category} className="w-3.5 h-3.5" />
                   </span>
                 </div>
-                <h3 className="font-semibold text-sm text-slate-900 dark:text-white truncate mt-1">{eus ? basqueName(s.id, s.name) : s.name}</h3>
+                <h3 className="font-semibold text-sm text-slate-900 dark:text-white truncate mt-1">{localizedSpotName(s, lang)}</h3>
                 <p className="text-xs text-slate-600 dark:text-slate-300 truncate flex items-center gap-1">
                   <PlaceBreadcrumb spot={s} />
                 </p>
