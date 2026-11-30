@@ -45,6 +45,9 @@ export function QuickRateModal({ spot, onClose }: QuickRateModalProps) {
     const tVal = subRatings.tranquility || overall;
     const aVal = subRatings.accessibility || overall;
 
+    // 0. Guardar voto en Supabase (tabla ratings) en segundo plano
+    upsertRating(spot.id, pVal, tVal, aVal, overall).catch(() => { /* fallback local ya guardado */ });
+
     // 1. Guardar en memoria de overrides (actualiza ranking y mapa en tiempo real)
     saveRatingOverride({
       spotId: spot.id,
