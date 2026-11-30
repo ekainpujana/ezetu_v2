@@ -3,7 +3,9 @@ import { Heart, Star, Camera } from 'lucide-react';
 import { useApp } from '@/lib/app-context';
 import { useSpots, fetchPhotos, fetchPhotosByAuthor, fetchMyPhotos, fetchMyPioneerSpotIds, fetchPhotoAwards, fetchSpotGalleryPhotos } from '@/lib/data';
 import { supabase } from '@/lib/supabase';
-import { basqueName, getLocalizedCountry } from '@/lib/utils';
+import { geoLabel } from '@/lib/geo';
+import { getSpotScore } from '@/lib/scoring';
+import { localizedSpotName, getLocalizedCountry } from '@/lib/utils';
 import { computeXp, levelProgress, mergeEarnedTiers, type RetoId } from '@/lib/passport-progress';
 import { buildConquest } from '@/lib/passport-conquest';
 import { createPassportT, toPassportLang } from '@/lib/passport-strings';
@@ -67,10 +69,11 @@ interface ReviewedSpot {
 export function PassportView({ refreshKey }: { refreshKey?: number }) {
   const {
     lang, setTab, setFocusedSpotId, setMapLayer, visitedSpotIds, openLightbox, setPhotographerOpen,
-    likedPhotoIds, toggleLikedPhoto, userReviews, userPhotos: ctxUserPhotos, userTips, user,
+    likedPhotoIds, toggleLikedPhoto, userReviews, userPhotos: ctxUserPhotos, userTips, user, spotsRefreshKey,
   } = useApp();
+  const effectiveRefresh = refreshKey ?? spotsRefreshKey;
   const [ratingSpot, setRatingSpot] = useState<Spot | null>(null);
-  const { spots } = useSpots(refreshKey);
+  const { spots } = useSpots(effectiveRefresh);
   const passLang = toPassportLang(lang);
   const t = useMemo(() => createPassportT(passLang), [passLang]);
   const actLang: ActivityLang = lang === 'EUS' ? 'eu' : lang === 'EN' ? 'en' : lang === 'PT' ? 'pt' : 'es';
@@ -95,7 +98,7 @@ export function PassportView({ refreshKey }: { refreshKey?: number }) {
       })
       .catch(() => {});
     return () => { cancelled = true; };
-  }, [user?.id]);
+  }, [user?.id, effectiveRefresh]);
 
   useEffect(() => {
     let cancelled = false;
@@ -119,7 +122,7 @@ export function PassportView({ refreshKey }: { refreshKey?: number }) {
       })
       .catch(() => { if (!cancelled) setLoadError(true); });
     return () => { cancelled = true; };
-  }, [user?.id, user?.name, user?.email]);
+  }, [user?.id, user?.name, user?.email, effectiveRefresh]);
 
   useEffect(() => {
     if (!supabase || !user?.id) {
@@ -139,7 +142,7 @@ export function PassportView({ refreshKey }: { refreshKey?: number }) {
       } catch { /* offline — local state still shows */ }
     })();
     return () => { cancelled = true; };
-  }, [refreshKey, user?.id]);
+  }, [effectiveRefresh, user?.id]);
 
   const ownPhotos = useMemo<OwnedPhoto[]>(() => {
     const local = ctxUserPhotos.map((p) => ({ ...p, spot: spots.find((s) => s.id === p.spot_id) }));
@@ -170,7 +173,7 @@ export function PassportView({ refreshKey }: { refreshKey?: number }) {
   const visitedIds = visitedSpotIds;
 
   const rankedSpots = useMemo(
-    () => [...spots].sort((a, b) => b.bayesian_rating - a.bayesian_rating),
+    () => [...spots].sort((a, b) => getSpotScore(b).sortScore - getSpotScore(a).sortScore),
     [spots],
   );
 
@@ -180,8 +183,8 @@ export function PassportView({ refreshKey }: { refreshKey?: number }) {
     .map(({ spot, rank }) => ({
       spot,
       rank,
-      name: lang === 'EUS' && spot.euskal_herria ? basqueName(spot.id, spot.name) : spot.name,
-      place: spot.province ?? getLocalizedCountry(spot, lang).name,
+      name: localizedSpotName(spot, lang),
+      place: spot.province ? geoLabel(spot.province, lang) : getLocalizedCountry(spot, lang).name,
     })), [rankedSpots, visitedIds, lang]);
 
   const visitedSpots = useMemo(() => ranked.map((r) => r.spot), [ranked]);
@@ -198,8 +201,16 @@ export function PassportView({ refreshKey }: { refreshKey?: number }) {
   const likedWithSpots = likedPhotos;
 
   const reviewedSpots = useMemo<ReviewedSpot[]>(() => Object.values(userReviews)
-    .map((r) => ({ ...r, tip: userTips.find((tip) => tip.spot_id === r.spotId)?.content }))
-    .sort((a, b) => b.date.localeCompare(a.date)), [userReviews, userTips]);
+    .map((r) => {
+      const sp = spots.find((s) => s.id === r.spotId);
+      return {
+        ...r,
+        spotName: sp ? localizedSpotName(sp, lang) : r.spotName,
+        province: sp?.province ? geoLabel(sp.province, lang) : geoLabel(r.province, lang),
+        tip: userTips.find((tip) => tip.spot_id === r.spotId)?.content,
+      };
+    })
+    .sort((a, b) => b.date.localeCompare(a.date)), [userReviews, userTips, spots, lang]);
 
   const xp = computeXp({
     visits: visitedIds.size,
@@ -363,13 +374,13 @@ export function PassportView({ refreshKey }: { refreshKey?: number }) {
                       >
                         <img
                           src={p.image_url}
-                          alt={p.spot ? spotName(p.spot) : ''}
+                          alt={p.spot ? localizedSpotName(p.spot, lang) : ''}
                           className="w-full h-full object-cover transition-transform group-hover:scale-105"
                           loading="lazy"
                         />
                         {p.spot && (
                           <span className="absolute inset-x-0 bottom-0 px-3 py-2 text-left text-xs font-600 text-white bg-gradient-to-t from-black/70 to-transparent">
-                            {spotName(p.spot)}
+                            {localizedSpotName(p.spot, lang)}
                           </span>
                         )}
                       </button>
@@ -470,10 +481,6 @@ export function PassportView({ refreshKey }: { refreshKey?: number }) {
       )}
     </div>
   );
-}
-
-function spotName(spot: Spot): string {
-  return basqueName(spot.id, spot.name);
 }
 
 function EmptyHint({ text }: { text: string }) {
