@@ -969,10 +969,10 @@ export function MapView({ refreshKey }: { refreshKey?: number }) {
   const selectedScore = selected ? getSpotScore(selected).displayScore : null;
   const topScore = topSpots[0] ? getSpotScore(topSpots[0]).displayScore : null;
   const collapsedSummary = selected
-    ? `${isEus(selected) ? basqueName(selected.id, selected.name) : selected.name} · ★ ${selectedScore ?? '—'}/100`
-    : totalVisible > 0
-      ? `${totalVisible} ${placesWord} · #1 ${isEus(topSpots[0]) ? basqueName(topSpots[0].id, topSpots[0].name) : topSpots[0].name} (${topScore ?? '—'}/100)`
-      : t('panHint');
+  ? `${localizedSpotName(selected, lang)} · ★ ${selectedScore ?? '—'}/100`
+  : totalVisible > 0
+    ? `${totalVisible} ${placesWord} · #1 ${localizedSpotName(topSpots[0], lang)} (${topScore ?? '—'}/100)`
+    : t('panHint');
 
   return (
     <div
