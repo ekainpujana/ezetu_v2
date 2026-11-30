@@ -29,14 +29,43 @@ export function AddPlaceModal({ onClose, onCreated, withPhoto = false }: { onClo
   const [dragOver, setDragOver] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [searching, setSearching] = useState(false);
+  const [blockedBroad, setBlockedBroad] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
 
   const onQueryChange = (q: string) => {
     setQuery(q);
-    setResults(searchAutocomplete(q));
     setBroadResults(searchBroadRegions(q));
     setSelectedBroad(null);
+    setBlockedBroad(false);
+    if (q.trim().length < 3) {
+      setResults(searchAutocomplete(q));
+      setSearching(false);
+    }
   };
+
+  useEffect(() => {
+    const q = query.trim();
+    if (step !== 1 || q.length < 3) return;
+    const ctrl = new AbortController();
+    setSearching(true);
+    const timer = setTimeout(async () => {
+      try {
+        const res = await searchPlacesWorldwide(q, lang, ctrl.signal);
+        if (!ctrl.signal.aborted) {
+          setResults(res.places);
+          setBlockedBroad(res.blockedBroadArea);
+          setSearching(false);
+        }
+      } catch {
+        if (!ctrl.signal.aborted) setSearching(false);
+      }
+    }, 450);
+    return () => {
+      clearTimeout(timer);
+      ctrl.abort();
+    };
+  }, [query, lang, step]);
 
   const selectPlace = (p: AutocompletePlace) => {
     setSelected(p);
