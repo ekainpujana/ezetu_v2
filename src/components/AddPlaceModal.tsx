@@ -2,17 +2,18 @@ import { useEffect, useRef, useState } from 'react';
 import { X, Search, MapPin, Star, MapPinPlus, ArrowRight, ArrowLeft, Sparkles, Footprints, Upload, Camera, Check } from 'lucide-react';
 import { useApp } from '@/lib/app-context';
 import { searchAutocomplete, searchBroadRegions, searchPlacesWorldwide, insertSpot, insertSpotWithPhoto, type AutocompletePlace, type BroadRegion } from '@/lib/data';
-import { getLocalizedCountry } from '@/lib/utils';
+import { compressAndUploadPhoto } from '@/lib/image-upload';
+import { geoLabel } from '@/lib/geo';
+import { localizedSpotName, getLocalizedCountry } from '@/lib/utils';
 import { addPioneerSpotId } from '@/lib/pioneer-spots';
 import { saveRatingOverride } from '@/lib/rating-overrides';
 import { FlagIcon } from './FlagIcon';
 import { CategoryIcon } from './CategoryIcon';
 import type { Category } from '@/lib/types';
-import { criterionName, criterionTooltip, generalTitle, generalQuestion, type CriterionIndex } from '@/lib/ratings-i18n';
+import { criterionName, criterionTooltip, generalQuestion, type CriterionIndex } from '@/lib/ratings-i18n';
 
 export function AddPlaceModal({ onClose, onCreated, withPhoto = false }: { onClose: () => void; onCreated: () => void; withPhoto?: boolean }) {
-  const { t, lang, prefilledComarca, prefilledPlaceQuery, setPrefilledPlaceQuery, saveUserReview } = useApp();
-  const maxStep = withPhoto ? 4 : 3;
+  const { t, lang, prefilledComarca, prefilledPlaceQuery, setPrefilledPlaceQuery, saveUserReview, ensureVisited, addUserPhoto, bumpSpotsRefresh, user } = useApp();
   const initialQuery = prefilledPlaceQuery?.trim() ?? '';
   const [step, setStep] = useState<1 | 2 | 3 | 4 | 5>(1);
   const [query, setQuery] = useState(initialQuery);
@@ -31,7 +32,8 @@ export function AddPlaceModal({ onClose, onCreated, withPhoto = false }: { onClo
   const [tip, setTip] = useState('');
   const [tipAuthor, setTipAuthor] = useState('');
   const [photoAuthor, setPhotoAuthor] = useState('');
-  const [imageUrl, setImageUrl] = useState('');
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [previewUrl, setPreviewUrl] = useState('');
   const [exifData, setExifData] = useState<{ camera_model?: string; lens?: string; aperture?: string; shutter_speed?: string; iso?: number } | null>(null);
   const [pledge, setPledge] = useState(false);
   const [dragOver, setDragOver] = useState(false);
@@ -40,6 +42,12 @@ export function AddPlaceModal({ onClose, onCreated, withPhoto = false }: { onClo
   const [searching, setSearching] = useState(false);
   const [blockedBroad, setBlockedBroad] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    return () => {
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+    };
+  }, [previewUrl]);
 
   const onQueryChange = (q: string) => {
     setQuery(q);
@@ -109,7 +117,7 @@ export function AddPlaceModal({ onClose, onCreated, withPhoto = false }: { onClo
   };
 
   const canSubmit = withPhoto
-    ? overallRating >= 1 && ratings.photogenic >= 1 && ratings.tranquility >= 1 && ratings.accessibility >= 1 && !!imageUrl && pledge
+    ? overallRating >= 1 && ratings.photogenic >= 1 && ratings.tranquility >= 1 && ratings.accessibility >= 1 && !!selectedFile && pledge
     : overallRating >= 1 && ratings.photogenic >= 1 && ratings.tranquility >= 1 && ratings.accessibility >= 1;
 
   const readExif = (file: File) => {
@@ -153,12 +161,22 @@ export function AddPlaceModal({ onClose, onCreated, withPhoto = false }: { onClo
   };
 
   const onFile = (file: File) => {
-    if (!file.type.startsWith('image/')) { setError(lang === 'EUS' ? 'Irudi-fitxategiak bakarrik' : lang === 'PT' ? 'Apenas ficheiros de imagem' : lang === 'ES' ? 'Solo archivos de imagen' : 'Only image files'); return; }
+    if (!file.type.startsWith('image/')) {
+      setError(lang === 'EUS' ? 'Irudi-fitxategiak bakarrik' : lang === 'PT' ? 'Apenas ficheiros de imagem' : lang === 'ES' ? 'Solo archivos de imagen' : 'Only image files');
+      return;
+    }
     setError(null);
-    const reader = new FileReader();
-    reader.onload = () => setImageUrl(reader.result as string);
-    reader.readAsDataURL(file);
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    setSelectedFile(file);
+    setPreviewUrl(URL.createObjectURL(file));
     readExif(file);
+  };
+
+  const clearSelectedFile = () => {
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    setSelectedFile(null);
+    setPreviewUrl('');
+    setExifData(null);
   };
 
   const submit = async () => {
@@ -166,22 +184,41 @@ export function AddPlaceModal({ onClose, onCreated, withPhoto = false }: { onClo
     setSubmitting(true);
     setError(null);
     try {
+      const cleanPlace: AutocompletePlace = {
+        ...selected,
+        name: selected.name.trim() || selected.name,
+      };
+      const defaultAuthor = photoAuthor.trim() || tipAuthor.trim() || user?.name || 'Viajero';
       let created: Awaited<ReturnType<typeof insertSpot>> = null;
-      if (withPhoto && imageUrl) {
-        const img = new Image();
-        img.src = imageUrl;
-        await new Promise((res) => { img.onload = res; img.onerror = res; });
-        const w = img.naturalWidth || 1200;
-        const h = img.naturalHeight || 800;
+
+      if (withPhoto && selectedFile) {
+        const uploaded = await compressAndUploadPhoto(selectedFile);
         created = await insertSpotWithPhoto(
-          selected, category, { ...ratings, overall: overallRating }, tip.trim() || null, tipAuthor || photoAuthor,
-          { imageUrl, width: w, height: h, author: photoAuthor || 'Viajero', exif: exifData ?? undefined },
+          cleanPlace,
+          category,
+          { ...ratings, overall: overallRating },
+          tip.trim() || null,
+          tipAuthor.trim() || defaultAuthor,
+          { imageUrl: uploaded.publicUrl, width: uploaded.width, height: uploaded.height, author: photoAuthor.trim() || user?.name || 'Viajero', exif: exifData ?? undefined },
+          lang,
         );
       } else {
-        created = await insertSpot(selected, category, { ...ratings, overall: overallRating }, tip.trim() || null, tipAuthor);
+        created = await insertSpot(
+          cleanPlace,
+          category,
+          { ...ratings, overall: overallRating },
+          tip.trim() || null,
+          tipAuthor.trim() || user?.name || 'Viajero',
+          lang,
+        );
       }
+
       if (created) {
         addPioneerSpotId(created.id);
+        if (created.cover_photo) {
+          addUserPhoto(created.cover_photo);
+        }
+        ensureVisited(created.id);
         saveRatingOverride({
           spotId: created.id,
           baseRating: overallRating,
@@ -197,13 +234,14 @@ export function AddPlaceModal({ onClose, onCreated, withPhoto = false }: { onClo
         });
         saveUserReview({
           spotId: created.id,
-          spotName: created.name,
-          province: created.province ?? selected.region ?? selected.country,
-          image: withPhoto && imageUrl ? imageUrl : created.cover_photo?.image_url,
+          spotName: localizedSpotName(created, lang),
+          province: created.province ? geoLabel(created.province, lang) : getLocalizedCountry(created, lang).name,
+          image: created.cover_photo?.image_url,
           overall: overallRating,
           tip: tip.trim() || undefined,
           date: new Date().toISOString(),
         });
+        bumpSpotsRefresh();
       }
       setStep(5);
     } catch (e) {
@@ -251,7 +289,6 @@ export function AddPlaceModal({ onClose, onCreated, withPhoto = false }: { onClo
           {/* STEP 1: Search place */}
           {step === 1 && (
             <div className="space-y-3">
-              {/* Tarjeta de Filosofía Ezetu */}
               <div className="p-3.5 rounded-2xl bg-sky-500/10 dark:bg-sky-500/15 border border-[#0284C7]/25 dark:border-sky-400/25">
                 <div className="flex items-center gap-1.5 text-xs font-bold text-[#0284C7] dark:text-sky-300 mb-1">
                   <Sparkles className="w-3.5 h-3.5 shrink-0" />
@@ -320,22 +357,25 @@ export function AddPlaceModal({ onClose, onCreated, withPhoto = false }: { onClo
 
               {results.length > 0 && (
                 <div className="rounded-2xl border border-forest-100 dark:border-slate2-800 bg-white dark:bg-slate2-900 overflow-hidden max-h-72 overflow-y-auto">
-                  {results.map((p, i) => (
-                    <button
-                      key={i}
-                      onClick={() => selectPlace(p)}
-                      className="w-full flex items-center gap-2.5 px-3 py-2.5 text-left hover:bg-forest-50 dark:hover:bg-slate2-800 transition-colors border-b border-forest-50 dark:border-slate2-800/50 last:border-0"
-                    >
-                      <FlagIcon code={p.country_code} isEH={getLocalizedCountry(p, lang).isEH} className="w-4 h-3" />
-                      <div className="flex-1 min-w-0">
-                        <div className="text-sm font-600 text-forest-800 dark:text-sand-100 truncate">{p.name}</div>
-                        <div className="text-[11px] text-forest-700/50 dark:text-sand-300/50 truncate">
-                          {getLocalizedCountry(p, lang).name} · {p.region}
+                  {results.map((p, i) => {
+                    const locCountry = getLocalizedCountry(p, lang);
+                    return (
+                      <button
+                        key={i}
+                        onClick={() => selectPlace(p)}
+                        className="w-full flex items-center gap-2.5 px-3 py-2.5 text-left hover:bg-forest-50 dark:hover:bg-slate2-800 transition-colors border-b border-forest-50 dark:border-slate2-800/50 last:border-0"
+                      >
+                        <FlagIcon code={p.country_code} isEH={locCountry.isEH} className="w-4 h-3" />
+                        <div className="flex-1 min-w-0">
+                          <div className="text-sm font-600 text-forest-800 dark:text-sand-100 truncate">{p.name}</div>
+                          <div className="text-[11px] text-forest-700/50 dark:text-sand-300/50 truncate">
+                            {locCountry.name} · {geoLabel(p.euskal_herria ?? p.region, lang)}
+                          </div>
                         </div>
-                      </div>
-                      <ArrowRight className="w-4 h-4 text-forest-400 shrink-0" />
-                    </button>
-                  ))}
+                        <ArrowRight className="w-4 h-4 text-forest-400 shrink-0" />
+                      </button>
+                    );
+                  })}
                 </div>
               )}
 
@@ -357,17 +397,28 @@ export function AddPlaceModal({ onClose, onCreated, withPhoto = false }: { onClo
             </div>
           )}
 
-          {/* STEP 2: Confirm category */}
+          {/* STEP 2: Confirm name & category */}
           {step === 2 && selected && (
             <div className="space-y-4">
-              <div className="flex items-center gap-2 p-3 rounded-2xl bg-forest-50 dark:bg-slate2-850 border border-forest-200 dark:border-slate2-700">
-                <MapPin className="w-4 h-4 text-forest-600 dark:text-forest-300 shrink-0" />
-                <span className="text-sm font-600 text-forest-800 dark:text-sand-100">{selected.name}</span>
-                <FlagIcon code={selected.country_code} isEH={getLocalizedCountry(selected, lang).isEH} className="w-4 h-3" />
-                <div className="ml-auto text-right text-[10px] text-forest-700/60 dark:text-sand-300/60">
-                  <div>{selected.country}</div>
-                  <div>{selected.region}</div>
-                  <div>{selected.latitude.toFixed(4)}, {selected.longitude.toFixed(4)}</div>
+              <div className="p-3.5 rounded-2xl bg-forest-50 dark:bg-slate2-850 border border-forest-200 dark:border-slate2-700 space-y-2.5">
+                <div className="flex items-center justify-between gap-2 text-xs text-forest-700/70 dark:text-sand-300/70">
+                  <span className="flex items-center gap-1.5 font-600">
+                    <FlagIcon code={selected.country_code} isEH={getLocalizedCountry(selected, lang).isEH} className="w-4 h-3" />
+                    {getLocalizedCountry(selected, lang).name} · {geoLabel(selected.euskal_herria ?? selected.region, lang)}
+                  </span>
+                  <span className="font-mono text-[10px] opacity-65">
+                    {selected.latitude.toFixed(4)}, {selected.longitude.toFixed(4)}
+                  </span>
+                </div>
+                <div>
+                  <label className="text-[10px] uppercase tracking-wider font-700 text-forest-700/60 dark:text-sand-300/60 block mb-1">
+                    {lang === 'EUS' ? 'Lekuaren izena (behar bada alda dezakezu)' : lang === 'EN' ? 'Place name (editable if needed)' : 'Nombre del lugar (puedes ajustarlo en tu idioma)'}
+                  </label>
+                  <input
+                    value={selected.name}
+                    onChange={(e) => setSelected((prev) => (prev ? { ...prev, name: e.target.value } : prev))}
+                    className="w-full px-3 py-2 rounded-xl border border-forest-200 dark:border-slate2-700 bg-white dark:bg-slate2-900 text-sm font-600 text-forest-800 dark:text-sand-100 outline-none focus:border-forest-500"
+                  />
                 </div>
               </div>
 
@@ -403,23 +454,27 @@ export function AddPlaceModal({ onClose, onCreated, withPhoto = false }: { onClo
                 <button onClick={() => setStep(1)} className="flex items-center gap-1.5 py-2.5 px-4 rounded-xl border border-forest-100 dark:border-slate2-800 text-forest-700 dark:text-sand-300 font-600 text-sm hover:bg-forest-50 dark:hover:bg-slate2-850 transition-colors">
                   <ArrowLeft className="w-4 h-4" /> {t('back')}
                 </button>
-                <button onClick={() => setStep(3)} className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-forest-600 text-white font-600 text-sm hover:bg-forest-700 transition-colors">
+                <button
+                  onClick={() => setStep(3)}
+                  disabled={!selected.name.trim()}
+                  className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-forest-600 text-white font-600 text-sm disabled:opacity-40 hover:bg-forest-700 transition-colors"
+                >
                   {t('next')} <ArrowRight className="w-4 h-4" />
                 </button>
               </div>
             </div>
           )}
 
-          {/* STEP 3: Photo upload (only in withPhoto mode) OR ratings (photo-less mode) */}
+          {/* STEP 3: Photo upload (only in withPhoto mode) */}
           {step === 3 && withPhoto && selected && (
             <div className="space-y-4">
               <div>
                 <label className="text-xs font-600 text-forest-700/70 dark:text-sand-300/70 uppercase tracking-wider">{t('photoRequired')}</label>
                 <input ref={fileInput} type="file" accept="image/*" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) onFile(f); }} />
-                {imageUrl ? (
+                {previewUrl ? (
                   <div className="mt-2 relative rounded-2xl overflow-hidden border border-forest-100 dark:border-slate2-800">
-                    <img src={imageUrl} alt="preview" className="w-full max-h-64 object-cover" />
-                    <button onClick={() => { setImageUrl(''); setExifData(null); }} className="absolute top-2 right-2 grid place-items-center w-8 h-8 rounded-full bg-black/60 text-white"><X className="w-4 h-4" /></button>
+                    <img src={previewUrl} alt="preview" className="w-full max-h-64 object-cover" />
+                    <button onClick={clearSelectedFile} className="absolute top-2 right-2 grid place-items-center w-8 h-8 rounded-full bg-black/60 text-white"><X className="w-4 h-4" /></button>
                     {exifData && (
                       <div className="absolute bottom-2 left-2 flex flex-wrap gap-1.5">
                         {exifData.camera_model && (
@@ -460,11 +515,11 @@ export function AddPlaceModal({ onClose, onCreated, withPhoto = false }: { onClo
                 <input
                   value={photoAuthor}
                   onChange={(e) => setPhotoAuthor(e.target.value.slice(0, 40))}
+                  placeholder={user?.name || 'Viajero'}
                   className="mt-2 w-full px-3 py-2 rounded-xl border border-forest-100 dark:border-slate2-800 bg-white dark:bg-slate2-850 text-sm text-forest-800 dark:text-sand-100 outline-none focus:border-forest-400"
                 />
               </div>
 
-              {/* Anti-AI pledge */}
               <label className={`flex items-start gap-3 p-3.5 rounded-2xl border-2 cursor-pointer transition-colors ${pledge ? 'border-emerald-400 bg-emerald-50 dark:bg-emerald-900/20' : 'border-forest-100 dark:border-slate2-800 bg-white dark:bg-slate2-850 hover:border-forest-300'}`}>
                 <input
                   type="checkbox"
@@ -486,7 +541,7 @@ export function AddPlaceModal({ onClose, onCreated, withPhoto = false }: { onClo
                 </button>
                 <button
                   onClick={() => setStep(4)}
-                  disabled={!imageUrl || !pledge}
+                  disabled={!selectedFile || !pledge}
                   className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-forest-600 text-white font-600 text-sm disabled:opacity-40 hover:bg-forest-700 transition-colors"
                 >
                   {t('next')} <ArrowRight className="w-4 h-4" />
@@ -502,7 +557,6 @@ export function AddPlaceModal({ onClose, onCreated, withPhoto = false }: { onClo
                 <label className="text-xs font-600 text-forest-700/70 dark:text-sand-300/70 uppercase tracking-wider">{t('yourReview')}</label>
                 <p className="text-xs text-forest-700/60 dark:text-sand-300/60 mt-1 mb-3">{generalQuestion(category, lang)}</p>
 
-                {/* Valoración general obligatoria */}
                 <div className="mb-4 p-3 rounded-2xl bg-forest-50/70 dark:bg-slate2-900/60 border border-forest-100 dark:border-slate2-700/60">
                   <p className="text-xs font-700 text-forest-800 dark:text-sand-100 mb-2">⭐ {t('overallRating')}</p>
                   <div className="flex gap-1.5" onMouseLeave={() => setHoverOverall(0)}>
@@ -526,7 +580,7 @@ export function AddPlaceModal({ onClose, onCreated, withPhoto = false }: { onClo
                 <div className="space-y-2.5">
                   {([0, 1, 2] as CriterionIndex[]).map((idx) => {
                     const k = (['photogenic', 'tranquility', 'accessibility'] as const)[idx];
-                    const tip = criterionTooltip(category, idx, lang);
+                    const tipText = criterionTooltip(category, idx, lang);
                     return (
                       <div key={k} className="flex items-center gap-3">
                         <div className="flex items-center gap-1.5 w-28 shrink-0">
@@ -534,7 +588,7 @@ export function AddPlaceModal({ onClose, onCreated, withPhoto = false }: { onClo
                           <button type="button" className="group/tt relative w-3.5 h-3.5 rounded-full bg-slate-200 dark:bg-slate2-700 text-slate-500 dark:text-slate-300 hover:text-slate-800 dark:hover:text-white text-[10px] font-bold flex items-center justify-center transition-colors shrink-0">
                             ⓘ
                             <span className="pointer-events-none absolute left-1/2 -translate-x-1/2 bottom-full mb-2 w-52 z-50 rounded-xl bg-forest-800 dark:bg-slate2-700 text-white text-[11px] font-400 leading-relaxed p-2.5 opacity-0 group-hover/tt:opacity-100 transition-opacity shadow-lift whitespace-normal">
-                              {tip}
+                              {tipText}
                             </span>
                           </button>
                         </div>
@@ -566,6 +620,7 @@ export function AddPlaceModal({ onClose, onCreated, withPhoto = false }: { onClo
                 <input
                   value={tipAuthor}
                   onChange={(e) => setTipAuthor(e.target.value.slice(0, 40))}
+                  placeholder={photoAuthor.trim() || user?.name || 'Viajero'}
                   className="mt-2 w-full px-3 py-2 rounded-xl border border-forest-100 dark:border-slate2-800 bg-white dark:bg-slate2-850 text-sm text-forest-800 dark:text-sand-100 outline-none focus:border-forest-400"
                 />
               </div>
