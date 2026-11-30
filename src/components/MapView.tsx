@@ -12,7 +12,7 @@ import type { Spot } from '@/lib/types';
 import { useApp } from '@/lib/app-context';
 import { useSpots, fetchSpotGalleryPhotos, type SpotWithRelations } from '@/lib/data';
 import { categoryColor, basqueName, getLocalizedCountry } from '@/lib/utils';
-import { getOverride } from '@/lib/rating-overrides';
+import { getSpotScore } from '@/lib/scoring';
 import { SpotDrawer } from './SpotDrawer';
 import { Ikurrina } from './Ikurrina';
 import { flagPinHtml } from './FlagIcon';
