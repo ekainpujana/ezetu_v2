@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { X, Search, MapPin, Star, MapPinPlus, ArrowRight, ArrowLeft, Sparkles, Footprints, Upload, Camera, Check } from 'lucide-react';
 import { useApp } from '@/lib/app-context';
-import { searchAutocomplete, searchBroadRegions, insertSpot, insertSpotWithPhoto, type AutocompletePlace, type BroadRegion } from '@/lib/data';
+import { searchAutocomplete, searchBroadRegions, searchPlacesWorldwide, insertSpot, insertSpotWithPhoto, type AutocompletePlace, type BroadRegion } from '@/lib/data';
 import { getLocalizedCountry } from '@/lib/utils';
 import { addPioneerSpotId } from '@/lib/pioneer-spots';
 import { FlagIcon } from './FlagIcon';
