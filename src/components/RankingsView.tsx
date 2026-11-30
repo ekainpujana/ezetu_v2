@@ -322,9 +322,8 @@ export function RankingsView({ refreshKey }: { refreshKey?: number }) {
             const isVisited = visitedIds.has(s.id);
             const isSaved = savedIds.has(s.id);
             const rank = idx + 1;
-            const spotRating = getSpotRating(s);
-            const spotReviewsCount = getSpotReviewsCount(s);
-            const starBreakdown = Math.round(spotRating);
+            const spotScore = getSpotScore(s);
+const starBreakdown = Math.round(spotScore.bayesianStars);
             const isLocked = !isAuthenticated && idx >= 3;
             return (
               <div
