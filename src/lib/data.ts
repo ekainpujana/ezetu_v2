@@ -780,85 +780,165 @@ export async function addTip(spotId: string, author: string, content: string): P
 
 export async function fetchMyRating(spotId: string): Promise<RatingRow | null> {
   if (!hasSupabase) return null;
+  const uid = await getAuthUserId();
+  if (!uid) return null;
   const { data, error } = await supabase
-    .from('ratings').select('*').eq('spot_id', spotId).eq('device_id', getDeviceId()).maybeSingle();
+    .from('ratings').select('*').eq('spot_id', spotId).eq('user_id', uid).maybeSingle();
   if (error) throw error;
   return data as RatingRow | null;
 }
 
+export interface MyRatingWithSpot extends RatingRow {
+  overall?: number | null;
+  created_at?: string;
+  spot?: (Spot & { cover_photo?: Photo | Photo[] | null }) | null;
+}
+
+export async function fetchMyRatings(): Promise<MyRatingWithSpot[]> {
+  if (!hasSupabase) return [];
+  const uid = await getAuthUserId();
+  if (!uid) return [];
+  const { data, error } = await supabase
+    .from('ratings')
+    .select('*, spot:spots(*, cover_photo:photos!photos_spot_id_fkey(*))')
+    .eq('user_id', uid)
+    .order('created_at', { ascending: false });
+  if (error) throw error;
+  return (data ?? []) as MyRatingWithSpot[];
+}
+
 export async function upsertRating(spotId: string, photogenic: number, tranquility: number, accessibility: number, overall: number | null): Promise<void> {
   if (!hasSupabase) return;
+  const uid = await getAuthUserId();
+  if (!uid) return;
   const { error } = await supabase
     .from('ratings')
-    .upsert({ spot_id: spotId, device_id: getDeviceId(), photogenic, tranquility, accessibility, overall: overall ?? null },
-      { onConflict: 'spot_id,device_id' });
+    .upsert(
+      { spot_id: spotId, user_id: uid, device_id: getDeviceId(), photogenic, tranquility, accessibility, overall: overall ?? null },
+      { onConflict: 'spot_id,user_id' },
+    );
   if (error) throw error;
 }
 
 export async function fetchVisits(): Promise<Visit[]> {
   if (!hasSupabase) return [];
+  const uid = await getAuthUserId();
+  if (!uid) return [];
   const { data, error } = await supabase
-    .from('visits').select('*').eq('device_id', getDeviceId());
+    .from('visits').select('*').eq('user_id', uid);
   if (error) throw error;
   return data ?? [];
 }
 
 export async function markVisited(spotId: string): Promise<boolean> {
   if (!hasSupabase) return false;
+  const uid = await getAuthUserId();
+  if (!uid) return false;
   const { error } = await supabase
-    .from('visits').upsert({ spot_id: spotId, device_id: getDeviceId() }, { onConflict: 'spot_id,device_id' });
+    .from('visits').upsert({ spot_id: spotId, user_id: uid, device_id: getDeviceId() }, { onConflict: 'spot_id,user_id' });
   if (error) throw error;
   return true;
 }
 
 export async function unmarkVisited(spotId: string): Promise<void> {
   if (!hasSupabase) return;
+  const uid = await getAuthUserId();
+  if (!uid) return;
   const { error } = await supabase
-    .from('visits').delete().eq('spot_id', spotId).eq('device_id', getDeviceId());
+    .from('visits').delete().eq('spot_id', spotId).eq('user_id', uid);
   if (error) throw error;
 }
 
 export async function fetchWishlist(): Promise<WishlistRow[]> {
   if (!hasSupabase) return [];
+  const uid = await getAuthUserId();
+  if (!uid) return [];
   const { data, error } = await supabase
-    .from('wishlists').select('*').eq('device_id', getDeviceId());
+    .from('wishlists').select('*').eq('user_id', uid);
   if (error) throw error;
   return data ?? [];
 }
 
 export async function toggleWishlist(spotId: string, currentlySaved: boolean): Promise<boolean> {
   if (!hasSupabase) return false;
-  const did = getDeviceId();
+  const uid = await getAuthUserId();
+  if (!uid) return false;
   if (currentlySaved) {
     const { error } = await supabase.from('wishlists').delete()
-      .eq('spot_id', spotId).eq('device_id', did);
+      .eq('spot_id', spotId).eq('user_id', uid);
     if (error) throw error;
     return false;
   }
-  const { error } = await supabase.from('wishlists').insert({ spot_id: spotId, device_id: did });
+  const { error } = await supabase.from('wishlists')
+    .upsert({ spot_id: spotId, user_id: uid, device_id: getDeviceId() }, { onConflict: 'spot_id,user_id' });
   if (error) throw error;
   return true;
 }
 
+export async function fetchLikedPhotoIds(): Promise<string[]> {
+  if (!hasSupabase) return [];
+  const uid = await getAuthUserId();
+  if (!uid) return [];
+  const { data, error } = await supabase
+    .from('photo_likes').select('photo_id').eq('user_id', uid);
+  if (error) throw error;
+  return (data ?? []).map((r: { photo_id: string }) => r.photo_id);
+}
+
 export async function isPhotoLiked(photoId: string): Promise<boolean> {
   if (!hasSupabase) return false;
+  const uid = await getAuthUserId();
+  if (!uid) return false;
   const { data, error } = await supabase
-    .from('photo_likes').select('id').eq('photo_id', photoId).eq('device_id', getDeviceId()).maybeSingle();
+    .from('photo_likes').select('id').eq('photo_id', photoId).eq('user_id', uid).maybeSingle();
   if (error) throw error;
   return !!data;
 }
 
 export async function togglePhotoLike(photoId: string, currentlyLiked: boolean): Promise<boolean> {
   if (!hasSupabase) return false;
-  const did = getDeviceId();
+  const uid = await getAuthUserId();
+  if (!uid) return false;
   if (currentlyLiked) {
-    await supabase.from('photo_likes').delete().eq('photo_id', photoId).eq('device_id', did);
+    await supabase.from('photo_likes').delete().eq('photo_id', photoId).eq('user_id', uid);
     try { await supabase.rpc('decrement_photo_likes', { p_photo_id: photoId }); } catch { /* ignore */ }
     return false;
   }
-  await supabase.from('photo_likes').insert({ photo_id: photoId, device_id: did });
+  await supabase.from('photo_likes')
+    .upsert({ photo_id: photoId, user_id: uid, device_id: getDeviceId() }, { onConflict: 'photo_id,user_id' });
   try { await supabase.rpc('increment_photo_likes', { p_photo_id: photoId }); } catch { /* ignore */ }
   return true;
+}
+
+export async function fetchFollowedAuthors(): Promise<string[]> {
+  if (!hasSupabase) return [];
+  const uid = await getAuthUserId();
+  if (!uid) return [];
+  const { data, error } = await supabase
+    .from('photographer_follows').select('author').eq('user_id', uid);
+  if (error) throw error;
+  return (data ?? []).map((r: { author: string }) => r.author);
+}
+
+export async function fetchMyPioneerSpotIds(): Promise<string[]> {
+  if (!hasSupabase) return [];
+  const uid = await getAuthUserId();
+  if (!uid) return [];
+  const { data, error } = await supabase
+    .from('spots').select('id').eq('user_id', uid);
+  if (error) throw error;
+  return (data ?? []).map((r: { id: string }) => r.id);
+}
+
+export async function fetchMyPhotos(): Promise<(Photo & { spot?: Spot })[]> {
+  if (!hasSupabase) return [];
+  const uid = await getAuthUserId();
+  if (!uid) return [];
+  const { data, error } = await supabase
+    .from('photos').select('*, spot:spots(*)').eq('user_id', uid)
+    .order('likes', { ascending: false });
+  if (error) throw error;
+  return (data ?? []) as (Photo & { spot?: Spot })[];
 }
 
 // Search for the upload modal — municipalities + natural landmarks
