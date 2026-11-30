@@ -73,12 +73,14 @@ function searchSpotsList(spots: SpotWithRelations[], query: string, lang: string
   if (!q) return [];
   return spots
     .filter((s) => {
-      const displayName = lang === 'EUS' && s.euskal_herria ? basqueName(s.id, s.name) : s.name;
-      const eusAlt = s.euskal_herria ? basqueName(s.id, s.name) : '';
+      const displayName = localizedSpotName(s, lang);
+      const eusAlt = localizedSpotName(s, 'EUS');
+      const esAlt = localizedSpotName(s, 'ES');
       return (
         norm(displayName).includes(q) ||
         norm(s.name).includes(q) ||
-        (eusAlt ? norm(eusAlt).includes(q) : false) ||
+        norm(eusAlt).includes(q) ||
+        norm(esAlt).includes(q) ||
         (s.province ? norm(s.province).includes(q) : false) ||
         (s.region ? norm(s.region).includes(q) : false) ||
         (s.country ? norm(s.country).includes(q) : false)
@@ -88,7 +90,7 @@ function searchSpotsList(spots: SpotWithRelations[], query: string, lang: string
     .map((s) => ({
       type: 'spot' as const,
       id: s.id,
-      name: lang === 'EUS' && s.euskal_herria ? basqueName(s.id, s.name) : s.name,
+      name: localizedSpotName(s, lang),
       category: s.category,
       country_code: s.country_code,
       euskal_herria: s.euskal_herria,
