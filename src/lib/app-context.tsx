@@ -11,7 +11,7 @@ export interface UserReview {
   date: string;
 }
 import { makeT } from './i18n';
-import { fetchVisits, markVisited, unmarkVisited } from './data';
+import { fetchVisits, markVisited, unmarkVisited, togglePhotoLike } from './data';
 import { removeUserAvatar } from './user-avatar';
 import { supabase, hasSupabase } from './supabase';
 import {
