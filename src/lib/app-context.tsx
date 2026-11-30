@@ -367,16 +367,18 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const isSaved = useCallback((spotId: string) => savedSpotIds.includes(spotId), [savedSpotIds]);
 
   const toggleLikedPhoto = useCallback((photoId: string) => {
-      if (!user) {
-    setAuthOpen(true);
-    return;
-  }
+    if (!user) {
+      setAuthOpen(true);
+      return;
+    }
+    const wasLiked = likedPhotoIds.includes(photoId);
     setLikedPhotoIds((prev) => {
       const next = prev.includes(photoId) ? prev.filter((id) => id !== photoId) : [...prev, photoId];
       try { localStorage.setItem(LIKED_PHOTOS_KEY, JSON.stringify(next)); } catch { /* ignore */ }
       return next;
     });
-  }, []);
+    togglePhotoLike(photoId, wasLiked).catch(() => {});
+  }, [user, likedPhotoIds]);
 
   const saveUserReview = useCallback((review: UserReview) => {
     setUserReviews((prev) => {
