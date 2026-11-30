@@ -169,13 +169,37 @@ export function AddPlaceModal({ onClose, onCreated, withPhoto = false }: { onClo
         const w = img.naturalWidth || 1200;
         const h = img.naturalHeight || 800;
         created = await insertSpotWithPhoto(
-          selected, category, ratings, tip.trim() || null, tipAuthor || photoAuthor,
+          selected, category, { ...ratings, overall: overallRating }, tip.trim() || null, tipAuthor || photoAuthor,
           { imageUrl, width: w, height: h, author: photoAuthor || 'Viajero', exif: exifData ?? undefined },
         );
       } else {
-        created = await insertSpot(selected, category, ratings, tip.trim() || null, tipAuthor);
+        created = await insertSpot(selected, category, { ...ratings, overall: overallRating }, tip.trim() || null, tipAuthor);
       }
-      if (created) addPioneerSpotId(created.id);
+      if (created) {
+        addPioneerSpotId(created.id);
+        saveRatingOverride({
+          spotId: created.id,
+          baseRating: overallRating,
+          baseCount: 1,
+          basePhotogenic: ratings.photogenic,
+          baseTranquility: ratings.tranquility,
+          baseAccessibility: ratings.accessibility,
+          overall: overallRating,
+          photogenic: ratings.photogenic,
+          tranquility: ratings.tranquility,
+          accessibility: ratings.accessibility,
+          isFirstVote: false,
+        });
+        saveUserReview({
+          spotId: created.id,
+          spotName: created.name,
+          province: created.province ?? selected.region ?? selected.country,
+          image: withPhoto && imageUrl ? imageUrl : created.cover_photo?.image_url,
+          overall: overallRating,
+          tip: tip.trim() || undefined,
+          date: new Date().toISOString(),
+        });
+      }
       setStep(5);
     } catch (e) {
       setError((e as Error).message);
