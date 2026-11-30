@@ -423,7 +423,7 @@ export function MapView({ refreshKey }: { refreshKey?: number }) {
         existing.setIcon(icon);
       } else {
         const mk = L.marker([s.latitude, s.longitude], { icon }).addTo(group);
-        const label = lang === 'EUS' && s.euskal_herria ? basqueName(s.id, s.name) : s.name;
+        const label = localizedSpotName(s, lang);
         mk.bindPopup(`<div style="font-weight:600;font-size:13px">${label}<br/><span style="font-weight:400;font-size:11px;opacity:.7">${getLocalizedCountry(s, lang).name}</span></div>`);
         mk.on('click', () => {
           setSelected(s);
