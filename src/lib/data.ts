@@ -517,8 +517,10 @@ export async function insertSpotWithPhoto(
   if (photoErr) throw photoErr;
 
   // Insert the initial rating
+  const uid = await getAuthUserId();
   await supabase.from('ratings').insert({
     spot_id: spotData.id,
+    ...(uid ? { user_id: uid } : {}),
     device_id: activeDeviceId,
     photogenic: ratings.photogenic,
     tranquility: ratings.tranquility,
