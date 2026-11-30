@@ -425,8 +425,10 @@ export async function insertSpot(
   const activeDeviceId = getDeviceId();
 
   // Insert the initial rating
+  const uid = await getAuthUserId();
   await supabase.from('ratings').insert({
     spot_id: data.id,
+    ...(uid ? { user_id: uid } : {}),
     device_id: activeDeviceId,
     photogenic: ratings.photogenic,
     tranquility: ratings.tranquility,
