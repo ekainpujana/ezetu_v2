@@ -19,7 +19,8 @@ import {
   fetchMyRatings, fetchFollowedAuthors,
 } from './data';
 import { replaceFollowedUsers, toUserProfile } from './followed-users';
-import { basqueName, getLocalizedCountry } from './utils';
+import { geoLabel } from './geo';
+import { localizedSpotName, getLocalizedCountry } from './utils';
 import { removeUserAvatar } from './user-avatar';
 import { supabase, hasSupabase } from './supabase';
 import {
@@ -94,6 +95,7 @@ interface AppCtx {
   bumpSpotsRefresh: () => void;
   visitedSpotIds: Set<string>;
   toggleVisited: (spotId: string) => void;
+  ensureVisited: (spotId: string) => void;
   savedSpotIds: string[];
   toggleSaved: (spotId: string) => void;
   isSaved: (spotId: string) => boolean;
@@ -293,8 +295,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
           const overallVal = r.overall ?? Math.round((r.photogenic + r.tranquility + r.accessibility) / 3);
           next[r.spot_id] = {
             spotId: r.spot_id,
-            spotName: sp ? (lang === 'EUS' && sp.euskal_herria ? basqueName(sp.id, sp.name) : sp.name) : r.spot_id,
-            province: sp ? (sp.province ?? getLocalizedCountry(sp, lang).name) : '',
+            spotName: sp ? localizedSpotName(sp, lang) : r.spot_id,
+            province: sp ? (sp.province ? geoLabel(sp.province, lang) : getLocalizedCountry(sp, lang).name) : '',
             image: cover?.image_url,
             overall: overallVal,
             date: r.created_at ?? new Date().toISOString(),
@@ -416,6 +418,17 @@ export function AppProvider({ children }: { children: ReactNode }) {
       showToast(lang === 'EUS' ? 'Lekua zure Pasaporteara gehitu da' : t('visitedToast'), '🎉');
     }
   }, [visitedSpotIds, showToast, t, lang]);
+
+  const ensureVisited = useCallback((spotId: string) => {
+    setVisitedSpotIds((prev) => {
+      if (prev.has(spotId)) return prev;
+      const next = new Set(prev);
+      next.add(spotId);
+      saveVisited(next);
+      return next;
+    });
+    markVisited(spotId).catch(() => {});
+  }, []);
 
   const toggleSaved = useCallback((spotId: string) => {
     const exists = savedSpotIds.includes(spotId);
@@ -541,7 +554,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
     else root.classList.remove('dark');
   }, [theme]);
 
-  // Track OS preference changes when in auto mode
   useEffect(() => {
     if (themeMode !== 'auto') return;
     const mq = window.matchMedia('(prefers-color-scheme: dark)');
@@ -583,6 +595,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     lightboxPhotos, lightboxSpot, lightboxIndex, lightboxPhotoSpots, lightboxViewSpot, lightboxAwardLabels, openLightbox, closeLightbox,
     visitedSpotIds: user ? visitedSpotIds : EMPTY_SET,
     toggleVisited,
+    ensureVisited,
     savedSpotIds: user ? savedSpotIds : EMPTY_STRINGS,
     toggleSaved,
     isSaved: user ? isSaved : RETURN_FALSE,
@@ -635,6 +648,7 @@ export function useApp(): AppCtx {
     lightboxPhotoSpots: null, lightboxViewSpot: null, lightboxAwardLabels: null,
     openLightbox: noop as AppCtx['openLightbox'], closeLightbox: noop as AppCtx['closeLightbox'],
     visitedSpotIds: new Set(), toggleVisited: noop as AppCtx['toggleVisited'],
+    ensureVisited: noop as AppCtx['ensureVisited'],
     savedSpotIds: [], toggleSaved: noop as AppCtx['toggleSaved'], isSaved: (() => false) as AppCtx['isSaved'],
     toasts: [], dismissToast: noop as AppCtx['dismissToast'], showToast: noop as AppCtx['showToast'],
     rankingsFilter: null,
