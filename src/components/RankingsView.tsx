@@ -452,7 +452,6 @@ const starBreakdown = Math.round(spotScore.bayesianStars);
 
                   <h3 className="font-600 text-sm text-forest-800 dark:text-sand-100 truncate mt-1">
   {localizedSpotName(s, lang)}
-</h3>
                   </h3>
 
                   <div className="mt-0.5">
