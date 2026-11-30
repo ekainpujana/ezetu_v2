@@ -1,4 +1,4 @@
-import type { LangCode } from './types';
+import type { LangCode, Translations } from './types';
 
 export function flagEmoji(cc: string): string {
   if (!cc || cc.length !== 2) return '🏳️';
@@ -8,17 +8,52 @@ export function flagEmoji(cc: string): string {
          String.fromCodePoint(A + (cc.charCodeAt(1) - base));
 }
 
-// Basque place-name overrides for spots within Euskal Herria.
-// Keyed by spot id — keeps the canonical ES/EN name as DB default and only
-// swaps in the Basque form when the active language is EUS.
 const BASQUE_NAMES: Record<string, string> = {
   '11111111-1111-4111-8111-111111111101': 'Gaztelugatxe',
   '11111111-1111-4111-8111-111111111303': 'Bardenak',
   '11111111-1111-4111-8111-111111111304': 'Donibane Garazi',
+  '11111111-1111-4111-8111-111111111302': 'Gorbeiako Gurutzea',
+  '11111111-1111-4111-8111-111111111204': 'Aralar mendilerroa',
+};
+
+const SEED_SPOT_NAMES: Record<string, Partial<Record<string, string>>> = {
+  '11111111-1111-4111-8111-111111111305': { es: 'San Sebastián', eu: 'Donostia', en: 'San Sebastián', fr: 'Saint-Sébastien', it: 'San Sebastián', de: 'San Sebastián', pt: 'San Sebastián' },
+  '11111111-1111-4111-8111-111111111304': { es: 'San Juan Pie de Puerto', eu: 'Donibane Garazi', en: 'Saint-Jean-Pied-de-Port', fr: 'Saint-Jean-Pied-de-Port', it: 'Saint-Jean-Pied-de-Port', de: 'Saint-Jean-Pied-de-Port', pt: 'Saint-Jean-Pied-de-Port' },
+  '11111111-1111-4111-8111-111111111303': { es: 'Bardenas Reales', eu: 'Bardenak', en: 'Bardenas Reales', fr: 'Bardenas Reales', it: 'Bardenas Reales', de: 'Bardenas Reales', pt: 'Bardenas Reales' },
+  '11111111-1111-4111-8111-111111111302': { es: 'Cruz del Gorbeia', eu: 'Gorbeiako Gurutzea', en: 'Gorbeia Cross', fr: 'Croix du Gorbeia', it: 'Croce del Gorbeia', de: 'Gorbeia-Kreuz', pt: 'Cruz do Gorbeia' },
+  '11111111-1111-4111-8111-111111111204': { es: 'Sierra de Aralar', eu: 'Aralar mendilerroa', en: 'Aralar Range', fr: 'Massif d’Aralar', it: 'Sierra di Aralar', de: 'Aralar-Gebirge', pt: 'Serra de Aralar' },
+  '11111111-1111-4111-8111-111111111206': { es: 'Valle de Ordesa', eu: 'Ordesako harana', en: 'Ordesa Valley', fr: 'Vallée d’Ordesa', it: 'Valle di Ordesa', de: 'Ordesa-Tal', pt: 'Vale de Ordesa' },
+  '11111111-1111-4111-8111-111111111207': { es: 'Pico Aneto', eu: 'Aneto gailurra', en: 'Aneto Peak', fr: 'Pic d’Aneto', it: 'Picco Aneto', de: 'Pico de Aneto', pt: 'Pico Aneto' },
+  '11111111-1111-4111-8111-111111111209': { es: 'Circo de Gavarnie', eu: 'Gavarnieko zirkua', en: 'Cirque de Gavarnie', fr: 'Cirque de Gavarnie', it: 'Circo di Gavarnie', de: 'Cirque de Gavarnie', pt: 'Circo de Gavarnie' },
+  '11111111-1111-4111-8111-111111111210': { es: 'Puerto de Somport', eu: 'Somport mendatea', en: 'Somport Pass', fr: 'Col du Somport', it: 'Passo del Somport', de: 'Somport-Pass', pt: 'Porto de Somport' },
+  '11111111-1111-4111-8111-111111111214': { es: 'Cervino / Matterhorn', eu: 'Matterhorn', en: 'Matterhorn', fr: 'Cervin', it: 'Cervino', de: 'Matterhorn', pt: 'Matterhorn' },
+  '11111111-1111-4111-8111-111111111217': { es: "Val d'Orcia", eu: "Val d'Orcia", en: "Val d'Orcia", fr: "Val d'Orcia", it: "Val d'Orcia", de: "Val d'Orcia", pt: "Val d'Orcia" },
+  '11111111-1111-4111-8111-111111111221': { es: 'Campiña de Siena', eu: 'Sienako landazabala', en: 'Siena Countryside', fr: 'Campagne de Sienne', it: 'Campagna Senese', de: 'Landschaft um Siena', pt: 'Campo de Siena' },
+  '11111111-1111-4111-8111-111111111107': { es: 'Kioto', eu: 'Kioto', en: 'Kyoto', fr: 'Kyoto', it: 'Kyoto', de: 'Kyoto', pt: 'Quioto' },
 };
 
 export function basqueName(spotId: string, fallback: string): string {
   return BASQUE_NAMES[spotId] ?? fallback;
+}
+
+const LANG_SHORT: Record<string, string> = {
+  EUS: 'eu', ES: 'es', EN: 'en', FR: 'fr', DE: 'de', IT: 'it', PT: 'pt',
+  eu: 'eu', es: 'es', en: 'en', fr: 'fr', de: 'de', it: 'it', pt: 'pt',
+};
+
+export function localizedSpotName(
+  spot: { id: string; name: string; translations?: Translations | string | null; euskal_herria?: string | null },
+  lang: LangCode | string,
+): string {
+  const key = LANG_SHORT[lang] ?? String(lang).toLowerCase().slice(0, 2);
+  if (spot.translations && typeof spot.translations === 'object') {
+    const trName = spot.translations[`name_${key}`];
+    if (trName && typeof trName === 'string' && trName.trim()) return trName.trim();
+  }
+  const seedLocalized = SEED_SPOT_NAMES[spot.id]?.[key];
+  if (seedLocalized) return seedLocalized;
+  if (key === 'eu' && spot.euskal_herria) return basqueName(spot.id, spot.name);
+  return spot.name;
 }
 
 export const COUNTRY_NAMES: Record<string, Record<string, string>> = {
@@ -41,10 +76,8 @@ export function countryName(countryCode: string, lang: LangCode | string, fallba
   const dictKey = COUNTRY_DICT_KEY[lang] ?? (norm === 'eus' || norm === 'eu' ? 'eu' : norm.slice(0, 2)) ?? 'es';
   const dict = COUNTRY_NAMES[dictKey] ?? COUNTRY_NAMES.es;
 
-  // 1. Si el país está en tu lista de 9 países manuales (o es EH)
   if (dict?.[countryCode]) return dict[countryCode];
 
-  // 2. Traductor nativo del navegador para los más de 200 países del mundo
   try {
     if (countryCode && countryCode.length === 2 && countryCode !== 'EH') {
       const dn = new Intl.DisplayNames([dictKey, 'es'], { type: 'region' });
@@ -56,7 +89,6 @@ export function countryName(countryCode: string, lang: LangCode | string, fallba
   return COUNTRY_NAMES.es?.[countryCode] ?? fallback;
 }
 
-// Ikurriña and "Euskal Herria" only appear in Basque; everywhere else Basque spots show the Spanish flag and Spain's name.
 export function getLocalizedCountry(
   spot: { country: string; country_code: string; euskal_herria: string | null },
   lang: LangCode,
@@ -70,12 +102,6 @@ export function formatLikes(n: number): string {
   return `${n}`;
 }
 
-/**
- * Returns the translated text for the current language, falling back to
- * Spanish, then to the original `fallback` string (English).
- * Safely handles both string and object formats — newly added spots may
- * have a plain string description instead of a translations object.
- */
 export function translatedText(
   translations: Record<string, string> | string | null | undefined,
   langKey: string,
