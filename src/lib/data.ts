@@ -204,6 +204,14 @@ export async function searchPlacesWorldwide(
       if (rType === 'city' ? maxDim > 75 : maxDim > 25) tooLarge = true;
     }
 
+    const isCommercialPoi =
+      BLOCKED_POI_CATEGORIES.some((prefix) => cat.includes(prefix)) ||
+      BLOCKED_NAME_KEYWORDS.some((kw) => normName.startsWith(kw) || normName.includes(` ${kw}`)) ||
+      ((rType === 'amenity' || rType === 'building') &&
+        !ALLOWED_LANDMARK_KEYWORDS.some((kw) => cat.includes(kw)));
+
+    if (isCommercialPoi) continue;
+
     const isBlockedCategory =
       BLOCKED_RESULT_TYPES.has(rType) ||
       cat.includes('national_park') ||
