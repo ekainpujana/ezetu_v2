@@ -264,9 +264,9 @@ export function PassportView({ refreshKey }: { refreshKey?: number }) {
     const isInCtx = likedPhotoIds.map(String).includes(String(photo.id));
     if (isInCtx) {
       toggleLikedPhoto(photo.id);
-    } else if (supabase) {
+    } else if (supabase && user?.id) {
       try {
-        await supabase.from('photo_likes').delete().eq('device_id', getDeviceId()).eq('photo_id', photo.id);
+        await supabase.from('photo_likes').delete().eq('user_id', user.id).eq('photo_id', photo.id);
       } catch { /* ignore */ }
     }
     setRemoteLikedPhotos((prev) => prev.filter((item) => String(item.id) !== String(photo.id)));
