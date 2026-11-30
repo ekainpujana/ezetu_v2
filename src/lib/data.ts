@@ -11,6 +11,16 @@ const SEED_PHOTOS_BY_TREND = SEED_PHOTOS_BY_LIKES; // alias for compatibility
 
 export const deviceId = getDeviceId();
 
+async function getAuthUserId(): Promise<string | null> {
+  if (!hasSupabase) return null;
+  try {
+    const { data } = await supabase.auth.getSession();
+    return data.session?.user?.id ?? null;
+  } catch {
+    return null;
+  }
+}
+
 // ---------------------------------------------------------------------------
 // Worldwide autocomplete dataset for the "Registrar Nuevo Rincón" flow.
 // These are real places not yet in the DB, ready to be unlocked by explorers.
