@@ -44,7 +44,7 @@ const SPOT_REASONS: ReasonEntry[] = [
 const PHOTO_REASONS: ReasonEntry[] = [
   { key: 'ai_generated', icon: '🤖', label: { es: 'Imagen generada con IA', eu: 'Adimen Artifizialez sortutako irudia', en: 'AI-generated image' } },
   { key: 'fake_place', icon: '🗺️', label: { es: 'Lugar inventado o ficticio', eu: 'Asmatutako leku ez-erreala', en: 'Non-existent place' } },
-  { key: 'wrong_place', icon: '📍', label: { es: 'No se corresponde con este lugar', eu: 'Ez dator bat leku honekin', en: 'Wrong location tagged' } },
+  { key: 'wrong_place', icon: 'pin', label: { es: 'No se corresponde con este lugar', eu: 'Ez dator bat leku honekin', en: 'Wrong location tagged' } },
   { key: 'people_selfie', icon: '👤', label: { es: 'Aparecen personas o selfies', eu: 'Pertsonak edo selfie-ak agertzen dira', en: 'Contains people or selfies' } },
   { key: 'plagiarism', icon: '📸', label: { es: 'Plagio o foto robada de internet', eu: 'Beste norbaiten argazki lapurtua', en: 'Stolen photo or plagiarism' } },
 ];
