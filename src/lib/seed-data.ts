@@ -215,7 +215,6 @@ export const SEED_PHOTOS: Photo[] = [
   photo('s213', '11111111-1111-4111-8111-111111111213', 'https://images.pexels.com/photos/33786361/pexels-photo-33786361.jpeg?auto=compress&cs=tinysrgb&h=650&w=940', 5472, 3648, 'Igor Passchier', 'winter', 2000, 79.3),
   photo('s216', '11111111-1111-4111-8111-111111111216', 'https://images.pexels.com/photos/23358699/pexels-photo-23358699.jpeg?auto=compress&cs=tinysrgb&h=650&w=940', 3280, 2464, 'Dmitry Romanoff', 'summer', 1900, 77.1),
   photo('s219', '11111111-1111-4111-8111-111111111219', 'https://images.pexels.com/photos/14373361/pexels-photo-14373361.jpeg?auto=compress&cs=tinysrgb&h=650&w=940', 4032, 3024, 'Vlado Paunovic', 'summer', 1750, 71.8),
-  photo('s224', '11111111-1111-4111-8111-111111111224', 'https://images.pexels.com/photos/28353887/pexels-photo-28353887.jpeg?auto=compress&cs=tinysrgb&h=650&w=940', 6000, 4000, 'Antonio Porras Llopis', 'summer', 1950, 78.9),
   photo('s301', '11111111-1111-4111-8111-111111111301', 'https://images.pexels.com/photos/33183368/pexels-photo-33183368.jpeg?auto=compress&cs=tinysrgb&h=650&w=940', 5860, 3907, 'Daniel Ledesma', 'spring', 2100, 81.4),
   photo('s305', '11111111-1111-4111-8111-111111111305', 'https://images.pexels.com/photos/29283772/pexels-photo-29283772.jpeg?auto=compress&cs=tinysrgb&h=650&w=940', 2846, 1991, 'luis Peralta', 'summer', 2200, 83.7),
   photo('s202', '11111111-1111-4111-8111-111111111202', 'https://images.pexels.com/photos/38037238/pexels-photo-38037238.jpeg?auto=compress&cs=tinysrgb&h=650&w=940', 4416, 2488, 'J MAD', 'spring', 1600, 69.5),
