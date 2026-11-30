@@ -41,13 +41,13 @@ export function QuickRateModal({ spot, onClose }: QuickRateModalProps) {
 
     const isFirstTime = !existingReview && !existingOverride;
     const baseCount = spot.ratings_count || 0;
-    const baseRating = spot.bayesian_rating || 4.5;
-    const pVal = subRatings.photogenic || overall;
-    const tVal = subRatings.tranquility || overall;
-    const aVal = subRatings.accessibility || overall;
+const baseRating = spot.bayesian_rating || 4.5;
+const pVal = subRatings.photogenic || overall;
+const tVal = subRatings.tranquility || overall;
+const aVal = subRatings.accessibility || overall;
 
-    // 0. Guardar voto en Supabase (tabla ratings) en segundo plano
-    upsertRating(spot.id, pVal, tVal, aVal, overall).catch(() => { /* fallback local ya guardado */ });
+// 0. Guardar voto en Supabase (tabla ratings) en segundo plano
+upsertRating(spot.id, pVal, tVal, aVal, overall).catch(() => { /* fallback local ya guardado */ });
 
     // 1. Guardar en memoria de overrides (actualiza ranking y mapa en tiempo real)
     saveRatingOverride({
