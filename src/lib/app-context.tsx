@@ -10,6 +10,7 @@ export interface UserReview {
   tip?: string;
   date: string;
 }
+
 import { makeT } from './i18n';
 import {
   fetchVisits, markVisited, unmarkVisited,
@@ -193,10 +194,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<LangCode>(() => (localStorage.getItem(LANG_KEY) as LangCode) ?? 'ES');
   const [tab, setTabState] = useState<ViewTab>('gallery');
   const [galleryMode, setGalleryMode] = useState<'feed' | 'best'>('feed');
+
   const setTab = useCallback((v: ViewTab) => {
     setTabState(v);
     if (v === 'gallery') setGalleryMode('feed');
   }, []);
+
   const [mapLayer, setMapLayer] = useState<'all' | 'visited' | 'saved'>('all');
   const [photographerOpen, setPhotographerOpen] = useState<string | null>(null);
   const [uploadOpen, setUploadOpen] = useState(false);
@@ -243,6 +246,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   });
   const [authOpen, setAuthOpen] = useState(false);
 
+  // Hidratar datos del usuario desde Supabase al iniciar sesión
   useEffect(() => {
     if (!hasSupabase || !user?.id) return;
     let alive = true;
@@ -309,14 +313,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [user?.id, lang]);
 
   const t = useMemo(() => makeT(lang), [lang]);
-
   const bumpSpotsRefresh = useCallback(() => setSpotsRefreshKey((k) => k + 1), []);
+
   const openLightbox = useCallback((photos: Photo[], spot: Spot | null, index: number, opts?: { photoSpots?: Record<string, Spot>; onViewSpot?: (spot: Spot) => void; awardLabels?: Record<string, string> }) => {
     setLightboxPhotos(photos); setLightboxSpot(spot); setLightboxIndex(index);
     setLightboxPhotoSpots(opts?.photoSpots ?? null);
     setLightboxViewSpot(opts?.onViewSpot ? () => opts.onViewSpot! : null);
     setLightboxAwardLabels(opts?.awardLabels ?? null);
   }, []);
+
   const closeLightbox = useCallback(() => {
     setLightboxPhotos(null); setLightboxPhotoSpots(null); setLightboxViewSpot(null); setLightboxAwardLabels(null);
   }, []);
@@ -327,7 +332,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setContributeOpen(false); setWishlistOpen(false); setFocusedSpotId(null);
     setRankingsFilter(filter);
     setTab('rankings');
-  }, []);
+  }, [setTab]);
 
   const clearRankingsFilter = useCallback(() => setRankingsFilter(null), []);
 
@@ -435,7 +440,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       return next;
     });
     togglePhotoLike(photoId, wasLiked).catch(() => {});
-  }, [user, likedPhotoIds]);
+  }, [user, likedPhotoIds, setAuthOpen]);
 
   const saveUserReview = useCallback((review: UserReview) => {
     setUserReviews((prev) => {
@@ -476,7 +481,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         setUserTips([]);
         localStorage.removeItem('ezetu_pioneer_spots');
         localStorage.removeItem('ezetu_passport_tiers');
-       localStorage.removeItem('ezetu_followed_users');
+        localStorage.removeItem('ezetu_followed_users');
         localStorage.removeItem('ezetu_spot_ratings_overrides');
         removeUserAvatar();
       } else {
@@ -510,7 +515,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setUserRoleState('user');
     setUser(null);
     setAuthOpen(false);
-  }, []);
+  }, [setAuthOpen]);
 
   useEffect(() => {
     if (!hasSupabase) return;
@@ -611,7 +616,7 @@ export function useApp(): AppCtx {
     theme: 'light', themeMode: 'auto', setThemeMode: noop as AppCtx['setThemeMode'], toggleTheme: noop as AppCtx['toggleTheme'],
     lang: 'ES', setLang: noop as AppCtx['setLang'],
     t: (k: string) => k,
-   tab: 'gallery', setTab: noop as AppCtx['setTab'],
+    tab: 'gallery', setTab: noop as AppCtx['setTab'],
     galleryMode: 'feed', setGalleryMode: noop as AppCtx['setGalleryMode'],
     uploadOpen: false, setUploadOpen: noop as AppCtx['setUploadOpen'],
     addPlaceOpen: false, setAddPlaceOpen: noop as AppCtx['setAddPlaceOpen'],
