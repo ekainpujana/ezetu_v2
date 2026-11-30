@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { X, Star, Sparkles, Check, Edit3, ArrowRight } from 'lucide-react';
 import { useApp } from '@/lib/app-context';
 import { upsertRating } from '@/lib/data';
+import { upsertRating } from '@/lib/data';
 import type { Spot } from '@/lib/types';
 import { categoryColor, basqueName } from '@/lib/utils';
 import { getOverride, saveRatingOverride } from '@/lib/rating-overrides';
