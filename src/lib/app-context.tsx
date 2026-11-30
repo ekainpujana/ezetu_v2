@@ -11,7 +11,14 @@ export interface UserReview {
   date: string;
 }
 import { makeT } from './i18n';
-import { fetchVisits, markVisited, unmarkVisited, togglePhotoLike } from './data';
+import {
+  fetchVisits, markVisited, unmarkVisited,
+  fetchWishlist, toggleWishlist,
+  fetchLikedPhotoIds, togglePhotoLike,
+  fetchMyRatings, fetchFollowedAuthors,
+} from './data';
+import { replaceFollowedUsers, toUserProfile } from './followed-users';
+import { basqueName, getLocalizedCountry } from './utils';
 import { removeUserAvatar } from './user-avatar';
 import { supabase, hasSupabase } from './supabase';
 import {
