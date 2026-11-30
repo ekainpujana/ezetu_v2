@@ -74,6 +74,8 @@ interface AppCtx {
   setContributeOpen: (v: boolean) => void;
   prefilledComarca: string | null;
   setPrefilledComarca: (v: string | null) => void;
+  prefilledPlaceQuery: string | null;
+  setPrefilledPlaceQuery: (q: string | null) => void;
   wishlistOpen: boolean;
   setWishlistOpen: (v: boolean) => void;
   focusedSpotId: string | null;
@@ -207,6 +209,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [addPlaceWithPhotoOpen, setAddPlaceWithPhotoOpen] = useState(false);
   const [contributeOpen, setContributeOpen] = useState(false);
   const [prefilledComarca, setPrefilledComarca] = useState<string | null>(null);
+  const [prefilledPlaceQuery, setPrefilledPlaceQuery] = useState<string | null>(null);
   const [wishlistOpen, setWishlistOpen] = useState(false);
   const [focusedSpotId, setFocusedSpotId] = useState<string | null>(null);
   const [focusedAreaBounds, setFocusedAreaBounds] = useState<[[number, number], [number, number]] | null>(null);
@@ -575,7 +578,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     mapLayer, setMapLayer,
     photographerOpen, setPhotographerOpen,
     theme, themeMode, setThemeMode, toggleTheme, lang, setLang, t,
-    tab, setTab, galleryMode, setGalleryMode, uploadOpen, setUploadOpen, addPlaceOpen, setAddPlaceOpen, addPlaceWithPhotoOpen, setAddPlaceWithPhotoOpen, contributeOpen, setContributeOpen, prefilledComarca, setPrefilledComarca, wishlistOpen, setWishlistOpen,
+    tab, setTab, galleryMode, setGalleryMode, uploadOpen, setUploadOpen, addPlaceOpen, setAddPlaceOpen, addPlaceWithPhotoOpen, setAddPlaceWithPhotoOpen, contributeOpen, setContributeOpen, prefilledComarca, setPrefilledComarca, prefilledPlaceQuery, setPrefilledPlaceQuery, wishlistOpen, setWishlistOpen,
     focusedSpotId, setFocusedSpotId, focusedAreaBounds, setFocusedAreaBounds, spotsRefreshKey, bumpSpotsRefresh,
     lightboxPhotos, lightboxSpot, lightboxIndex, lightboxPhotoSpots, lightboxViewSpot, lightboxAwardLabels, openLightbox, closeLightbox,
     visitedSpotIds: user ? visitedSpotIds : EMPTY_SET,
@@ -623,6 +626,7 @@ export function useApp(): AppCtx {
     addPlaceWithPhotoOpen: false, setAddPlaceWithPhotoOpen: noop as AppCtx['setAddPlaceWithPhotoOpen'],
     contributeOpen: false, setContributeOpen: noop as AppCtx['setContributeOpen'],
     prefilledComarca: null, setPrefilledComarca: noop as AppCtx['setPrefilledComarca'],
+    prefilledPlaceQuery: null, setPrefilledPlaceQuery: noop as AppCtx['setPrefilledPlaceQuery'],
     wishlistOpen: false, setWishlistOpen: noop as AppCtx['setWishlistOpen'],
     focusedSpotId: null, setFocusedSpotId: noop as AppCtx['setFocusedSpotId'],
     focusedAreaBounds: null, setFocusedAreaBounds: noop as AppCtx['setFocusedAreaBounds'],
