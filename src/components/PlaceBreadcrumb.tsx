@@ -22,6 +22,25 @@ const CHIP_TONE = {
   onLight: 'hover:text-forest-900 dark:hover:text-sand-100 hover:underline',
 };
 
+function RegionPinIcon({ tone }: { tone: 'onDark' | 'onLight' }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className="w-3.5 h-3.5 shrink-0" aria-hidden="true">
+      <path
+        d="M12 21.5 6.8 12.5a6 6 0 1 1 10.4 0L12 21.5Z"
+        stroke="currentColor"
+        strokeWidth="1.9"
+        strokeLinejoin="round"
+      />
+      <circle
+        cx="12"
+        cy="9.5"
+        r="2.2"
+        className={tone === 'onDark' ? 'fill-[#38BDF8]' : 'fill-[#0284C7] dark:fill-sky-400'}
+      />
+    </svg>
+  );
+}
+
 function toRankingContinent(raw: string | null): string {
   if (!raw) return 'all';
   const k = raw.toLowerCase();
