@@ -63,6 +63,10 @@ export function isUserFollowed(userId: string): boolean {
   return loadFollowedUsers().some((u) => u.id === userId);
 }
 
+export function replaceFollowedUsers(users: UserProfile[]): void {
+  writeList(users);
+}
+
 export function toggleFollowUser(user: UserProfile): boolean {
   const current = loadFollowedUsers();
   const exists = current.some((u) => u.id === user.id);
