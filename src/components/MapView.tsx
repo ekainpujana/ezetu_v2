@@ -186,9 +186,6 @@ export function MapView({ refreshKey }: { refreshKey?: number }) {
   const [loadingPhotosId, setLoadingPhotosId] = useState<string | null>(null);
   const { spots, loading } = useSpots(refreshKey ?? spotsRefreshKey);
 
-  const getSpotRating = (s: Spot) => getOverride(s.id)?.rating ?? s.bayesian_rating;
-  const getSpotReviewsCount = (s: Spot) => getOverride(s.id)?.reviewsCount ?? s.ratings_count;
-
   const savedIds = useMemo(() => new Set(savedSpotIds), [savedSpotIds]);
 
   const [selected, setSelected] = useState<SpotWithRelations | null>(null);
