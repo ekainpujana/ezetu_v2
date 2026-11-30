@@ -11,7 +11,7 @@ import type { Category } from '@/lib/types';
 import { criterionName, criterionTooltip, generalTitle, generalQuestion, type CriterionIndex } from '@/lib/ratings-i18n';
 
 export function AddPlaceModal({ onClose, onCreated, withPhoto = false }: { onClose: () => void; onCreated: () => void; withPhoto?: boolean }) {
-  const { t, lang, prefilledComarca } = useApp();
+  const { t, lang, prefilledComarca, saveUserReview } = useApp();
   const maxStep = withPhoto ? 4 : 3;
   const [step, setStep] = useState<1 | 2 | 3 | 4 | 5>(1);
   const [query, setQuery] = useState('');
