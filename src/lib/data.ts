@@ -172,6 +172,19 @@ const BROAD_REGIONS: BroadRegion[] = [
       { name: 'Cala Aiguafreda', category_hint: 'nature', province: 'Girona', description: 'Cala escondida · Girona', coordinates: [41.9510, 3.2180] },
     ],
   },
+  {
+    id: 'cabo-de-gata',
+    name: 'Cabo de Gata',
+    aliases: ['Parque Natural Cabo de Gata', 'Cabo de Gata-Níjar'],
+    country: 'Spain',
+    country_code: 'ES',
+    sub_spots: [
+      { name: 'Arrecife de las Sirenas', category_hint: 'nature', province: 'Almería', description: 'Mirador y arrecife volcánico · Almería', coordinates: [36.7219, -2.1922] },
+      { name: 'Playa de Mónsul', category_hint: 'nature', province: 'Almería', description: 'Playa virgen volcánica · Níjar', coordinates: [36.7312, -2.1524] },
+      { name: 'La Isleta del Moro', category_hint: 'village', province: 'Almería', description: 'Pueblo pesquero · Níjar', coordinates: [36.8139, -2.0514] },
+      { name: 'Playa de los Muertos', category_hint: 'nature', province: 'Almería', description: 'Cala icónica · Carboneras', coordinates: [36.9531, -1.8986] },
+    ],
+  },
 ];
 
 export function searchBroadRegions(query: string): BroadRegion[] {
