@@ -11,12 +11,17 @@ import type { Category } from '@/lib/types';
 import { criterionName, criterionTooltip, generalTitle, generalQuestion, type CriterionIndex } from '@/lib/ratings-i18n';
 
 export function AddPlaceModal({ onClose, onCreated, withPhoto = false }: { onClose: () => void; onCreated: () => void; withPhoto?: boolean }) {
-  const { t, lang, prefilledComarca, saveUserReview } = useApp();
+  const { t, lang, prefilledComarca, prefilledPlaceQuery, setPrefilledPlaceQuery, saveUserReview } = useApp();
   const maxStep = withPhoto ? 4 : 3;
+  const initialQuery = prefilledPlaceQuery?.trim() ?? '';
   const [step, setStep] = useState<1 | 2 | 3 | 4 | 5>(1);
-  const [query, setQuery] = useState('');
-  const [results, setResults] = useState<AutocompletePlace[]>([]);
-  const [broadResults, setBroadResults] = useState<BroadRegion[]>([]);
+  const [query, setQuery] = useState(initialQuery);
+  const [results, setResults] = useState<AutocompletePlace[]>(() =>
+    initialQuery.length > 0 && initialQuery.length < 3 ? searchAutocomplete(initialQuery) : [],
+  );
+  const [broadResults, setBroadResults] = useState<BroadRegion[]>(() =>
+    initialQuery ? searchBroadRegions(initialQuery) : [],
+  );
   const [selected, setSelected] = useState<AutocompletePlace | null>(null);
   const [selectedBroad, setSelectedBroad] = useState<BroadRegion | null>(null);
   const [category, setCategory] = useState<Category>('village');
@@ -209,6 +214,7 @@ export function AddPlaceModal({ onClose, onCreated, withPhoto = false }: { onClo
   };
 
   const close = () => {
+    setPrefilledPlaceQuery(null);
     if (step === 5) onCreated();
     onClose();
   };
@@ -492,7 +498,7 @@ export function AddPlaceModal({ onClose, onCreated, withPhoto = false }: { onClo
           {/* STEP 3 (photo-less) or STEP 4 (withPhoto): Ratings + tip */}
           {((step === 3 && !withPhoto) || (step === 4 && withPhoto)) && selected && (
             <div className="space-y-4">
-             <div className="rounded-2xl bg-white dark:bg-slate2-850 border border-forest-100 dark:border-slate2-800 p-4">
+              <div className="rounded-2xl bg-white dark:bg-slate2-850 border border-forest-100 dark:border-slate2-800 p-4">
                 <label className="text-xs font-600 text-forest-700/70 dark:text-sand-300/70 uppercase tracking-wider">{t('yourReview')}</label>
                 <p className="text-xs text-forest-700/60 dark:text-sand-300/60 mt-1 mb-3">{generalQuestion(category, lang)}</p>
 
@@ -522,24 +528,24 @@ export function AddPlaceModal({ onClose, onCreated, withPhoto = false }: { onClo
                     const k = (['photogenic', 'tranquility', 'accessibility'] as const)[idx];
                     const tip = criterionTooltip(category, idx, lang);
                     return (
-                    <div key={k} className="flex items-center gap-3">
-                      <div className="flex items-center gap-1.5 w-28 shrink-0">
-                        <span className="text-sm text-forest-700/80 dark:text-sand-300/80">{criterionName(category, idx, lang)}</span>
-                        <button type="button" className="group/tt relative w-3.5 h-3.5 rounded-full bg-slate-200 dark:bg-slate2-700 text-slate-500 dark:text-slate-300 hover:text-slate-800 dark:hover:text-white text-[10px] font-bold flex items-center justify-center transition-colors shrink-0">
-                          ⓘ
-                          <span className="pointer-events-none absolute left-1/2 -translate-x-1/2 bottom-full mb-2 w-52 z-50 rounded-xl bg-forest-800 dark:bg-slate2-700 text-white text-[11px] font-400 leading-relaxed p-2.5 opacity-0 group-hover/tt:opacity-100 transition-opacity shadow-lift whitespace-normal">
-                            {tip}
-                          </span>
-                        </button>
-                      </div>
-                      <div className="flex gap-1">
-                        {[1, 2, 3, 4, 5].map((n) => (
-                          <button key={n} onClick={() => setRatings((p) => ({ ...p, [k]: n }))} className="p-0.5">
-                            <Star className={`w-5 h-5 transition-colors ${n <= ratings[k] ? 'fill-terracotta-500 text-terracotta-500' : 'text-forest-300 dark:text-slate2-700'}`} />
+                      <div key={k} className="flex items-center gap-3">
+                        <div className="flex items-center gap-1.5 w-28 shrink-0">
+                          <span className="text-sm text-forest-700/80 dark:text-sand-300/80">{criterionName(category, idx, lang)}</span>
+                          <button type="button" className="group/tt relative w-3.5 h-3.5 rounded-full bg-slate-200 dark:bg-slate2-700 text-slate-500 dark:text-slate-300 hover:text-slate-800 dark:hover:text-white text-[10px] font-bold flex items-center justify-center transition-colors shrink-0">
+                            ⓘ
+                            <span className="pointer-events-none absolute left-1/2 -translate-x-1/2 bottom-full mb-2 w-52 z-50 rounded-xl bg-forest-800 dark:bg-slate2-700 text-white text-[11px] font-400 leading-relaxed p-2.5 opacity-0 group-hover/tt:opacity-100 transition-opacity shadow-lift whitespace-normal">
+                              {tip}
+                            </span>
                           </button>
-                        ))}
+                        </div>
+                        <div className="flex gap-1">
+                          {[1, 2, 3, 4, 5].map((n) => (
+                            <button key={n} onClick={() => setRatings((p) => ({ ...p, [k]: n }))} className="p-0.5">
+                              <Star className={`w-5 h-5 transition-colors ${n <= ratings[k] ? 'fill-terracotta-500 text-terracotta-500' : 'text-forest-300 dark:text-slate2-700'}`} />
+                            </button>
+                          ))}
+                        </div>
                       </div>
-                    </div>
                     );
                   })}
                 </div>
