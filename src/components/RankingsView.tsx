@@ -70,8 +70,6 @@ export function RankingsView({ refreshKey }: { refreshKey?: number }) {
   const [ratingSpot, setRatingSpot] = useState<Spot | null>(null);
   const [loadingPhotosId, setLoadingPhotosId] = useState<string | null>(null);
 
-  const getSpotRating = (s: Spot) => getOverride(s.id)?.rating ?? s.bayesian_rating;
-  const getSpotReviewsCount = (s: Spot) => getOverride(s.id)?.reviewsCount ?? s.ratings_count;
   const visitedIds = visitedSpotIds;
   const savedIds = useMemo(() => new Set(savedSpotIds), [savedSpotIds]);
 
