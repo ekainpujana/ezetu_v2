@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Search, X, Mountain, CornerDownLeft, User, MapPinPlus, Sparkles } from 'lucide-react';
 import { useApp } from '@/lib/app-context';
 import { useSpots, fetchAllPhotographers, type SpotWithRelations } from '@/lib/data';
-import { basqueName, getLocalizedCountry } from '@/lib/utils';
+import { localizedSpotName, getLocalizedCountry } from '@/lib/utils';
 import { getSpotScore } from '@/lib/scoring';
 import { socialText } from '@/lib/translations';
 import { Ikurrina } from './Ikurrina';
