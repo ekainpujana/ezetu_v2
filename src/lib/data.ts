@@ -152,7 +152,7 @@ export async function searchPlacesWorldwide(
   const q = query.trim();
   if (q.length < 3) return { places: searchAutocomplete(q), blockedBroadArea: false };
 
-  if (!GEOAPIFY_KEY || GEOAPIFY_KEY === '03fe7ce4b3594820a8d21b756ceea867') {
+  if (!GEOAPIFY_KEY || GEOAPIFY_KEY.startsWith('PON_AQUI')) {
     return { places: searchAutocomplete(q), blockedBroadArea: false };
   }
 
