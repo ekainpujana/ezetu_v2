@@ -74,7 +74,7 @@ export function searchAutocomplete(query: string): AutocompletePlace[] {
 }
 
 const GEOAPIFY_KEY =
-  (import.meta.env.VITE_GEOAPIFY_API_KEY as string | undefined) || '03fe7ce4b3594820a8d21b756ceea867';
+  (import.meta.env.VITE_GEOAPIFY_API_KEY as string | undefined) || 'cdd200fbed6e461db30b037a727a3db8';
 
 const BLOCKED_RESULT_TYPES = new Set(['country', 'state', 'county', 'postcode', 'street']);
 
