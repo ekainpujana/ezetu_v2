@@ -6,7 +6,7 @@ import type { Spot, Photo, Tip } from '@/lib/types';
 import { LANG_KEY } from '@/lib/types';
 import { useApp } from '@/lib/app-context';
 import { fetchPhotosForSpot, fetchTips, addTip, fetchMyRating, upsertRating, type SpotWithRelations } from '@/lib/data';
-import { flagEmoji, formatLikes, categoryColor, basqueName, getLocalizedCountry } from '@/lib/utils';
+import { flagEmoji, formatLikes, categoryColor, localizedSpotName, getLocalizedCountry } from '@/lib/utils';
 import { useAutoTranslatedText, AutoTranslatedText } from '@/lib/auto-translate';
 import { pickNearbySpots } from '@/lib/geo';
 import { criterionName, criterionTooltip, generalTitle, generalQuestion, type CriterionIndex } from '@/lib/ratings-i18n';
