@@ -477,6 +477,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         localStorage.removeItem('ezetu_pioneer_spots');
         localStorage.removeItem('ezetu_passport_tiers');
        localStorage.removeItem('ezetu_followed_users');
+        localStorage.removeItem('ezetu_spot_ratings_overrides');
         removeUserAvatar();
       } else {
         setVisitedSpotIds(loadVisited());
