@@ -153,11 +153,12 @@ export function SpotDrawer({ spot, allSpots, onClose, onVisitedChange, onWishlis
     onWishlistChange(spot.id, next);
   };
 
-  const communityAvg = override?.rating ?? spot.bayesian_rating;
+  const isSoleLocalVoter = !override && savedRatings !== null && spot.ratings_count <= 1;
+  const communityAvg = override?.rating ?? (isSoleLocalVoter && savedRatings.overall > 0 ? savedRatings.overall : spot.bayesian_rating);
   const communityCount = override?.reviewsCount ?? spot.ratings_count;
-  const communityPhotogenic = override?.photogenic ?? spot.bayesian_rating;
-  const communityTranquility = override?.tranquility ?? spot.bayesian_rating;
-  const communityAccessibility = override?.accessibility ?? spot.bayesian_rating;
+  const communityPhotogenic = override?.photogenic ?? (isSoleLocalVoter ? savedRatings.photogenic : spot.bayesian_rating);
+  const communityTranquility = override?.tranquility ?? (isSoleLocalVoter ? savedRatings.tranquility : spot.bayesian_rating);
+  const communityAccessibility = override?.accessibility ?? (isSoleLocalVoter ? savedRatings.accessibility : spot.bayesian_rating);
 
   const close = () => {
     if (inline) { onClose(); return; }
