@@ -104,7 +104,7 @@ export function saveRatingOverride(input: SaveRatingInput): SpotRatingOverride {
 
   // Editing — use existing override's count (not base) because the user's
   // vote is already baked into the stored averages.
-  const count = existing?.reviewsCount ?? input.baseCount + 1;
+  const count = existing?.reviewsCount ?? Math.max(1, input.baseCount);
   const prevRating = existing?.rating ?? input.baseRating;
   const prevPhotogenic = existing?.photogenic ?? input.basePhotogenic;
   const prevTranquility = existing?.tranquility ?? input.baseTranquility;
