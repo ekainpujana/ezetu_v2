@@ -41,6 +41,8 @@ export function AddPlaceModal({ onClose, onCreated, withPhoto = false }: { onClo
     if (q.trim().length < 3) {
       setResults(searchAutocomplete(q));
       setSearching(false);
+    } else {
+      setSearching(true);
     }
   };
 
