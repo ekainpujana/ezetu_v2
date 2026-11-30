@@ -49,7 +49,6 @@ const CAT_COLORS: Record<string, string> = {
   heritage: '#6366f1',
 };
 
-
 function rankBadgeClass(rank: number): string {
   if (rank === 1) return 'bg-gradient-to-br from-amber-400 to-amber-600 text-white';
   if (rank === 2) return 'bg-gradient-to-br from-slate-300 to-slate-500 text-white';
@@ -190,7 +189,7 @@ export function MapView({ refreshKey }: { refreshKey?: number }) {
 
   const [selected, setSelected] = useState<SpotWithRelations | null>(null);
   const [hovered, setHovered] = useState<string | null>(null);
- const [categoryFilter, setCategoryFilter] = useState<'all' | 'city' | 'village' | 'nature' | 'heritage'>('all');
+  const [categoryFilter, setCategoryFilter] = useState<'all' | 'city' | 'village' | 'nature' | 'heritage'>('all');
   const [boundsVersion, setBoundsVersion] = useState(0);
   const [pinMode, setPinMode] = useState<PinMode>('flags');
   const [visibleMapCount, setVisibleMapCount] = useState(12);
@@ -297,16 +296,25 @@ export function MapView({ refreshKey }: { refreshKey?: number }) {
     if (loading) return [];
     const byCat = (s: Spot) => categoryFilter === 'all' || s.category === categoryFilter;
     if (mapLayer === 'visited') {
-      return validSpots.filter((s) => visitedIds.has(s.id) && byCat(s)).sort((a, b) => getSpotRating(b) - getSpotRating(a));
+      return validSpots
+        .filter((s) => visitedIds.has(s.id) && byCat(s))
+        .sort((a, b) => getSpotScore(b).sortScore - getSpotScore(a).sortScore);
     }
     if (mapLayer === 'saved') {
-      return validSpots.filter((s) => savedIds.has(s.id) && byCat(s)).sort((a, b) => getSpotRating(b) - getSpotRating(a));
+      return validSpots
+        .filter((s) => savedIds.has(s.id) && byCat(s))
+        .sort((a, b) => getSpotScore(b).sortScore - getSpotScore(a).sortScore);
     }
-    if (!map.current) return validSpots.filter(byCat).slice().sort((a, b) => getSpotRating(b) - getSpotRating(a));
+    if (!map.current) {
+      return validSpots
+        .filter(byCat)
+        .slice()
+        .sort((a, b) => getSpotScore(b).sortScore - getSpotScore(a).sortScore);
+    }
     const b = map.current.getBounds();
     return validSpots
       .filter((s) => byCat(s) && b.contains(L.latLng(s.latitude, s.longitude)))
-      .sort((a, b) => getSpotRating(b) - getSpotRating(a));
+      .sort((a, b) => getSpotScore(b).sortScore - getSpotScore(a).sortScore);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [validSpots, categoryFilter, loading, boundsVersion, mapLayer, visitedIds, savedIds, spotsRefreshKey]);
 
@@ -486,7 +494,7 @@ export function MapView({ refreshKey }: { refreshKey?: number }) {
   }, [hovered]);
 
   const onCardHover = useCallback((id: string | null) => setHovered(id), []);
- const onCardClick = useCallback((s: Spot) => {
+  const onCardClick = useCallback((s: Spot) => {
     setSelected(s);
     setFocusedSpotId(s.id);
     if (window.innerWidth < 768 && sheetSnapRef.current === 'collapsed') {
@@ -702,6 +710,7 @@ export function MapView({ refreshKey }: { refreshKey?: number }) {
           const isSaved = savedIds.has(s.id);
           const rank = idx + 1;
           const isLocked = !isAuthenticated && idx >= 3;
+          const sc = getSpotScore(s);
 
           return (
             <div
@@ -717,12 +726,12 @@ export function MapView({ refreshKey }: { refreshKey?: number }) {
                 onCardClick(s);
               }}
               className={`group relative flex gap-3 p-2.5 sm:p-3 rounded-2xl border cursor-pointer transition-all shadow-sm hover:shadow-md ${
-  isActive
-    ? 'border-forest-500 dark:border-forest-400 shadow-lift scale-[1.01]'
-    : isVisited
-    ? 'border-[#0284C7]/50 dark:border-sky-400/40 ring-1 ring-[#0284C7]/20 bg-white dark:bg-slate-800/95'
-    : 'border-slate-200/90 dark:border-slate-700/80 bg-white dark:bg-slate-800/95 hover:bg-slate-50 dark:hover:bg-slate-800'
-}`}
+                isActive
+                  ? 'border-forest-500 dark:border-forest-400 shadow-lift scale-[1.01]'
+                  : isVisited
+                  ? 'border-[#0284C7]/50 dark:border-sky-400/40 ring-1 ring-[#0284C7]/20 bg-white dark:bg-slate-800/95'
+                  : 'border-slate-200/90 dark:border-slate-700/80 bg-white dark:bg-slate-800/95 hover:bg-slate-50 dark:hover:bg-slate-800'
+              }`}
             >
               {isLocked && (
                 <div className="absolute inset-0 z-20 flex flex-col items-center justify-center p-3 bg-slate-950/65 backdrop-blur-[3px] text-center rounded-2xl">
@@ -851,12 +860,16 @@ export function MapView({ refreshKey }: { refreshKey?: number }) {
                 <p className="text-xs text-slate-600 dark:text-slate-300 truncate flex items-center gap-1">
                   <PlaceBreadcrumb spot={s} />
                 </p>
-                <div className="flex items-center gap-2 mt-1.5 text-[11px]">
-                  <span className="flex items-center gap-0.5 text-slate-900 dark:text-white font-700">
+                <div className="flex items-center gap-1.5 mt-1.5 text-[11px]">
+                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-amber-500/10 text-slate-900 dark:text-white font-700">
                     <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-                    {getSpotRating(s).toFixed(1)}
+                    {sc.displayScore !== null ? (
+                      <span>{sc.displayScore}<span className="text-[10px] font-600 opacity-60">/100</span></span>
+                    ) : (
+                      <span>—</span>
+                    )}
                   </span>
-                  <span className="text-slate-600 dark:text-slate-400">· {getSpotReviewsCount(s)} {t('bayesian').toLowerCase()}</span>
+                  <span className="text-slate-600 dark:text-slate-400">· {sc.reviewsCount} {t('bayesian').toLowerCase()}</span>
                 </div>
               </div>
             </div>
@@ -953,10 +966,12 @@ export function MapView({ refreshKey }: { refreshKey?: number }) {
     />
   ) : renderRankedList();
 
+  const selectedScore = selected ? getSpotScore(selected).displayScore : null;
+  const topScore = topSpots[0] ? getSpotScore(topSpots[0]).displayScore : null;
   const collapsedSummary = selected
-    ? `${isEus(selected) ? basqueName(selected.id, selected.name) : selected.name} · ★ ${selected.bayesian_rating.toFixed(1)}`
+    ? `${isEus(selected) ? basqueName(selected.id, selected.name) : selected.name} · ★ ${selectedScore ?? '—'}/100`
     : totalVisible > 0
-      ? `${totalVisible} ${placesWord} · #1 ${isEus(topSpots[0]) ? basqueName(topSpots[0].id, topSpots[0].name) : topSpots[0].name} (${topSpots[0].bayesian_rating.toFixed(1)} ★)`
+      ? `${totalVisible} ${placesWord} · #1 ${isEus(topSpots[0]) ? basqueName(topSpots[0].id, topSpots[0].name) : topSpots[0].name} (${topScore ?? '—'}/100)`
       : t('panHint');
 
   return (
@@ -1032,7 +1047,7 @@ export function MapView({ refreshKey }: { refreshKey?: number }) {
           </div>
 
           {/* Scrollable List or Spot Detail */}
-         <div
+          <div
             ref={panelScrollRef}
             className={`flex-1 min-h-0 overflow-y-auto overscroll-contain ${
               sheetSnap === 'collapsed' ? 'hidden' : 'block'
