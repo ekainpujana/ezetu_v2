@@ -144,7 +144,6 @@ export function RankingsView({ refreshKey }: { refreshKey?: number }) {
       return provs.some((p) => norm(p) === norm(province));
     };
     return spots
-      return spots
       .filter((s) => byContinent(s) && byCat(s) && byCountry(s) && byProvince(s))
       .sort((a, b) => getSpotScore(b).sortScore - getSpotScore(a).sortScore);
   }, [spots, continent, country, province, categoryFilter, isEus, spotsRefreshKey]);
