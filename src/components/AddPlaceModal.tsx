@@ -492,9 +492,31 @@ export function AddPlaceModal({ onClose, onCreated, withPhoto = false }: { onClo
           {/* STEP 3 (photo-less) or STEP 4 (withPhoto): Ratings + tip */}
           {((step === 3 && !withPhoto) || (step === 4 && withPhoto)) && selected && (
             <div className="space-y-4">
-              <div className="rounded-2xl bg-white dark:bg-slate2-850 border border-forest-100 dark:border-slate2-800 p-4">
+             <div className="rounded-2xl bg-white dark:bg-slate2-850 border border-forest-100 dark:border-slate2-800 p-4">
                 <label className="text-xs font-600 text-forest-700/70 dark:text-sand-300/70 uppercase tracking-wider">{t('yourReview')}</label>
                 <p className="text-xs text-forest-700/60 dark:text-sand-300/60 mt-1 mb-3">{generalQuestion(category, lang)}</p>
+
+                {/* Valoración general obligatoria */}
+                <div className="mb-4 p-3 rounded-2xl bg-forest-50/70 dark:bg-slate2-900/60 border border-forest-100 dark:border-slate2-700/60">
+                  <p className="text-xs font-700 text-forest-800 dark:text-sand-100 mb-2">⭐ {t('overallRating')}</p>
+                  <div className="flex gap-1.5" onMouseLeave={() => setHoverOverall(0)}>
+                    {[1, 2, 3, 4, 5].map((n) => {
+                      const active = n <= (hoverOverall || overallRating);
+                      return (
+                        <button
+                          key={n}
+                          type="button"
+                          onClick={() => setOverallRating(n)}
+                          onMouseEnter={() => setHoverOverall(n)}
+                          className="p-0.5 transition-transform hover:scale-110 active:scale-95"
+                        >
+                          <Star className={`w-7 h-7 transition-colors ${active ? 'fill-amber-400 text-amber-400' : 'text-forest-300 dark:text-slate2-600'}`} />
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
                 <div className="space-y-2.5">
                   {([0, 1, 2] as CriterionIndex[]).map((idx) => {
                     const k = (['photogenic', 'tranquility', 'accessibility'] as const)[idx];
