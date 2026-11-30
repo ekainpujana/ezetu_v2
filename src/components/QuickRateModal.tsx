@@ -64,7 +64,10 @@ export function QuickRateModal({ spot, onClose }: QuickRateModalProps) {
       isFirstVote: isFirstTime,
     });
 
-    // 2. Guardar en las reseñas de usuario
+    // 2. Guardar en Supabase por user_id para sincronizar entre dispositivos
+    upsertRating(spot.id, pVal, tVal, aVal, overall).catch(() => {});
+
+    // 3. Guardar en las reseñas de usuario
     saveUserReview({
       spotId: spot.id,
       spotName: displayName,
