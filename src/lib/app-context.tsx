@@ -410,14 +410,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [visitedSpotIds, showToast, t, lang]);
 
   const toggleSaved = useCallback((spotId: string) => {
+    const exists = savedSpotIds.includes(spotId);
     setSavedSpotIds((prev) => {
-      const exists = prev.includes(spotId);
-      const next = exists ? prev.filter((id) => id !== spotId) : [...prev, spotId];
+      const has = prev.includes(spotId);
+      const next = has ? prev.filter((id) => id !== spotId) : [...prev, spotId];
       persistSaved(next);
-      if (!exists) showToast(lang === 'EUS' ? 'Zure zerrenda gordetara gehitu da!' : lang === 'PT' ? 'Adicionado aos teus locais guardados!' : lang === 'EN' ? 'Added to your saved places!' : '¡Añadido a tus lugares guardados!', '🔖');
+      if (!has) showToast(lang === 'EUS' ? 'Zure zerrenda gordetara gehitu da!' : lang === 'PT' ? 'Adicionado aos teus locais guardados!' : lang === 'EN' ? 'Added to your saved places!' : '¡Añadido a tus lugares guardados!', '🔖');
       return next;
     });
-  }, [showToast, lang]);
+    toggleWishlist(spotId, exists).catch(() => {});
+  }, [savedSpotIds, showToast, lang]);
 
   const isSaved = useCallback((spotId: string) => savedSpotIds.includes(spotId), [savedSpotIds]);
 
