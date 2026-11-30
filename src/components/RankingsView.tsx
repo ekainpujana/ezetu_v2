@@ -6,7 +6,7 @@ import { useApp } from '@/lib/app-context';
 import { useSpots, fetchSpotGalleryPhotos, type SpotWithRelations } from '@/lib/data';
 import { geoLabel } from '@/lib/geo';
 import { categoryColor, basqueName, getLocalizedCountry } from '@/lib/utils';
-import { getOverride } from '@/lib/rating-overrides';
+import { getSpotScore } from '@/lib/scoring';
 import { Ikurrina } from './Ikurrina';
 import { ProtectedPhoto } from './ProtectedPhoto';
 import { PlaceBreadcrumb } from './PlaceBreadcrumb';
