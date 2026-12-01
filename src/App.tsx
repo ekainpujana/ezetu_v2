@@ -72,7 +72,7 @@ function Shell() {
   return (
     <div className="min-h-screen bg-sand-50 dark:bg-slate2-950 text-forest-900 dark:text-sand-100">
       <Header />
-      <main className={tab === 'map' ? '' : 'pb-16 md:pb-0'}>
+      <main className={tab === 'map' ? '' : 'pb-24 md:pb-0'}>
         {tab === 'gallery' && <GalleryView refreshKey={spotsRefreshKey} />}
         {tab === 'rankings' && <RankingsView refreshKey={spotsRefreshKey} />}
         {tab === 'map' && (
