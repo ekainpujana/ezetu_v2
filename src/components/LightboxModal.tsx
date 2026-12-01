@@ -2,7 +2,7 @@ import { useEffect, useState, useCallback } from 'react';
 import { X, ChevronLeft, ChevronRight, Heart, Camera, MapPin } from 'lucide-react';
 import type { Photo, Spot } from '@/lib/types';
 import { useApp } from '@/lib/app-context';
-import { formatLikes, basqueName } from '@/lib/utils';
+import { formatLikes, localizedSpotName } from '@/lib/utils';
 import { deviceId } from '@/lib/data';
 import { useUserAvatar } from '@/lib/user-avatar';
 import { ReportModal, ReportOctagonIcon } from './ReportModal';
@@ -14,15 +14,13 @@ interface Props {
   spot?: Spot;
   startIndex: number;
   onClose: () => void;
-  /** Per-photo spot lookup; when provided, the "View place info" bridge button is shown. */
   photoSpots?: Record<string, Spot>;
-  /** Called when the user taps "View place info"; receives the spot for the current photo. */
   onViewSpot?: (spot: Spot) => void;
   awardLabels?: Record<string, string>;
 }
 
 export function LightboxModal({ photos, spot, startIndex, onClose, photoSpots, onViewSpot, awardLabels }: Props) {
-  const { t, lang, setPhotographerOpen, setFocusedSpotId, setTab, likedPhotoIds, toggleLikedPhoto } = useApp();
+  const { t, lang, setPhotographerOpen, setFocusedSpotId, setTab, likedPhotoIds, toggleLikedPhoto, user, userPhotos, isAuthenticated, setAuthOpen } = useApp();
   const ownAvatar = useUserAvatar();
   const copyrightText = {
     EUS: 'Eskubide guztiak erreserbatuta',
@@ -42,8 +40,8 @@ export function LightboxModal({ photos, spot, startIndex, onClose, photoSpots, o
   const liked = photo ? likedPhotoIds.includes(photo.id) : false;
 
   useEffect(() => {
-    setLikeCount(photo?.likes ?? 0);
-  }, [index, photo?.id]);
+    setLikeCount(Number(photo?.likes) || 0);
+  }, [index, photo?.id, photo?.likes]);
 
   const next = useCallback(() => setIndex((i) => (i + 1) % photos.length), [photos.length]);
   const prev = useCallback(() => setIndex((i) => (i - 1 + photos.length) % photos.length), [photos.length]);
@@ -59,7 +57,6 @@ export function LightboxModal({ photos, spot, startIndex, onClose, photoSpots, o
     return () => window.removeEventListener('keydown', onKey);
   }, [next, prev, onClose, reportOpen]);
 
-  // Touch swipe
   const [touchStart, setTouchStart] = useState<number | null>(null);
   const onTouchStart = (e: React.TouchEvent) => setTouchStart(e.touches[0].clientX);
   const onTouchEnd = (e: React.TouchEvent) => {
@@ -71,13 +68,25 @@ export function LightboxModal({ photos, spot, startIndex, onClose, photoSpots, o
 
   if (!photo) return null;
 
+  const ownerId = (photo as Photo & { user_id?: string | null }).user_id;
+  const isOwnPhoto = Boolean(
+    user && (
+      (ownerId && ownerId === user.id) ||
+      userPhotos.some((up) => up.id === photo.id) ||
+      (photo.author && user.name && photo.author.trim().toLowerCase() === user.name.trim().toLowerCase())
+    ),
+  );
+
   const currentSpot = (photoSpots?.[photo.id] ?? spot) as Spot | undefined;
   const awardLabel = awardLabels?.[photo.id];
-  const isEus = lang === 'EUS' && currentSpot?.euskal_herria;
-  const spotName = currentSpot ? (isEus ? basqueName(currentSpot.id, currentSpot.name) : currentSpot.name) : '';
+  const spotName = currentSpot ? localizedSpotName(currentSpot, lang) : '';
 
   const onLike = () => {
-    if (!photo) return;
+    if (!photo || isOwnPhoto) return;
+    if (!isAuthenticated) {
+      setAuthOpen(true);
+      return;
+    }
     const nextVal = !liked;
     toggleLikedPhoto(photo.id);
     setLikeCount((c) => Math.max(0, c + (nextVal ? 1 : -1)));
@@ -110,6 +119,8 @@ export function LightboxModal({ photos, spot, startIndex, onClose, photoSpots, o
     ? new Date(photo.created_at).toLocaleDateString(lang === 'EUS' ? 'eu' : lang === 'EN' ? 'en' : lang === 'FR' ? 'fr' : lang === 'DE' ? 'de' : lang === 'IT' ? 'it' : lang === 'PT' ? 'pt-PT' : 'es', { year: 'numeric', month: 'short', day: 'numeric' })
     : null;
 
+  const ownPhotoTitle = lang === 'EUS' ? 'Ezin diozu like eman zure argazkiari' : lang === 'EN' ? 'You cannot like your own photo' : 'No puedes dar like a tu propia foto';
+
   return (
     <>
       <div
@@ -117,7 +128,6 @@ export function LightboxModal({ photos, spot, startIndex, onClose, photoSpots, o
         onTouchStart={onTouchStart}
         onTouchEnd={onTouchEnd}
       >
-        {/* Top bar */}
         <div className="flex items-center justify-between px-4 py-3 text-white shrink-0">
           <div className="flex items-center gap-2 text-sm font-600">
             {spotName && <span className="truncate max-w-[200px]">{spotName}</span>}
@@ -129,7 +139,6 @@ export function LightboxModal({ photos, spot, startIndex, onClose, photoSpots, o
           </button>
         </div>
 
-        {/* Main image */}
         <div className="flex-1 relative flex items-center justify-center overflow-hidden px-4 min-h-0">
           <ProtectedPhoto
             key={photo.id}
@@ -142,7 +151,6 @@ export function LightboxModal({ photos, spot, startIndex, onClose, photoSpots, o
             © {photo.author} · Ezetu · {copyrightText}
           </div>
 
-          {/* Floating nav arrows */}
           {photos.length > 1 && (
             <>
               <button
@@ -161,13 +169,10 @@ export function LightboxModal({ photos, spot, startIndex, onClose, photoSpots, o
           )}
         </div>
 
-        {/* Bottom info panel */}
         <div className="shrink-0 px-4 pb-4 pt-3 text-white">
           <div className="max-w-3xl mx-auto">
             {currentSpot && <PlaceBreadcrumb spot={currentSpot} tone="onDark" className="mb-3" />}
-            {/* Primary row: Adaptativo (2 líneas en móvil sin cortes, 1 fila en escritorio) */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 mb-3">
-              {/* Información: Lugar y Autor con espacio de sobra */}
               <div className="flex items-center gap-2 min-w-0 flex-1">
                 {currentSpot && (
                   <button
@@ -192,16 +197,24 @@ export function LightboxModal({ photos, spot, startIndex, onClose, photoSpots, o
                 </button>
               </div>
 
-              {/* Botones de acción: Me gusta + Reportar */}
               <div className="flex items-center gap-2 shrink-0">
-
-                <button
-                  onClick={onLike}
-                  className="flex items-center gap-2 px-4 py-2 rounded-xl sm:rounded-2xl bg-terracotta-500/20 hover:bg-terracotta-500/30 border border-terracotta-400/30 transition-all text-sm font-700 shrink-0"
-                >
-                  <Heart className={`w-5 h-5 ${liked ? 'fill-terracotta-500 text-terracotta-500' : 'text-terracotta-300'} ${heart ? 'animate-heartbeat' : ''}`} />
-                  {formatLikes(likeCount)}
-                </button>
+                {isOwnPhoto ? (
+                  <div
+                    title={ownPhotoTitle}
+                    className="flex items-center gap-2 px-4 py-2 rounded-xl sm:rounded-2xl bg-white/10 border border-white/15 text-sm font-700 shrink-0 opacity-85 select-none"
+                  >
+                    <Heart className="w-5 h-5 fill-terracotta-400 text-terracotta-400" />
+                    {formatLikes(likeCount)}
+                  </div>
+                ) : (
+                  <button
+                    onClick={onLike}
+                    className="flex items-center gap-2 px-4 py-2 rounded-xl sm:rounded-2xl bg-terracotta-500/20 hover:bg-terracotta-500/30 border border-terracotta-400/30 transition-all text-sm font-700 shrink-0"
+                  >
+                    <Heart className={`w-5 h-5 ${liked ? 'fill-terracotta-500 text-terracotta-500' : 'text-terracotta-300'} ${heart ? 'animate-heartbeat' : ''}`} />
+                    {formatLikes(likeCount)}
+                  </button>
+                )}
 
                 <button
                   onClick={(e) => {
@@ -217,7 +230,6 @@ export function LightboxModal({ photos, spot, startIndex, onClose, photoSpots, o
               </div>
             </div>
 
-            {/* EXIF technical metadata */}
             {exifParts.length > 0 && (
               <div className="flex items-center gap-2 flex-wrap text-xs text-white/60">
                 <Camera className="w-3.5 h-3.5 shrink-0" />
