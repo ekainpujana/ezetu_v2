@@ -174,11 +174,19 @@ export function ModerationPanel() {
   };
 
   const handleDelete = async (r: ModerationReport) => {
-    if (r.type === 'spot') return;
-    deleteReportedItem(r.id, r.type, r.targetId);
-    await removeReportEverywhere(r);
-    showToast(s.deletedToast, '🗑️');
-  };
+  if (r.type === 'spot') return;
+  setBusyId(r.id);
+  try {
+    if (r.type === 'photo') await deletePhotoAsAdmin(r.targetId);
+    else await deleteTipAsAdmin(r.targetId);
+  } catch { /* fallback local */ }
+  deleteReportedItem(r.id, r.type, r.targetId);
+  await removeReportEverywhere(r);
+  await refreshSpots();
+  bumpSpotsRefresh();
+  setBusyId(null);
+  showToast(s.deletedToast, '🗑️');
+};
 
   const handleBan = async (r: ModerationReport) => {
     banUser(r.author, r.id);
