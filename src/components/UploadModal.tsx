@@ -117,7 +117,7 @@ export function UploadModal({ onClose, onUploaded }: { onClose: () => void; onUp
     setError(null);
     try {
       const { publicUrl, width, height } = await compressAndUploadPhoto(selectedFile);
-      const finalAuthor = author.trim() || user?.name || 'Viajero';
+      const finalAuthor = user?.name?.trim() || user?.email?.split('@')[0] || 'Viajero';
 
       let uid: string | null = user?.id ?? null;
       if (!uid && hasSupabase) {
