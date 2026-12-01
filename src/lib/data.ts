@@ -250,7 +250,6 @@ export async function searchPlacesWorldwide(
   };
 }
 
-/** Obtiene nombres multilingües desde OpenStreetMap/Geoapify al crear un lugar nuevo. */
 async function resolveSpotTranslations(
   place: AutocompletePlace,
   confirmedName: string,
@@ -416,7 +415,6 @@ export function getBroadRegion(id: string): BroadRegion | undefined {
   return BROAD_REGIONS.find((r) => r.id === id || r.name === id);
 }
 
-/** Insert a new spot into the DB and return the created row. */
 export async function insertSpot(
   place: AutocompletePlace,
   category: Category,
@@ -488,14 +486,14 @@ export async function insertSpot(
   }
 
   if (tip && tip.trim()) {
-  await supabase.from('tips').insert({
-    ...(uid ? { user_id: uid } : {}),
-    spot_id: data.id, // (o spotData.id en insertSpotWithPhoto)
-    device_id: activeDeviceId,
-    author: tipAuthor || 'Explorador',
-    content: tip.trim(),
-  });
-}
+    await supabase.from('tips').insert({
+      ...(uid ? { user_id: uid } : {}),
+      spot_id: data.id,
+      device_id: activeDeviceId,
+      author: tipAuthor || 'Explorador',
+      content: tip.trim(),
+    });
+  }
 
   const rawIconic = (data as Record<string, unknown>).iconic_spots as { spots?: string[] } | string[] | null;
   const iconicSpots: string[] | null = Array.isArray(rawIconic)
@@ -504,7 +502,6 @@ export async function insertSpot(
   return { ...(data as unknown as Spot), iconic_spots: iconicSpots };
 }
 
-/** Insert a new spot AND its first cover photo in a single operation. */
 export async function insertSpotWithPhoto(
   place: AutocompletePlace,
   category: Category,
@@ -601,14 +598,14 @@ export async function insertSpotWithPhoto(
   }
 
   if (tip && tip.trim()) {
-  await supabase.from('tips').insert({
-    ...(uid ? { user_id: uid } : {}),
-    spot_id: data.id, // (o spotData.id en insertSpotWithPhoto)
-    device_id: activeDeviceId,
-    author: tipAuthor || 'Explorador',
-    content: tip.trim(),
-  });
-}
+    await supabase.from('tips').insert({
+      ...(uid ? { user_id: uid } : {}),
+      spot_id: spotData.id,
+      device_id: activeDeviceId,
+      author: tipAuthor || 'Explorador',
+      content: tip.trim(),
+    });
+  }
 
   const rawIconic = (spotData as Record<string, unknown>).iconic_spots as { spots?: string[] } | string[] | null;
   const iconicSpots: string[] | null = Array.isArray(rawIconic)
@@ -1040,6 +1037,15 @@ export async function fetchMyTips(): Promise<Tip[]> {
     .order('created_at', { ascending: false });
   if (error) throw error;
   return (data ?? []) as Tip[];
+}
+
+export async function searchSpots(query: string): Promise<Spot[]> {
+  if (!query.trim()) return [];
+  if (!hasSupabase) return getSeedSpots().filter((s) => s.name.toLowerCase().includes(query.trim().toLowerCase())).slice(0, 8);
+  const { data, error } = await supabase
+    .from('spots').select('*').ilike('name', `%${query.trim()}%`).limit(8);
+  if (error) throw error;
+  return data ?? [];
 }
 
 export async function submitReport(photoId: string, reason: ReportReason, details: string | null): Promise<void> {
