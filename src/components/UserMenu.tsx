@@ -98,6 +98,23 @@ export function UserMenu() {
     }
   };
 
+  const handleNameUpdate = async () => {
+    const clean = newName.trim();
+    if (clean.length < 2) return;
+    setSavingName(true);
+    try {
+      await updateAuthorNameInSupabase(clean);
+      updateUserName(clean);
+      setNameOpen(false);
+      setNewName('');
+      showToast(lang === 'EUS' ? 'Izena eguneratu da' : lang === 'EN' ? 'Name updated' : 'Nombre actualizado', '✓');
+    } catch {
+      showToast(lang === 'EUS' ? 'Errorea izena aldatzean' : 'Error al cambiar el nombre', '⚠️');
+    } finally {
+      setSavingName(false);
+    }
+  };
+
   const handlePasswordUpdate = () => {
     if (pw1 && pw1 === pw2) {
       setPasswordOpen(false);
