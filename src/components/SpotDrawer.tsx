@@ -88,9 +88,10 @@ export function SpotDrawer({ spot, allSpots, onClose, onVisitedChange, onWishlis
     if (!tipText.trim() || tipText.length > 140) return;
     setSubmittingTip(true);
     try {
-      const newTip = await addTip(spot.id, tipAuthor || 'Viajero', tipText.trim());
+      const authorName = user?.name?.trim() || user?.email?.split('@')[0] || 'Viajero';
+      const newTip = await addTip(spot.id, authorName, tipText.trim());
       if (newTip) { setTips((p) => [newTip, ...p]); addUserTip(newTip); }
-      setTipText(''); setTipAuthor('');
+      setTipText('');
     } finally { setSubmittingTip(false); }
   };
 
