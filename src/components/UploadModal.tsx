@@ -330,16 +330,6 @@ export function UploadModal({ onClose, onUploaded }: { onClose: () => void; onUp
               )}
             </div>
 
-            <div>
-              <label className="text-xs font-600 text-forest-700/70 dark:text-sand-300/70 uppercase tracking-wider">{t('authorName')}</label>
-              <input
-                value={author}
-                onChange={(e) => setAuthor(e.target.value.slice(0, 40))}
-                placeholder={user?.name || 'Viajero'}
-                className="mt-2 w-full px-3 py-2 rounded-xl border border-forest-100 dark:border-slate2-800 bg-white dark:bg-slate2-850 text-sm text-forest-800 dark:text-sand-100 outline-none focus:border-forest-400"
-              />
-            </div>
-
             {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
 
             <label className={`flex items-start gap-3 p-3.5 rounded-2xl border-2 cursor-pointer transition-colors ${pledge ? 'border-emerald-400 bg-emerald-50 dark:bg-emerald-900/20' : 'border-forest-100 dark:border-slate2-800 bg-white dark:bg-slate2-850 hover:border-forest-300'}`}>
