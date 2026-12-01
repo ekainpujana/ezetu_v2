@@ -1029,13 +1029,17 @@ export async function fetchMyPhotos(): Promise<(Photo & { spot?: Spot })[]> {
   return (data ?? []) as (Photo & { spot?: Spot })[];
 }
 
-export async function searchSpots(query: string): Promise<Spot[]> {
-  if (!query.trim()) return [];
-  if (!hasSupabase) return getSeedSpots().filter((s) => s.name.toLowerCase().includes(query.trim().toLowerCase())).slice(0, 8);
+export async function fetchMyTips(): Promise<Tip[]> {
+  if (!hasSupabase) return [];
+  const uid = await getAuthUserId();
+  if (!uid) return [];
   const { data, error } = await supabase
-    .from('spots').select('*').ilike('name', `%${query.trim()}%`).limit(8);
+    .from('tips')
+    .select('*')
+    .eq('user_id', uid)
+    .order('created_at', { ascending: false });
   if (error) throw error;
-  return data ?? [];
+  return (data ?? []) as Tip[];
 }
 
 export async function submitReport(photoId: string, reason: ReportReason, details: string | null): Promise<void> {
