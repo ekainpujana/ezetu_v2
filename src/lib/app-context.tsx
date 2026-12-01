@@ -131,6 +131,7 @@ interface AppCtx {
   authOpen: boolean;
   setAuthOpen: (v: boolean) => void;
   login: (user: AuthUser) => void;
+  updateUserName: (name: string) => void;
   logout: () => Promise<void>;
 }
 
