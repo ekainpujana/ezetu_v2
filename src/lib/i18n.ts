@@ -591,7 +591,7 @@ const eus: Dict = {
   nearbyDistance: '{km} km-ra',
   zoneRanking: 'Eremu honetako leku onenak',
   iconicSpots: 'Leku aipagarriak',
-  uploadPhotoExisting: 'Igo argazkia leku existente batera',
+  uploadPhotoExisting: 'Igo argazkia jadanik badagoen leku batera',
   registerNewPlace: 'Erregistratu leku berria',
   searchWorldwide: 'Bilatu herri, hiri edo leku natural bat',
   selectCategory: 'Berretsi kategoria',
