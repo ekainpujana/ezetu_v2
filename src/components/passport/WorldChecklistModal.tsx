@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Lock, Map as MapIcon, Search } from 'lucide-react';
 import { PassportModal } from './PassportModal';
+import { AnimatedBar } from './AnimatedBar';
 import { FlagIcon } from '@/components/FlagIcon';
 import { useApp } from '@/lib/app-context';
 import type { PassportKey, PassportT } from '@/lib/passport-strings';
@@ -40,7 +41,6 @@ const PENDING_LABEL: Record<string, string> = {
   IT: 'Da visitare',
 };
 
-
 interface WorldChecklistModalProps {
   title: string;
   rows: ConquestRow[];
@@ -54,12 +54,19 @@ export function WorldChecklistModal({ title, rows, t, onExplore, onClose }: Worl
   const [continent, setContinent] = useState<ContinentId | 'all'>('all');
   const { lang, navigateToRankings } = useApp();
 
+  const continentRows = useMemo(
+    () => (continent === 'all' ? rows : rows.filter((r) => r.continent === continent)),
+    [rows, continent],
+  );
+  const contVisited = useMemo(() => continentRows.filter((r) => r.visited).length, [continentRows]);
+  const contTotal = continentRows.length;
+  const contPct = contTotal > 0 ? (contVisited / contTotal) * 100 : 0;
+
   const filtered = useMemo(() => {
     const q = stripAccents(query);
-    return rows.filter((r) =>
-      (continent === 'all' || r.continent === continent)
-      && (q === '' || stripAccents(r.name).includes(q) || stripAccents(r.sub).includes(q)));
-  }, [rows, query, continent]);
+    return continentRows.filter((r) =>
+      q === '' || stripAccents(r.name).includes(q) || stripAccents(r.sub).includes(q));
+  }, [continentRows, query]);
 
   const visited = filtered.filter((r) => r.visited);
   const pending = filtered.filter((r) => !r.visited);
@@ -90,7 +97,7 @@ export function WorldChecklistModal({ title, rows, t, onExplore, onClose }: Worl
         />
       </div>
 
-      <div className="flex flex-wrap gap-2 mb-5">
+      <div className="flex flex-wrap gap-2 mb-4">
         {(['all', ...FILTER_CONTINENTS] as const).map((id) => {
           const active = continent === id;
           return (
@@ -105,6 +112,28 @@ export function WorldChecklistModal({ title, rows, t, onExplore, onClose }: Worl
             </button>
           );
         })}
+      </div>
+
+      {/* Barra de progreso adaptada al continente seleccionado */}
+      <div className="mb-5 p-3.5 rounded-2xl bg-forest-50/80 dark:bg-slate2-900 border border-forest-100 dark:border-slate2-800">
+        <div className="flex items-center justify-between gap-2 text-xs">
+          <span className="font-700 uppercase tracking-wider text-forest-700/80 dark:text-sand-300/80">
+            {continent === 'all' ? t('filterAll') : t(CONTINENT_KEYS[continent])}
+          </span>
+          <div className="flex items-baseline gap-2">
+            <span className="font-display text-sm font-700 text-forest-800 dark:text-sand-100">
+              {contVisited} / {contTotal}
+            </span>
+            <span className="px-2 py-0.5 rounded-full bg-terracotta-500/15 text-terracotta-700 dark:text-terracotta-300 font-700 text-[11px]">
+              {contPct.toFixed(1)}%
+            </span>
+          </div>
+        </div>
+        <AnimatedBar
+          pct={contPct}
+          className="mt-2.5 h-2.5 rounded-full bg-forest-100 dark:bg-slate2-800 overflow-hidden"
+          fillClassName="h-full rounded-full bg-gradient-to-r from-forest-500 to-terracotta-500"
+        />
       </div>
 
       {filtered.length === 0 && (
@@ -142,7 +171,7 @@ function CountryFlag({ row, visited }: { row: ConquestRow; visited: boolean }) {
   );
 }
 
-function Group({ label, count, rows, t, conqueredLabel, pendingLabel, onSelect }: {
+function Group({ label, count, rows, conqueredLabel, pendingLabel, onSelect }: {
   label: string;
   count: number;
   rows: ConquestRow[];
