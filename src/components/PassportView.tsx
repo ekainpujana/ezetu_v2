@@ -342,7 +342,7 @@ export function PassportView({ refreshKey }: { refreshKey?: number }) {
         <p className="text-forest-700/60 dark:text-sand-300/60 text-sm mt-1">{t('passportSubtitle')}</p>
       </div>
 
-      {spots.length === 0 ? (
+      {spotsLoading ? (
         <div className="grid place-items-center h-96">
           <div className="w-10 h-10 rounded-full border-2 border-forest-300 border-t-forest-600 animate-spin" />
         </div>
