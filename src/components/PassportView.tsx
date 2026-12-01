@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Heart, Star, Camera } from 'lucide-react';
 import { useApp } from '@/lib/app-context';
-import { useSpots, fetchPhotos, fetchPhotosByAuthor, fetchMyPhotos, fetchMyPioneerSpotIds, fetchPhotoAwards, fetchSpotGalleryPhotos } from '@/lib/data';
-import { supabase } from '@/lib/supabase';
+import { useSpots, fetchPhotos, fetchPhotosByAuthor, fetchMyPhotos, fetchMyPioneerSpotIds, fetchMyTips, fetchPhotoAwards, fetchSpotGalleryPhotos } from '@/lib/data';
+import { supabase, hasSupabase } from '@/lib/supabase';
 import { geoLabel } from '@/lib/geo';
 import { getSpotScore } from '@/lib/scoring';
 import { localizedSpotName, getLocalizedCountry } from '@/lib/utils';
@@ -10,7 +10,7 @@ import { computeXp, levelProgress, mergeEarnedTiers, type RetoId } from '@/lib/p
 import { buildConquest } from '@/lib/passport-conquest';
 import { createPassportT, toPassportLang } from '@/lib/passport-strings';
 import { loadPioneerSpotIds } from '@/lib/pioneer-spots';
-import type { Photo, PhotoAward, Spot } from '@/lib/types';
+import type { Photo, PhotoAward, Spot, Tip } from '@/lib/types';
 import { PassportMapPanel } from './PassportMapPanel';
 import { QuickRateModal } from './QuickRateModal';
 import { IdentityBlock } from './passport/IdentityBlock';
@@ -70,15 +70,18 @@ export function PassportView({ refreshKey }: { refreshKey?: number }) {
   const {
     lang, setTab, setFocusedSpotId, setMapLayer, visitedSpotIds, openLightbox, setPhotographerOpen,
     likedPhotoIds, toggleLikedPhoto, userReviews, userPhotos: ctxUserPhotos, userTips, user, spotsRefreshKey,
+    deletedPhotoIds, deletedTipIds,
   } = useApp();
   const effectiveRefresh = refreshKey ?? spotsRefreshKey;
   const [ratingSpot, setRatingSpot] = useState<Spot | null>(null);
-  const { spots } = useSpots(effectiveRefresh);
+  const { spots, loading: spotsLoading } = useSpots(effectiveRefresh);
   const passLang = toPassportLang(lang);
   const t = useMemo(() => createPassportT(passLang), [passLang]);
   const actLang: ActivityLang = lang === 'EUS' ? 'eu' : lang === 'EN' ? 'en' : lang === 'PT' ? 'pt' : 'es';
 
   const [fetchedPhotos, setFetchedPhotos] = useState<OwnedPhoto[]>([]);
+  const [fetchedLoaded, setFetchedLoaded] = useState(false);
+  const [fetchedTips, setFetchedTips] = useState<Tip[]>([]);
   const [allPhotos, setAllPhotos] = useState<Photo[]>([]);
   const [awards, setAwards] = useState<PhotoAward[]>([]);
   const [loadError, setLoadError] = useState(false);
@@ -94,7 +97,8 @@ export function PassportView({ refreshKey }: { refreshKey?: number }) {
     fetchMyPioneerSpotIds()
       .then((remoteIds) => {
         if (cancelled) return;
-        setPioneerIds((prev) => Array.from(new Set([...prev, ...remoteIds])));
+        if (hasSupabase) setPioneerIds(remoteIds);
+        else setPioneerIds((prev) => Array.from(new Set([...prev, ...remoteIds])));
       })
       .catch(() => {});
     return () => { cancelled = true; };
@@ -105,17 +109,21 @@ export function PassportView({ refreshKey }: { refreshKey?: number }) {
     const ownerName = user?.name?.trim() || user?.email?.split('@')[0];
     if (!ownerName) {
       setFetchedPhotos([]);
+      setFetchedTips([]);
+      setFetchedLoaded(false);
       setAwards([]);
       fetchPhotos()
         .then((everyPhoto) => { if (!cancelled) setAllPhotos(everyPhoto); })
         .catch(() => { if (!cancelled) setLoadError(true); });
       return () => { cancelled = true; };
     }
-    Promise.all([fetchMyPhotos(), fetchPhotosByAuthor(ownerName), fetchPhotoAwards(), fetchPhotos()])
-      .then(([byUid, byAuthor, allAwards, everyPhoto]) => {
+    Promise.all([fetchMyPhotos(), fetchPhotosByAuthor(ownerName), fetchPhotoAwards(), fetchPhotos(), fetchMyTips()])
+      .then(([byUid, byAuthor, allAwards, everyPhoto, myTips]) => {
         if (cancelled) return;
         const seen = new Set(byUid.map((p) => p.id));
         setFetchedPhotos([...byUid, ...byAuthor.filter((p) => !seen.has(p.id))]);
+        setFetchedTips(myTips);
+        setFetchedLoaded(true);
         setAllPhotos(everyPhoto);
         const owner = ownerName.toLowerCase();
         setAwards(allAwards.filter((a) => a.authorId.toLowerCase() === owner));
@@ -144,31 +152,46 @@ export function PassportView({ refreshKey }: { refreshKey?: number }) {
     return () => { cancelled = true; };
   }, [effectiveRefresh, user?.id]);
 
+  const activeSpotIds = useMemo(() => new Set(spots.map((s) => s.id)), [spots]);
+  const filterByActiveSpots = !spotsLoading;
+
   const ownPhotos = useMemo<OwnedPhoto[]>(() => {
-    const local = ctxUserPhotos.map((p) => ({ ...p, spot: spots.find((s) => s.id === p.spot_id) }));
-    const seen = new Set(local.map((p) => p.id));
-    return [...local, ...fetchedPhotos.filter((p) => !seen.has(p.id))];
-  }, [ctxUserPhotos, fetchedPhotos, spots]);
+    const deletedSet = new Set(deletedPhotoIds);
+    const remoteMapped = fetchedPhotos.map((p) => ({ ...p, spot: p.spot ?? spots.find((s) => s.id === p.spot_id) }));
+    const combined = hasSupabase && fetchedLoaded
+      ? remoteMapped
+      : (() => {
+          const local = ctxUserPhotos.map((p) => ({ ...p, spot: spots.find((s) => s.id === p.spot_id) }));
+          const seen = new Set(local.map((p) => p.id));
+          return [...local, ...remoteMapped.filter((p) => !seen.has(p.id))];
+        })();
+
+    return combined.filter((p) =>
+      !deletedSet.has(p.id)
+      && (!filterByActiveSpots || activeSpotIds.has(p.spot_id)),
+    );
+  }, [ctxUserPhotos, fetchedPhotos, fetchedLoaded, spots, deletedPhotoIds, filterByActiveSpots, activeSpotIds]);
 
   const likedPhotos = useMemo<OwnedPhoto[]>(() => {
+    const deletedSet = new Set(deletedPhotoIds);
     const pool = [...allPhotos, ...remoteLikedPhotos];
     const seen = new Set<string>();
     const result: OwnedPhoto[] = [];
     for (const id of likedPhotoIds.map(String)) {
       const p = pool.find((cand) => String(cand.id) === id);
-      if (p && !seen.has(String(p.id))) {
+      if (p && !seen.has(String(p.id)) && !deletedSet.has(p.id)) {
         seen.add(String(p.id));
         result.push({ ...p, spot: spots.find((s) => s.id === p.spot_id) });
       }
     }
     for (const p of remoteLikedPhotos) {
-      if (!seen.has(String(p.id))) {
+      if (!seen.has(String(p.id)) && !deletedSet.has(p.id)) {
         seen.add(String(p.id));
         result.push({ ...p, spot: spots.find((s) => s.id === p.spot_id) });
       }
     }
     return result;
-  }, [likedPhotoIds, remoteLikedPhotos, allPhotos, spots]);
+  }, [likedPhotoIds, remoteLikedPhotos, allPhotos, spots, deletedPhotoIds]);
 
   const visitedIds = visitedSpotIds;
 
@@ -195,27 +218,52 @@ export function PassportView({ refreshKey }: { refreshKey?: number }) {
   const citiesVisited = visitedSpots.filter((s) => s.category === 'city').length;
   const natureVisited = visitedSpots.filter((s) => s.category === 'nature').length;
   const heritageVisited = visitedSpots.filter((s) => s.category === 'heritage').length;
-  const pioneerCount = pioneerIds.length;
-  const totalLikes = useMemo(() => ownPhotos.reduce((sum, p) => sum + p.likes, 0), [ownPhotos]);
+
+  const validPioneerIds = useMemo(
+    () => pioneerIds.filter((id) => !filterByActiveSpots || activeSpotIds.has(id)),
+    [pioneerIds, filterByActiveSpots, activeSpotIds],
+  );
+  const pioneerCount = validPioneerIds.length;
+
+  const totalLikes = useMemo(
+    () => ownPhotos.reduce((sum, p) => sum + (Number(p.likes) || 0), 0),
+    [ownPhotos],
+  );
+
+  const validTips = useMemo(() => {
+    const deletedSet = new Set(deletedTipIds);
+    const seen = new Set<string>();
+    const combined: Tip[] = [];
+    for (const tip of [...fetchedTips, ...userTips]) {
+      if (seen.has(tip.id) || deletedSet.has(tip.id)) continue;
+      if (filterByActiveSpots && !activeSpotIds.has(tip.spot_id)) continue;
+      seen.add(tip.id);
+      combined.push(tip);
+    }
+    return combined;
+  }, [fetchedTips, userTips, deletedTipIds, filterByActiveSpots, activeSpotIds]);
 
   const likedWithSpots = likedPhotos;
 
   const reviewedSpots = useMemo<ReviewedSpot[]>(() => Object.values(userReviews)
+    .filter((r) => !filterByActiveSpots || activeSpotIds.has(r.spotId))
     .map((r) => {
       const sp = spots.find((s) => s.id === r.spotId);
+      const writtenTip = validTips.find((tip) => tip.spot_id === r.spotId)?.content;
       return {
         ...r,
         spotName: sp ? localizedSpotName(sp, lang) : r.spotName,
         province: sp?.province ? geoLabel(sp.province, lang) : geoLabel(r.province, lang),
-        tip: userTips.find((tip) => tip.spot_id === r.spotId)?.content,
+        tip: writtenTip ?? r.tip,
       };
     })
-    .sort((a, b) => b.date.localeCompare(a.date)), [userReviews, userTips, spots, lang]);
+    .sort((a, b) => b.date.localeCompare(a.date)), [userReviews, validTips, spots, lang, filterByActiveSpots, activeSpotIds]);
 
   const xp = computeXp({
-    visits: visitedIds.size,
+    visits: visitedSpots.length,
     reviews: reviewedSpots.length,
     photos: ownPhotos.length,
+    tips: validTips.length,
     photoLikes: totalLikes,
     pioneerSpots: pioneerCount,
   });
