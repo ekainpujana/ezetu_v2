@@ -427,12 +427,6 @@ export function SpotDrawer({ spot, allSpots, onClose, onVisitedChange, onWishlis
             })}
           </div>
           <div className="mt-3 space-y-2">
-            <input
-              value={tipAuthor}
-              onChange={(e) => setTipAuthor(e.target.value.slice(0, 40))}
-              placeholder={t('authorName')}
-              className="w-full px-3 py-2 rounded-xl border border-forest-100 dark:border-slate2-800 bg-white dark:bg-slate2-850 text-sm text-forest-800 dark:text-sand-100 focus:outline-none focus:border-forest-400"
-            />
             <div className="flex gap-2">
               <input
                 value={tipText}
