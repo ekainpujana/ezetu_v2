@@ -6,7 +6,7 @@ import type { ModerationReport } from '@/lib/moderation';
 import type { Category, LangCode } from '@/lib/types';
 import {
   fetchSpotReports, fetchPhotoReports, fetchTipReports, useSpots,
-  updateSpotAsAdmin, deleteSpotAsAdmin, deleteRemoteReport,
+  updateSpotAsAdmin, deleteSpotAsAdmin, deletePhotoAsAdmin, deleteTipAsAdmin, deleteRemoteReport,
   type SpotReportRow, type PhotoReportRow, type TipReportRow,
 } from '@/lib/data';
 import { basqueName } from '@/lib/utils';
