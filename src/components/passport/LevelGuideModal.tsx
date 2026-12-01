@@ -9,11 +9,12 @@ interface LevelGuideModalProps {
 }
 
 const RULES = [
-  { key: 'ruleVisit', xp: XP_WEIGHTS.visit },
-  { key: 'ruleReview', xp: XP_WEIGHTS.review },
   { key: 'rulePhoto', xp: XP_WEIGHTS.photo },
-  { key: 'rulePhotoLike', xp: XP_WEIGHTS.photoLike },
   { key: 'rulePioneer', xp: XP_WEIGHTS.pioneer },
+  { key: 'ruleReview', xp: XP_WEIGHTS.review },
+  { key: 'ruleVisit', xp: XP_WEIGHTS.visit },
+  { key: 'ruleTip', xp: XP_WEIGHTS.tip },
+  { key: 'rulePhotoLike', xp: XP_WEIGHTS.photoLike },
 ] as const;
 
 export function LevelGuideModal({ t, lang, onClose }: LevelGuideModalProps) {
