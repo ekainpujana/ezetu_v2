@@ -514,6 +514,24 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setUser(u);
   }, []);
 
+  const updateUserName = useCallback((name: string) => {
+    const clean = name.trim();
+    if (!clean) return;
+    setUser((prev) => {
+      if (!prev) return prev;
+      const next = { ...prev, name: clean };
+      try { localStorage.setItem(USER_KEY, JSON.stringify(next)); } catch { /* ignore */ }
+      return next;
+    });
+    setUserPhotos((prev) => {
+      const next = prev.map((p) => ({ ...p, author: clean }));
+      try { localStorage.setItem(USER_PHOTOS_KEY, JSON.stringify(next)); } catch { /* ignore */ }
+      return next;
+    });
+    setUserTips((prev) => prev.map((tp) => ({ ...tp, author: clean })));
+    bumpSpotsRefresh();
+  }, [bumpSpotsRefresh]);
+
   const logout = useCallback(async () => {
     if (hasSupabase) {
       try { await supabase.auth.signOut(); } catch { /* ignore */ }
