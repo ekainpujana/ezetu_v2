@@ -852,8 +852,15 @@ export async function fetchTips(spotId: string): Promise<Tip[]> {
 
 export async function addTip(spotId: string, author: string, content: string): Promise<Tip | null> {
   if (!hasSupabase) return null;
+  const uid = await getAuthUserId();
   const { data, error } = await supabase
-    .from('tips').insert({ spot_id: spotId, device_id: getDeviceId(), author: author || 'Viajero', content })
+    .from('tips').insert({
+      ...(uid ? { user_id: uid } : {}),
+      spot_id: spotId,
+      device_id: getDeviceId(),
+      author: author || 'Viajero',
+      content,
+    })
     .select().single();
   if (error) throw error;
   return data as Tip;
