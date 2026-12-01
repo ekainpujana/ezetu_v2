@@ -707,7 +707,7 @@ const eus: Dict = {
   countryOnly: 'Herrialdea',
   uploadPhotoSubtitle: 'Partekatu zure argazkia eta lehiatu Hilabeteko Argazkia irabazteko',
   registerPlaceSubtitle: 'Desblokeatu mapa batean herri edo gailur bat argazkirik gabe',
-  uploadExistingCard: ' Ezetun leku existentea',
+  uploadExistingCard: ' Ezetun jadanik badagoen lekua',
   uploadNewPlaceCard: '🆕 Leku berria erregistratzen',
   publishSpotAndPhoto: 'Lekua eta Argazkia Argitaratu',
   unlockOnMap: 'Desblokeatu mapan',
