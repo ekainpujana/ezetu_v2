@@ -365,6 +365,38 @@ export function UserMenu() {
               </div>
             </div>
 
+            {/* Change username */}
+            <button
+              onClick={() => { setNewName(userName); setNameOpen((v) => !v); }}
+              className="w-full flex items-center gap-2.5 px-2 py-2 rounded-lg hover:bg-forest-50/60 dark:hover:bg-slate2-800/60 transition-colors"
+            >
+              <div className="grid place-items-center w-8 h-8 rounded-lg bg-forest-50 dark:bg-slate2-800 text-forest-600 dark:text-sand-300 shrink-0">
+                <User className="w-4 h-4" />
+              </div>
+              <span className="text-xs font-600 text-forest-800 dark:text-sand-100 flex-1 text-left">
+                {lang === 'EUS' ? 'Izena aldatu' : lang === 'EN' ? 'Change name' : lang === 'PT' ? 'Alterar nome' : lang === 'FR' ? 'Changer le nom' : lang === 'DE' ? 'Namen ändern' : lang === 'IT' ? 'Cambia nome' : 'Cambiar nombre'}
+              </span>
+              <ChevronDown className={`w-3.5 h-3.5 text-forest-700/60 dark:text-sand-300/60 transition-transform ${nameOpen ? 'rotate-180' : ''}`} />
+            </button>
+            {nameOpen && (
+              <div className="mt-2 mb-2 space-y-2 px-2 animate-riseIn">
+                <input
+                  type="text"
+                  value={newName}
+                  onChange={(e) => setNewName(e.target.value.slice(0, 40))}
+                  placeholder={t('authName')}
+                  className="w-full px-3 py-2 rounded-lg border border-forest-100 dark:border-slate2-800 bg-forest-50/50 dark:bg-slate2-900/60 text-sm text-forest-800 dark:text-sand-100 placeholder:text-forest-700/40 dark:placeholder:text-sand-400/40 focus:outline-none focus:border-forest-400 dark:focus:border-slate2-600"
+                />
+                <button
+                  onClick={handleNameUpdate}
+                  disabled={savingName || newName.trim().length < 2 || newName.trim() === userName}
+                  className="w-full py-2 rounded-lg bg-forest-600 text-white text-sm font-600 hover:bg-forest-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                >
+                  {savingName ? '...' : t('update')}
+                </button>
+              </div>
+            )}
+
             {/* Change password */}
             <button
               onClick={() => setPasswordOpen((v) => !v)}
