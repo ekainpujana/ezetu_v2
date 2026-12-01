@@ -18,10 +18,13 @@ import { TermsPrivacyModal } from './TermsPrivacyModal';
 export function UserMenu() {
   const { t, lang, setLang, themeMode, setThemeMode, setTab, setWishlistOpen, savedSpotIds,
     visitedSpotIds, userReviews, userPhotos,
-    isAdmin, setModerationOpen, pendingReportCount, user, isAuthenticated, setAuthOpen, logout } = useApp();
+    isAdmin, setModerationOpen, pendingReportCount, user, isAuthenticated, setAuthOpen, logout, updateUserName, showToast } = useApp();
   const [fetchedPhotos, setFetchedPhotos] = useState<Photo[]>([]);
   const [open, setOpen] = useState(false);
   const [langOpen, setLangOpen] = useState(false);
+  const [nameOpen, setNameOpen] = useState(false);
+  const [newName, setNewName] = useState('');
+  const [savingName, setSavingName] = useState(false);
   const [passwordOpen, setPasswordOpen] = useState(false);
   const [pw1, setPw1] = useState('');
   const [pw2, setPw2] = useState('');
