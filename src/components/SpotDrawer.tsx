@@ -478,7 +478,7 @@ export function SpotDrawer({ spot, allSpots, onClose, onVisitedChange, onWishlis
 
         <NearbySpotsCarousel spots={nearbySpots} onSelect={setFocusedSpotId} />
 
-        <div className="pt-3 pb-4 flex items-center justify-between border-t border-forest-100/60 dark:border-slate2-800/60">
+        <div className="pt-3 pb-24 md:pb-6 flex items-center justify-between border-t border-forest-100/60 dark:border-slate2-800/60">
           <div>
             <p className="text-[10px] text-forest-700/40 dark:text-sand-300/40 font-mono">
               {spot.latitude.toFixed(4)}, {spot.longitude.toFixed(4)}
