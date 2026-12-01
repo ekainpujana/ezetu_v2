@@ -15,7 +15,6 @@ export function UploadModal({ onClose, onUploaded }: { onClose: () => void; onUp
   const [results, setResults] = useState<Spot[]>([]);
   const [selected, setSelected] = useState<Spot | null>(null);
   const [searching, setSearching] = useState(false);
-  const [author, setAuthor] = useState('');
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState('');
   const [submitting, setSubmitting] = useState(false);
