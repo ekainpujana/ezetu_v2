@@ -687,6 +687,6 @@ export function useApp(): AppCtx {
     userPhotos: [], addUserPhoto: noop as AppCtx['addUserPhoto'],
     userTips: [], addUserTip: noop as AppCtx['addUserTip'],
     user: null, isAuthenticated: false, authOpen: false, setAuthOpen: noop as AppCtx['setAuthOpen'],
-    login: noop as AppCtx['login'], logout: noop as AppCtx['logout'],
+    login: noop as AppCtx['login'], updateUserName: noop as AppCtx['updateUserName'], logout: noop as AppCtx['logout'],
   };
 }
