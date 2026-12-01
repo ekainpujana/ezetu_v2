@@ -126,7 +126,7 @@ function Shell() {
 
       <ToastOverlay />
      {tab !== 'map' && (
-        <footer className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 py-6 pb-20 md:pb-6 text-center">
+        <footer className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 py-6 pb-24 md:pb-6 text-center">
           <p className="font-normal">
             {({
               ES: '© 2026 Ezetu. Todos los derechos reservados.',
