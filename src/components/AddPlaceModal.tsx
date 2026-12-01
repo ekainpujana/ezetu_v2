@@ -603,16 +603,6 @@ export function AddPlaceModal({ onClose, onCreated, withPhoto = false }: { onClo
                 <p className="text-[11px] text-forest-700/40 dark:text-sand-300/40 text-right mt-0.5">{tip.length}/140</p>
               </div>
 
-              <div>
-                <label className="text-xs font-600 text-forest-700/70 dark:text-sand-300/70 uppercase tracking-wider">{t('authorName')}</label>
-                <input
-                  value={tipAuthor}
-                  onChange={(e) => setTipAuthor(e.target.value.slice(0, 40))}
-                  placeholder={photoAuthor.trim() || user?.name || 'Viajero'}
-                  className="mt-2 w-full px-3 py-2 rounded-xl border border-forest-100 dark:border-slate2-800 bg-white dark:bg-slate2-850 text-sm text-forest-800 dark:text-sand-100 outline-none focus:border-forest-400"
-                />
-              </div>
-
               {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
 
               <div className="flex gap-2">
