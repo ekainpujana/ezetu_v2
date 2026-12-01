@@ -186,7 +186,7 @@ export function AddPlaceModal({ onClose, onCreated, withPhoto = false }: { onClo
         ...selected,
         name: selected.name.trim() || selected.name,
       };
-      const defaultAuthor = photoAuthor.trim() || tipAuthor.trim() || user?.name || 'Viajero';
+      const authorName = user?.name?.trim() || user?.email?.split('@')[0] || 'Viajero';
       let created: Awaited<ReturnType<typeof insertSpot>> = null;
 
       if (withPhoto && selectedFile) {
@@ -196,8 +196,8 @@ export function AddPlaceModal({ onClose, onCreated, withPhoto = false }: { onClo
           category,
           { ...ratings, overall: overallRating },
           tip.trim() || null,
-          tipAuthor.trim() || defaultAuthor,
-          { imageUrl: uploaded.publicUrl, width: uploaded.width, height: uploaded.height, author: photoAuthor.trim() || user?.name || 'Viajero', exif: exifData ?? undefined },
+          authorName,
+          { imageUrl: uploaded.publicUrl, width: uploaded.width, height: uploaded.height, author: authorName, exif: exifData ?? undefined },
           lang,
         );
       } else {
@@ -206,7 +206,7 @@ export function AddPlaceModal({ onClose, onCreated, withPhoto = false }: { onClo
           category,
           { ...ratings, overall: overallRating },
           tip.trim() || null,
-          tipAuthor.trim() || user?.name || 'Viajero',
+          authorName,
           lang,
         );
       }
