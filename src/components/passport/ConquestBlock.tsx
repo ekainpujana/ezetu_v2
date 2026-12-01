@@ -62,7 +62,7 @@ export function ConquestBlock({ t, lang, snapshot, totalLikes, onExplore }: Conq
       icon: <MapIcon className="w-5 h-5" />,
       label: t('worldMetric'),
       value: `${countriesVisited} / ${countriesTotal}`,
-      sub: t('countriesSuffix', { pct: worldPct }),
+      sub: '',
       pct: Number(worldPct),
       onClick: () => setOpen('countries'),
     },
