@@ -6,16 +6,30 @@ export interface XpInput {
   photos: number;
   photoLikes: number;
   pioneerSpots: number;
+  tips?: number;
 }
 
-export const XP_WEIGHTS = { visit: 15, review: 30, photo: 60, photoLike: 3, pioneer: 100 } as const;
+export const XP_WEIGHTS = {
+  visit: 10,
+  review: 30,
+  photo: 30,
+  tip: 10,
+  photoLike: 3,
+  pioneer: 30,
+} as const;
+
+function safeNum(n: unknown): number {
+  const v = Number(n);
+  return Number.isFinite(v) && v > 0 ? v : 0;
+}
 
 export function computeXp(input: XpInput): number {
-  return input.visits * XP_WEIGHTS.visit
-    + input.reviews * XP_WEIGHTS.review
-    + input.photos * XP_WEIGHTS.photo
-    + input.photoLikes * XP_WEIGHTS.photoLike
-    + input.pioneerSpots * XP_WEIGHTS.pioneer;
+  return safeNum(input.visits) * XP_WEIGHTS.visit
+    + safeNum(input.reviews) * XP_WEIGHTS.review
+    + safeNum(input.photos) * XP_WEIGHTS.photo
+    + safeNum(input.tips) * XP_WEIGHTS.tip
+    + safeNum(input.photoLikes) * XP_WEIGHTS.photoLike
+    + safeNum(input.pioneerSpots) * XP_WEIGHTS.pioneer;
 }
 
 export interface LevelDef {
@@ -40,7 +54,8 @@ export interface LevelProgress {
   pct: number;
 }
 
-export function levelProgress(xp: number): LevelProgress {
+export function levelProgress(rawXp: number): LevelProgress {
+  const xp = safeNum(rawXp);
   let idx = 0;
   for (let i = 0; i < LEVELS.length; i++) if (xp >= LEVELS[i].minXp) idx = i;
   const level = LEVELS[idx];
