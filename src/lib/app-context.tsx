@@ -634,9 +634,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
     userTips: user ? userTips : EMPTY_TIPS,
     addUserTip,
     user,
+    user,
     isAuthenticated: !!user,
     authOpen, setAuthOpen,
-    login, logout,
+    login, updateUserName, logout,
   };
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
