@@ -978,7 +978,7 @@ export function MapView({ refreshKey }: { refreshKey?: number }) {
     <div
       ref={rootRef}
       data-sheet={isMobile ? sheetSnap : 'desktop'}
-      className="relative flex flex-col md:flex-row w-full h-[calc(100dvh-7.5rem)] md:h-[calc(100dvh-3.5rem)] overflow-hidden"
+      className="relative flex flex-col md:flex-row w-full h-[calc(100dvh-8.25rem)] md:h-[calc(100dvh-3.5rem)] overflow-hidden"
     >
       {/* ===== Desktop & Tablet Left Sidebar (>= 768px) ===== */}
       {!isMobile && (
