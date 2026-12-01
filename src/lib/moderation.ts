@@ -156,7 +156,6 @@ export const MOD_PANEL_STRINGS = {
  tabPhotos: { es: 'Fotos denunciadas', eu: 'Salatutako argazkiak', en: 'Reported Photos', pt: 'Fotos denunciadas' },
   tabSpots: { es: 'Lugares denunciados', eu: 'Salatutako lekuak', en: 'Reported Spots', pt: 'Locais denunciados' },
   tabTips: { es: 'Consejos denunciados', eu: 'Salatutako aholkuak', en: 'Reported Tips', pt: 'Dicas denunciadas' },
-  tabTips: { es: 'Consejos denunciados', eu: 'Salatutako aholkuak', en: 'Reported Tips', pt: 'Dicas denunciadas' },
   empty: {
     es: 'Todo limpio. No hay denuncias pendientes de revisión.',
     eu: 'Dena garbi. Ez dago berrikusteko salaketarik.',
