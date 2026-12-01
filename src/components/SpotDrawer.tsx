@@ -31,11 +31,10 @@ export interface SpotDetailProps {
 
 export function SpotDrawer({ spot, allSpots, onClose, onVisitedChange, onWishlistChange, inline = false }: SpotDetailProps) {
   const { t, lang, setTab, openLightbox, visitedSpotIds, toggleVisited, isSaved, toggleSaved: toggleSavedCtx, setFocusedSpotId,
-    deletedTipIds, deletedPhotoIds, bannedUsers, saveUserReview, addUserTip, bumpSpotsRefresh, isAuthenticated, setAuthOpen } = useApp();
+    deletedTipIds, deletedPhotoIds, bannedUsers, saveUserReview, addUserTip, bumpSpotsRefresh, isAuthenticated, setAuthOpen, user } = useApp();
   const [photos, setPhotos] = useState<Photo[]>([]);
   const [tips, setTips] = useState<Tip[]>([]);
   const [tipText, setTipText] = useState('');
-  const [tipAuthor, setTipAuthor] = useState('');
   const [ratings, setRatings] = useState({ photogenic: 0, tranquility: 0, accessibility: 0 });
   const [overallRating, setOverallRating] = useState(0);
   const [hoverOverall, setHoverOverall] = useState(0);
