@@ -1174,6 +1174,22 @@ export async function updateSpotAsAdmin(
   if (error) throw error;
 }
 
+export async function deletePhotoAsAdmin(photoId: string): Promise<void> {
+  if (!hasSupabase) return;
+  try { await supabase.from('photo_likes').delete().eq('photo_id', photoId); } catch { /* ignore */ }
+  try { await supabase.from('photo_reports').delete().eq('photo_id', photoId); } catch { /* ignore */ }
+  try { await supabase.from('photo_awards').delete().eq('photo_id', photoId); } catch { /* ignore */ }
+  const { error } = await supabase.from('photos').delete().eq('id', photoId);
+  if (error) throw error;
+}
+
+export async function deleteTipAsAdmin(tipId: string): Promise<void> {
+  if (!hasSupabase) return;
+  try { await supabase.from('tip_reports').delete().eq('tip_id', tipId); } catch { /* ignore */ }
+  const { error } = await supabase.from('tips').delete().eq('id', tipId);
+  if (error) throw error;
+}
+
 export async function deleteSpotAsAdmin(spotId: string): Promise<void> {
   if (!hasSupabase) return;
   try { await supabase.from('spot_reports').delete().eq('spot_id', spotId); } catch { /* ignore */ }
