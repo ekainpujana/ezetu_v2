@@ -1039,6 +1039,19 @@ export async function fetchMyTips(): Promise<Tip[]> {
   return (data ?? []) as Tip[];
 }
 
+export async function updateAuthorNameInSupabase(newName: string): Promise<void> {
+  const clean = newName.trim();
+  if (!clean || !hasSupabase) return;
+  const { error: authErr } = await supabase.auth.updateUser({
+    data: { name: clean, full_name: clean },
+  });
+  if (authErr) throw authErr;
+  const uid = await getAuthUserId();
+  if (!uid) return;
+  await supabase.from('photos').update({ author: clean }).eq('user_id', uid);
+  await supabase.from('tips').update({ author: clean }).eq('user_id', uid);
+}
+
 export async function searchSpots(query: string): Promise<Spot[]> {
   if (!query.trim()) return [];
   if (!hasSupabase) return getSeedSpots().filter((s) => s.name.toLowerCase().includes(query.trim().toLowerCase())).slice(0, 8);
