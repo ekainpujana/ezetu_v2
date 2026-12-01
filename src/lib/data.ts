@@ -488,13 +488,14 @@ export async function insertSpot(
   }
 
   if (tip && tip.trim()) {
-    await supabase.from('tips').insert({
-      spot_id: data.id,
-      device_id: activeDeviceId,
-      author: tipAuthor || 'Explorador',
-      content: tip.trim(),
-    });
-  }
+  await supabase.from('tips').insert({
+    ...(uid ? { user_id: uid } : {}),
+    spot_id: data.id, // (o spotData.id en insertSpotWithPhoto)
+    device_id: activeDeviceId,
+    author: tipAuthor || 'Explorador',
+    content: tip.trim(),
+  });
+}
 
   const rawIconic = (data as Record<string, unknown>).iconic_spots as { spots?: string[] } | string[] | null;
   const iconicSpots: string[] | null = Array.isArray(rawIconic)
