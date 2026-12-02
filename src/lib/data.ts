@@ -1052,37 +1052,6 @@ export async function fetchMyPhotos(): Promise<(Photo & { spot?: Spot })[]> {
   return (data ?? []) as (Photo & { spot?: Spot })[];
 }
 
-export async function fetchFollowedAuthors(): Promise<string[]> {
-  if (!hasSupabase) return [];
-  const uid = await getAuthUserId();
-  if (!uid) return [];
-  const { data, error } = await supabase
-    .from('photographer_follows').select('author').eq('user_id', uid);
-  if (error) throw error;
-  return (data ?? []).map((r: { author: string }) => r.author);
-}
-
-export async function fetchMyPioneerSpotIds(): Promise<string[]> {
-  if (!hasSupabase) return [];
-  const uid = await getAuthUserId();
-  if (!uid) return [];
-  const { data, error } = await supabase
-    .from('spots').select('id').eq('user_id', uid);
-  if (error) throw error;
-  return (data ?? []).map((r: { id: string }) => r.id);
-}
-
-export async function fetchMyPhotos(): Promise<(Photo & { spot?: Spot })[]> {
-  if (!hasSupabase) return [];
-  const uid = await getAuthUserId();
-  if (!uid) return [];
-  const { data, error } = await supabase
-    .from('photos').select('*, spot:spots(*)').eq('user_id', uid)
-    .order('likes', { ascending: false });
-  if (error) throw error;
-  return (data ?? []) as (Photo & { spot?: Spot })[];
-}
-
 export async function fetchMyTips(): Promise<Tip[]> {
   if (!hasSupabase) return [];
   const uid = await getAuthUserId();
