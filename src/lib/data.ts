@@ -101,6 +101,17 @@ const BROAD_KEYWORDS = [
   'reserva natural', 'biosfera', 'sierra de', 'cordillera', 'macizo', 'comarca', 'archipielago',
 ];
 
+const URBAN_MONUMENT_KEYWORDS = [
+  'catedral', 'cathedral', 'kathedral', 'katedrala', 'duomo', 'basilica',
+  'iglesia', 'church', 'eliza', 'mezquita', 'mosque', 'sinagoga',
+  'museo', 'museum', 'palacio real', 'teatro', 'opera', 'estadio', 'stadium',
+  'plaza mayor', 'fontana di trevi', 'coliseo', 'colosseum', 'colosseo',
+  'alhambra', 'sagrada familia', 'torre eiffel', 'eiffel tower', 'tour eiffel',
+  'louvre', 'notre dame', 'notre-dame', 'big ben', 'tower bridge',
+  'acropolis', 'partenon', 'parthenon', 'brandenburg', 'puerta de alcala',
+  'empire state', 'statue of liberty', 'estatua de la libertad',
+];
+
 function stripAccents(s: string): string {
   return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 }
