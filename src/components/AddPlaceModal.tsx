@@ -9,8 +9,91 @@ import { addPioneerSpotId } from '@/lib/pioneer-spots';
 import { saveRatingOverride } from '@/lib/rating-overrides';
 import { FlagIcon } from './FlagIcon';
 import { CategoryIcon } from './CategoryIcon';
-import type { Category } from '@/lib/types';
-import { criterionName, criterionTooltip, generalQuestion, type CriterionIndex } from '@/lib/ratings-i18n';
+import type { Category, LangCode } from '@/lib/types';
+import { criterionName, criterionTooltip, generalTitle, generalQuestion, type CriterionIndex } from '@/lib/ratings-i18n';
+
+const CATEGORY_HELP: Record<Category, { hint: Record<LangCode, string>; desc: Record<LangCode, string> }> = {
+  city: {
+    hint: {
+      EUS: 'Hiri handiak',
+      ES: 'Grandes urbes',
+      EN: 'Major cities',
+      PT: 'Grandes cidades',
+      FR: 'Grandes villes',
+      IT: 'Grandi città',
+      DE: 'Großstädte',
+    },
+    desc: {
+      EUS: 'Hiri handiak eta beraien barnean dauden monumentuak (adib. Erroma, Paris, Granada).',
+      ES: 'Grandes ciudades y los monumentos dentro de ellas (ej. Roma, París, Granada).',
+      EN: 'Major cities and the monuments inside them (e.g. Rome, Paris, Granada).',
+      PT: 'Grandes cidades e os monumentos dentro delas (ex. Roma, Paris, Granada).',
+      FR: 'Grandes villes et les monuments qui s’y trouvent (ex. Rome, Paris, Grenade).',
+      IT: 'Grandi città e i monumenti al loro interno (es. Roma, Parigi, Granada).',
+      DE: 'Großstädte und die Monumente darin (z. B. Rom, Paris, Granada).',
+    },
+  },
+  village: {
+    hint: {
+      EUS: 'Herriak',
+      ES: 'Pueblos y aldeas',
+      EN: 'Towns & villages',
+      PT: 'Vilas e aldeias',
+      FR: 'Villages et bourgs',
+      IT: 'Borghi e paesi',
+      DE: 'Dörfer & Kleinstädte',
+    },
+    desc: {
+      EUS: 'Herri eta herrixkak (adib. Hondarribia, Positano, Albarracín).',
+      ES: 'Pueblos y aldeas con encanto (ej. Hondarribia, Positano, Albarracín).',
+      EN: 'Towns and villages with charm (e.g. Hondarribia, Positano, Albarracín).',
+      PT: 'Vilas e aldeias com encanto (ex. Hondarribia, Positano, Albarracín).',
+      FR: 'Villages et bourgs de charme (ex. Hondarribia, Positano, Albarracín).',
+      IT: 'Borghi e paesi caratteristici (es. Hondarribia, Positano, Albarracín).',
+      DE: 'Dörfer und Kleinstädte mit Charme (z. B. Hondarribia, Positano, Albarracín).',
+    },
+  },
+  nature: {
+    hint: {
+      EUS: 'Mendiak, hondartzak...',
+      ES: 'Montañas, playas...',
+      EN: 'Mountains, beaches...',
+      PT: 'Montanhas, praias...',
+      FR: 'Montagnes, plages...',
+      IT: 'Montagne, spiagge...',
+      DE: 'Berge, Strände...',
+    },
+    desc: {
+      EUS: 'Paisaia naturalak: mendiak, basoak, hondartzak, aintzirak, itsaslabarrak edo itsasargiak (adib. Matterhorn, Otzarreta, Lago di Braies).',
+      ES: 'Paisajes naturales: montañas, bosques, playas, lagos, acantilados o faros (ej. Matterhorn, Otzarreta, Lago di Braies).',
+      EN: 'Natural landscapes: mountains, forests, beaches, lakes, cliffs or lighthouses (e.g. Matterhorn, Otzarreta, Lago di Braies).',
+      PT: 'Paisagens naturais: montanhas, matas, praias, lagos, falésias ou faróis (ex. Matterhorn, Otzarreta, Lago di Braies).',
+      FR: 'Paysages naturels : montagnes, forêts, plages, lacs, falaises ou phares (ex. Matterhorn, Otzarreta, Lago di Braies).',
+      IT: 'Paesaggi naturali: montagne, boschi, spiagge, laghi, scogliere o fari (es. Matterhorn, Otzarreta, Lago di Braies).',
+      DE: 'Naturlandschaften: Berge, Wälder, Strände, Seen, Klippen oder Leuchttürme (z. B. Matterhorn, Otzarreta, Lago di Braies).',
+    },
+  },
+  heritage: {
+    hint: {
+      EUS: 'Gazteluak, aztarnategiak...',
+      ES: 'Castillos, yacimientos...',
+      EN: 'Castles, historic sites...',
+      PT: 'Castelos, sítios históricos...',
+      FR: 'Châteaux, sites historiques...',
+      IT: 'Castelli, siti storici...',
+      DE: 'Burgen, historische Stätten...',
+    },
+    desc: {
+      EUS: 'Hiritik kanpoko monumentuak, gazteluak, monastegiak eta aztarnategi historikoak (adib. Ponpeia, Petra, Machu Picchu, Meteora).',
+      ES: 'Monumentos, castillos, monasterios y yacimientos históricos fuera de ciudades (ej. Pompeya, Petra, Machu Picchu, Meteora).',
+      EN: 'Monuments, castles, monasteries and historic sites outside cities (e.g. Pompeii, Petra, Machu Picchu, Meteora).',
+      PT: 'Monumentos, castelos, mosteiros e sítios históricos fora das cidades (ex. Pompeia, Petra, Machu Picchu, Meteora).',
+      FR: 'Monuments, châteaux, monastères et sites historiques hors des villes (ex. Pompéi, Pétra, Machu Picchu, Météores).',
+      IT: 'Monumenti, castelli, monasteri e siti storici fuori dalle città (es. Pompei, Petra, Machu Picchu, Meteora).',
+      DE: 'Monumente, Burgen, Klöster und historische Stätten außerhalb von Städten (z. B. Pompeji, Petra, Machu Picchu, Meteora).',
+    },
+  },
+};
 
 export function AddPlaceModal({ onClose, onCreated, withPhoto = false }: { onClose: () => void; onCreated: () => void; withPhoto?: boolean }) {
   const { t, lang, prefilledComarca, prefilledPlaceQuery, setPrefilledPlaceQuery, saveUserReview, ensureVisited, addUserPhoto, bumpSpotsRefresh, user } = useApp();
