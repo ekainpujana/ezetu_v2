@@ -634,7 +634,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
     userTips: user ? userTips : EMPTY_TIPS,
     addUserTip,
     user,
-    user,
     isAuthenticated: !!user,
     authOpen, setAuthOpen,
     login, updateUserName, logout,
