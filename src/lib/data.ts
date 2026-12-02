@@ -180,17 +180,20 @@ export async function searchPlacesWorldwide(
   signal?: AbortSignal,
 ): Promise<{ places: AutocompletePlace[]; blockedBroadArea: boolean; blockedUrban: { name: string; city: string } | null }> {
   const q = query.trim();
-  if (q.length < 3) return { places: searchAutocomplete(q), blockedBroadArea: false };
+  if (q.length < 3) return { places: searchAutocomplete(q), blockedBroadArea: false, blockedUrban: null }
+;
 
   if (!GEOAPIFY_KEY || GEOAPIFY_KEY.startsWith('PON_AQUI')) {
-    return { places: searchAutocomplete(q), blockedBroadArea: false };
+    return { places: searchAutocomplete(q), blockedBroadArea: false, blockedUrban: null }
+;
   }
 
   const apiLang = lang === 'EUS' ? 'eu' : lang.toLowerCase();
   const url = `https://api.geoapify.com/v1/geocode/autocomplete?text=${encodeURIComponent(q)}&limit=10&lang=${apiLang}&format=json&apiKey=${GEOAPIFY_KEY}`;
 
   const res = await fetch(url, { signal });
-  if (!res.ok) return { places: searchAutocomplete(q), blockedBroadArea: false };
+  if (!res.ok) return { places: searchAutocomplete(q), blockedBroadArea: false, blockedUrban: null }
+;
 
   const data = (await res.json()) as { results?: GeoapifyItem[] };
   const raw = data.results ?? [];
