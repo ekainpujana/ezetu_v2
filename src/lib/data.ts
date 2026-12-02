@@ -216,7 +216,7 @@ export async function searchPlacesWorldwide(
     let tooLarge = false;
     if (item.bbox) {
       const latKm = Math.abs(item.bbox.lat2 - item.bbox.lat1) * 111;
-      const lonKm = Math.abs(item.bbox.lon2 - item.lon1) * 111 * Math.cos((item.lat * Math.PI) / 180);
+      const lonKm = Math.abs(item.bbox.lon2 - item.bbox.lon1) * 111 * Math.cos((item.lat * Math.PI) / 180);
       const maxDim = Math.max(latKm, lonKm);
       if (rType === 'city' ? maxDim > 75 : maxDim > 25) tooLarge = true;
     }
