@@ -199,6 +199,7 @@ export async function searchPlacesWorldwide(
   const raw = data.results ?? [];
 
   let blockedBroad = false;
+  let firstBlockedUrban: { name: string; city: string } | null = null;
   const places: AutocompletePlace[] = [];
   const seen = new Set<string>();
 
@@ -211,10 +212,11 @@ export async function searchPlacesWorldwide(
     const cat = String(item.category ?? '').toLowerCase();
     const normName = stripAccents(placeName);
 
+    // Filtro anti-parques / zonas amplias
     let tooLarge = false;
     if (item.bbox) {
       const latKm = Math.abs(item.bbox.lat2 - item.bbox.lat1) * 111;
-      const lonKm = Math.abs(item.bbox.lon2 - item.bbox.lon1) * 111 * Math.cos((item.lat * Math.PI) / 180);
+      const lonKm = Math.abs(item.bbox.lon2 - item.lon1) * 111 * Math.cos((item.lat * Math.PI) / 180);
       const maxDim = Math.max(latKm, lonKm);
       if (rType === 'city' ? maxDim > 75 : maxDim > 25) tooLarge = true;
     }
@@ -226,6 +228,17 @@ export async function searchPlacesWorldwide(
         !ALLOWED_LANDMARK_KEYWORDS.some((kw) => cat.includes(kw)));
 
     if (isCommercialPoi) continue;
+
+    const isUrbanPoi =
+      rType !== 'city' &&
+      !cat.includes('populated_place') &&
+      Boolean(item.city) &&
+      URBAN_MONUMENT_KEYWORDS.some((kw) => normName.includes(kw));
+
+    if (isUrbanPoi) {
+      if (!firstBlockedUrban) firstBlockedUrban = { name: placeName, city: item.city! };
+      continue;
+    }
 
     const isBlockedCategory =
       BLOCKED_RESULT_TYPES.has(rType) ||
@@ -240,7 +253,7 @@ export async function searchPlacesWorldwide(
     }
 
     const cc = (item.country_code ?? '').toUpperCase();
-    const region = canonicalProvince(item.county || item.state || item.country || '');
+    const region = item.county || item.state || item.country || '';
     const dedupKey = `${normName}-${cc}`;
     if (seen.has(dedupKey)) continue;
     seen.add(dedupKey);
@@ -254,13 +267,13 @@ export async function searchPlacesWorldwide(
       latitude: item.lat,
       longitude: item.lon,
       category_hint: guessCategoryHint(item, placeName),
-      place_id: item.place_id,
     });
   }
 
   return {
     places: places.slice(0, 8),
     blockedBroadArea: places.length === 0 && blockedBroad,
+    blockedUrban: places.length === 0 ? firstBlockedUrban : null,
   };
 }
 
