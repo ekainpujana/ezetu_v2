@@ -256,9 +256,10 @@ export function AddPlaceModal({ onClose, onCreated, withPhoto = false }: { onClo
         created = await insertSpotWithPhoto(
           selected, category, { ...ratings, overall: overallRating }, tip.trim() || null, tipAuthor || photoAuthor,
           { imageUrl, width: w, height: h, author: photoAuthor || 'Viajero', exif: exifData ?? undefined },
+          lang,
         );
       } else {
-        created = await insertSpot(selected, category, { ...ratings, overall: overallRating }, tip.trim() || null, tipAuthor);
+        created = await insertSpot(selected, category, { ...ratings, overall: overallRating }, tip.trim() || null, tipAuthor, lang);
       }
       if (created) {
         addPioneerSpotId(created.id);
