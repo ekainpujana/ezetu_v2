@@ -263,6 +263,69 @@ export const RATINGS_I18N = {
       },
     },
   } as CategoryCriteria,
+
+  heritage: {
+    c1: {
+      name: {
+        es: 'Valor histórico',
+        eu: 'Balio historikoa',
+        en: 'Historical value',
+        fr: 'Valeur historique',
+        de: 'Historischer Wert',
+        it: 'Valore storico',
+        pt: 'Valor histórico',
+      },
+      tooltip: {
+        es: 'Importancia histórica, fuerza cultural y espectacularidad del monumento o yacimiento.',
+        eu: 'Garrantzi historikoa, balio kulturala eta monumentuaren edo aztarnategiaren ikusgarritasuna.',
+        en: 'Historical significance, cultural impact, and visual presence of the site.',
+        fr: 'Importance historique, force culturelle et portée visuelle du monument ou site.',
+        de: 'Historische Bedeutung, kulturelle Strahlkraft und visuelle Wirkung der Stätte.',
+        it: 'Importanza storica, valore culturale e impatto visivo del monumento o sito.',
+        pt: 'Importância histórica, força cultural e impacto visual do monumento ou sítio.',
+      },
+    },
+    c2: {
+      name: {
+        es: 'Conservación',
+        eu: 'Kontserbazioa',
+        en: 'Preservation',
+        fr: 'Conservation',
+        de: 'Erhaltung',
+        it: 'Conservazione',
+        pt: 'Conservação',
+      },
+      tooltip: {
+        es: 'Estado de cuidado, autenticidad y respeto por el entorno original (sin excesos artificiales).',
+        eu: 'Zainketa-egoera, benetakotasuna eta jatorrizko ingurunearekiko errespetua.',
+        en: 'State of upkeep, authenticity, and respect for the original setting.',
+        fr: 'État de conservation, authenticité et respect du cadre d\'origine.',
+        de: 'Erhaltungszustand, Authentizität und Respekt vor der ursprünglichen Umgebung.',
+        it: 'Stato di conservazione, autenticità e rispetto per il contesto originale.',
+        pt: 'Estado de conservação, autenticidade e respeito pelo espaço original.',
+      },
+    },
+    c3: {
+      name: {
+        es: 'Masificación',
+        eu: 'Masifikazioa',
+        en: 'Crowding',
+        fr: 'Affluence',
+        de: 'Überfüllung',
+        it: 'Affollamento',
+        pt: 'Sobrelotação',
+      },
+      tooltip: {
+        es: 'Experiencia de visita. 5★ = recorrido tranquilo y con calma; 1★ = colas largas y masificación extrema.',
+        eu: 'Bisita-esperientzia. 5★ = ibilaldi lasaia eta patxadatsua; 1★ = ilara luzeak eta masifikazio handia.',
+        en: 'Visiting experience. 5★ = calm and unhurried; 1★ = long queues and heavy crowding.',
+        fr: 'Expérience de visite. 5★ = visite calme ; 1★ = longues files et forte affluence.',
+        de: 'Besuchserlebnis. 5★ = ruhiger Rundgang; 1★ = lange Schlangen und starker Andrang.',
+        it: 'Esperienza di visita. 5★ = visita tranquilla; 1★ = lunghe code e forte affollamento.',
+        pt: 'Experiência de visita. 5★ = visita tranquila; 1★ = longas filas e grande enchente.',
+      },
+    },
+  } as CategoryCriteria,
 } as const;
 
 export function langKey(lang: LangCode): LangKey {
@@ -271,20 +334,23 @@ export function langKey(lang: LangCode): LangKey {
 
 export function criterionName(category: Category, index: 0 | 1 | 2, lang: LangCode): string {
   const key = `c${index + 1}` as 'c1' | 'c2' | 'c3';
-  return RATINGS_I18N[category][key].name[langKey(lang)];
+  const cat = RATINGS_I18N[category] ?? RATINGS_I18N.nature;
+  return cat[key].name[langKey(lang)] ?? cat[key].name.es;
 }
 
 export function criterionTooltip(category: Category, index: 0 | 1 | 2, lang: LangCode): string {
   const key = `c${index + 1}` as 'c1' | 'c2' | 'c3';
-  return RATINGS_I18N[category][key].tooltip[langKey(lang)];
+  const cat = RATINGS_I18N[category] ?? RATINGS_I18N.nature;
+  return cat[key].tooltip[langKey(lang)] ?? cat[key].tooltip.es;
 }
 
 export function generalTitle(lang: LangCode): string {
-  return RATINGS_I18N.generalTitle[langKey(lang)];
+  return RATINGS_I18N.generalTitle[langKey(lang)] ?? RATINGS_I18N.generalTitle.es;
 }
 
 export function generalQuestion(category: Category, lang: LangCode): string {
-  return RATINGS_I18N.generalQuestion[category][langKey(lang)];
+  const cat = RATINGS_I18N.generalQuestion[category] ?? RATINGS_I18N.generalQuestion.nature;
+  return cat[langKey(lang)] ?? cat.es;
 }
 
 export type CriterionIndex = 0 | 1 | 2;
