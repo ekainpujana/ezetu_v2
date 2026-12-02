@@ -267,6 +267,7 @@ export async function searchPlacesWorldwide(
       latitude: item.lat,
       longitude: item.lon,
       category_hint: guessCategoryHint(item, placeName),
+      place_id: item.place_id,
     });
   }
 
