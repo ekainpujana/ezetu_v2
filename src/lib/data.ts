@@ -178,7 +178,7 @@ export async function searchPlacesWorldwide(
   query: string,
   lang: string,
   signal?: AbortSignal,
-): Promise<{ places: AutocompletePlace[]; blockedBroadArea: boolean }> {
+): Promise<{ places: AutocompletePlace[]; blockedBroadArea: boolean; blockedUrban: { name: string; city: string } | null }> {
   const q = query.trim();
   if (q.length < 3) return { places: searchAutocomplete(q), blockedBroadArea: false };
 
