@@ -534,10 +534,8 @@ export async function insertSpotWithPhoto(
   tip: string | null,
   tipAuthor: string,
   photoData: { imageUrl: string; width: number; height: number; author: string; exif?: { camera_model?: string | null; lens?: string | null; aperture?: string | null; shutter_speed?: string | null; iso?: number | null } },
-  activeLang?: string,
 ): Promise<SpotWithRelations | null> {
   if (!hasSupabase) throw new Error('Supabase is not configured');
-  const uid = await getAuthUserId();
   const bayesian = +(ratings.overall ?? (ratings.photogenic + ratings.tranquility + ratings.accessibility) / 3).toFixed(1);
   const { canonicalName, translations } = await resolveSpotTranslations(place, place.name, activeLang);
   const prov = canonicalProvince(place.euskal_herria ?? place.region);
