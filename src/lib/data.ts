@@ -610,14 +610,17 @@ export async function insertSpotWithPhoto(
     );
     if (rErr) console.warn('[insertSpotWithPhoto] ratings upsert:', rErr.message);
   } else {
-    await supabase.from('ratings').insert({
-      spot_id: spotData.id,
-      device_id: activeDeviceId,
-      photogenic: ratings.photogenic,
-      tranquility: ratings.tranquility,
-      accessibility: ratings.accessibility,
-      overall: ratings.overall ?? bayesian,
-    });
+   const uid = await getAuthUserId();
+  // Insert the initial rating
+  await supabase.from('ratings').insert({
+    spot_id: spotData.id,
+    ...(uid ? { user_id: uid } : {}),
+    device_id: activeDeviceId,
+    photogenic: ratings.photogenic,
+    tranquility: ratings.tranquility,
+    accessibility: ratings.accessibility,
+    overall: ratings.overall ?? bayesian,
+  });
   }
 
   if (tip && tip.trim()) {
