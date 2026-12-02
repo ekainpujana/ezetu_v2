@@ -2,15 +2,13 @@ import { useEffect, useRef, useState } from 'react';
 import { X, Search, MapPin, Star, MapPinPlus, ArrowRight, ArrowLeft, Sparkles, Footprints, Upload, Camera, Check } from 'lucide-react';
 import { useApp } from '@/lib/app-context';
 import { searchAutocomplete, searchBroadRegions, searchPlacesWorldwide, insertSpot, insertSpotWithPhoto, type AutocompletePlace, type BroadRegion } from '@/lib/data';
-import { compressAndUploadPhoto } from '@/lib/image-upload';
-import { geoLabel } from '@/lib/geo';
-import { localizedSpotName, getLocalizedCountry } from '@/lib/utils';
+import { getLocalizedCountry } from '@/lib/utils';
 import { addPioneerSpotId } from '@/lib/pioneer-spots';
 import { saveRatingOverride } from '@/lib/rating-overrides';
 import { FlagIcon } from './FlagIcon';
 import { CategoryIcon } from './CategoryIcon';
 import type { Category, LangCode } from '@/lib/types';
-import { criterionName, criterionTooltip, generalTitle, generalQuestion, type CriterionIndex } from '@/lib/ratings-i18n';
+import { criterionName, criterionTooltip, generalQuestion, type CriterionIndex } from '@/lib/ratings-i18n';
 
 const CATEGORY_HELP: Record<Category, { hint: Record<LangCode, string>; desc: Record<LangCode, string> }> = {
   city: {
@@ -24,13 +22,13 @@ const CATEGORY_HELP: Record<Category, { hint: Record<LangCode, string>; desc: Re
       DE: 'Großstädte',
     },
     desc: {
-      EUS: 'Hiri handiak eta beraien barnean dauden monumentuak (adib. Erroma, Paris, Granada).',
-      ES: 'Grandes ciudades y los monumentos dentro de ellas (ej. Roma, París, Granada).',
-      EN: 'Major cities and the monuments inside them (e.g. Rome, Paris, Granada).',
-      PT: 'Grandes cidades e os monumentos dentro delas (ex. Roma, Paris, Granada).',
-      FR: 'Grandes villes et les monuments qui s’y trouvent (ex. Rome, Paris, Grenade).',
-      IT: 'Grandi città e i monumenti al loro interno (es. Roma, Parigi, Granada).',
-      DE: 'Großstädte und die Monumente darin (z. B. Rom, Paris, Granada).',
+      EUS: 'Hiri handiak eta beraien barnean dauden monumentuak (adib. Erroma, Paris, Tokio).',
+      ES: 'Grandes ciudades y los monumentos dentro de ellas (ej. Roma, París, Tokio).',
+      EN: 'Major cities and the monuments inside them (e.g. Rome, Paris, Tokyo).',
+      PT: 'Grandes cidades e os monumentos dentro delas (ex. Roma, Paris, Tóquio).',
+      FR: 'Grandes villes et les monuments qui s’y trouvent (ex. Rome, Paris, Tokyo).',
+      IT: 'Grandi città e i monumenti al loro interno (es. Roma, Parigi, Tokyo).',
+      DE: 'Großstädte und die Monumente darin (z. B. Rom, Paris, Tokio).',
     },
   },
   village: {
@@ -44,13 +42,13 @@ const CATEGORY_HELP: Record<Category, { hint: Record<LangCode, string>; desc: Re
       DE: 'Dörfer & Kleinstädte',
     },
     desc: {
-      EUS: 'Herri eta herrixkak (adib. Hondarribia, Positano, Albarracín).',
-      ES: 'Pueblos y aldeas con encanto (ej. Hondarribia, Positano, Albarracín).',
-      EN: 'Towns and villages with charm (e.g. Hondarribia, Positano, Albarracín).',
-      PT: 'Vilas e aldeias com encanto (ex. Hondarribia, Positano, Albarracín).',
-      FR: 'Villages et bourgs de charme (ex. Hondarribia, Positano, Albarracín).',
-      IT: 'Borghi e paesi caratteristici (es. Hondarribia, Positano, Albarracín).',
-      DE: 'Dörfer und Kleinstädte mit Charme (z. B. Hondarribia, Positano, Albarracín).',
+      EUS: 'Herri eta herrixkak (adib. Hallstatt, Colmar, Chefchaouen).',
+      ES: 'Pueblos y aldeas con encanto (ej. Hallstatt, Colmar, Chefchaouen).',
+      EN: 'Towns and villages with charm (e.g. Hallstatt, Colmar, Chefchaouen).',
+      PT: 'Vilas e aldeias com encanto (ex. Hallstatt, Colmar, Chefchaouen).',
+      FR: 'Villages et bourgs de charme (ex. Hallstatt, Colmar, Chefchaouen).',
+      IT: 'Borghi e paesi caratteristici (es. Hallstatt, Colmar, Chefchaouen).',
+      DE: 'Dörfer und Kleinstädte mit Charme (z. B. Hallstatt, Colmar, Chefchaouen).',
     },
   },
   nature: {
@@ -64,13 +62,13 @@ const CATEGORY_HELP: Record<Category, { hint: Record<LangCode, string>; desc: Re
       DE: 'Berge, Strände...',
     },
     desc: {
-      EUS: 'Paisaia naturalak: mendiak, basoak, hondartzak, aintzirak, itsaslabarrak edo itsasargiak (adib. Matterhorn, Otzarreta, Lago di Braies).',
-      ES: 'Paisajes naturales: montañas, bosques, playas, lagos, acantilados o faros (ej. Matterhorn, Otzarreta, Lago di Braies).',
-      EN: 'Natural landscapes: mountains, forests, beaches, lakes, cliffs or lighthouses (e.g. Matterhorn, Otzarreta, Lago di Braies).',
-      PT: 'Paisagens naturais: montanhas, matas, praias, lagos, falésias ou faróis (ex. Matterhorn, Otzarreta, Lago di Braies).',
-      FR: 'Paysages naturels : montagnes, forêts, plages, lacs, falaises ou phares (ex. Matterhorn, Otzarreta, Lago di Braies).',
-      IT: 'Paesaggi naturali: montagne, boschi, spiagge, laghi, scogliere o fari (es. Matterhorn, Otzarreta, Lago di Braies).',
-      DE: 'Naturlandschaften: Berge, Wälder, Strände, Seen, Klippen oder Leuchttürme (z. B. Matterhorn, Otzarreta, Lago di Braies).',
+      EUS: 'Paisaia naturalak: mendiak, basoak, hondartzak, aintzirak, itsaslabarrak edo itsasargiak (adib. Matterhorn, Arroila Handia, Bora Bora).',
+      ES: 'Paisajes naturales: montañas, bosques, playas, lagos, acantilados o faros (ej. Matterhorn, Gran Cañón, Bora Bora).',
+      EN: 'Natural landscapes: mountains, forests, beaches, lakes, cliffs or lighthouses (e.g. Matterhorn, Grand Canyon, Bora Bora).',
+      PT: 'Paisagens naturais: montanhas, matas, praias, lagos, falésias ou faróis (ex. Matterhorn, Grand Canyon, Bora Bora).',
+      FR: 'Paysages naturels : montagnes, forêts, plages, lacs, falaises ou phares (ex. Cervin, Grand Canyon, Bora Bora).',
+      IT: 'Paesaggi naturali: montagne, boschi, spiagge, laghi, scogliere o fari (es. Cervino, Grand Canyon, Bora Bora).',
+      DE: 'Naturlandschaften: Berge, Wälder, Strände, Seen, Klippen oder Leuchttürme (z. B. Matterhorn, Grand Canyon, Bora Bora).',
     },
   },
   heritage: {
@@ -96,16 +94,11 @@ const CATEGORY_HELP: Record<Category, { hint: Record<LangCode, string>; desc: Re
 };
 
 export function AddPlaceModal({ onClose, onCreated, withPhoto = false }: { onClose: () => void; onCreated: () => void; withPhoto?: boolean }) {
-  const { t, lang, prefilledComarca, prefilledPlaceQuery, setPrefilledPlaceQuery, saveUserReview, ensureVisited, addUserPhoto, bumpSpotsRefresh, user } = useApp();
-  const initialQuery = prefilledPlaceQuery?.trim() ?? '';
+  const { t, lang, prefilledComarca, saveUserReview } = useApp();
   const [step, setStep] = useState<1 | 2 | 3 | 4 | 5>(1);
-  const [query, setQuery] = useState(initialQuery);
-  const [results, setResults] = useState<AutocompletePlace[]>(() =>
-    initialQuery.length > 0 && initialQuery.length < 3 ? searchAutocomplete(initialQuery) : [],
-  );
-  const [broadResults, setBroadResults] = useState<BroadRegion[]>(() =>
-    initialQuery ? searchBroadRegions(initialQuery) : [],
-  );
+  const [query, setQuery] = useState('');
+  const [results, setResults] = useState<AutocompletePlace[]>([]);
+  const [broadResults, setBroadResults] = useState<BroadRegion[]>([]);
   const [selected, setSelected] = useState<AutocompletePlace | null>(null);
   const [selectedBroad, setSelectedBroad] = useState<BroadRegion | null>(null);
   const [category, setCategory] = useState<Category>('village');
@@ -113,8 +106,9 @@ export function AddPlaceModal({ onClose, onCreated, withPhoto = false }: { onClo
   const [overallRating, setOverallRating] = useState(0);
   const [hoverOverall, setHoverOverall] = useState(0);
   const [tip, setTip] = useState('');
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
-  const [previewUrl, setPreviewUrl] = useState('');
+  const [tipAuthor, setTipAuthor] = useState('');
+  const [photoAuthor, setPhotoAuthor] = useState('');
+  const [imageUrl, setImageUrl] = useState('');
   const [exifData, setExifData] = useState<{ camera_model?: string; lens?: string; aperture?: string; shutter_speed?: string; iso?: number } | null>(null);
   const [pledge, setPledge] = useState(false);
   const [dragOver, setDragOver] = useState(false);
@@ -122,19 +116,15 @@ export function AddPlaceModal({ onClose, onCreated, withPhoto = false }: { onClo
   const [error, setError] = useState<string | null>(null);
   const [searching, setSearching] = useState(false);
   const [blockedBroad, setBlockedBroad] = useState(false);
+  const [blockedUrban, setBlockedUrban] = useState<{ name: string; city: string } | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    return () => {
-      if (previewUrl) URL.revokeObjectURL(previewUrl);
-    };
-  }, [previewUrl]);
 
   const onQueryChange = (q: string) => {
     setQuery(q);
     setBroadResults(searchBroadRegions(q));
     setSelectedBroad(null);
     setBlockedBroad(false);
+    setBlockedUrban(null);
     if (q.trim().length < 3) {
       setResults(searchAutocomplete(q));
       setSearching(false);
@@ -154,6 +144,7 @@ export function AddPlaceModal({ onClose, onCreated, withPhoto = false }: { onClo
         if (!ctrl.signal.aborted) {
           setResults(res.places);
           setBlockedBroad(res.blockedBroadArea);
+          setBlockedUrban(res.blockedUrban);
           setSearching(false);
         }
       } catch {
@@ -198,7 +189,7 @@ export function AddPlaceModal({ onClose, onCreated, withPhoto = false }: { onClo
   };
 
   const canSubmit = withPhoto
-    ? overallRating >= 1 && ratings.photogenic >= 1 && ratings.tranquility >= 1 && ratings.accessibility >= 1 && !!selectedFile && pledge
+    ? overallRating >= 1 && ratings.photogenic >= 1 && ratings.tranquility >= 1 && ratings.accessibility >= 1 && !!imageUrl && pledge
     : overallRating >= 1 && ratings.photogenic >= 1 && ratings.tranquility >= 1 && ratings.accessibility >= 1;
 
   const readExif = (file: File) => {
@@ -242,22 +233,12 @@ export function AddPlaceModal({ onClose, onCreated, withPhoto = false }: { onClo
   };
 
   const onFile = (file: File) => {
-    if (!file.type.startsWith('image/')) {
-      setError(lang === 'EUS' ? 'Irudi-fitxategiak bakarrik' : lang === 'PT' ? 'Apenas ficheiros de imagem' : lang === 'ES' ? 'Solo archivos de imagen' : 'Only image files');
-      return;
-    }
+    if (!file.type.startsWith('image/')) { setError(lang === 'EUS' ? 'Irudi-fitxategiak bakarrik' : lang === 'PT' ? 'Apenas ficheiros de imagem' : lang === 'ES' ? 'Solo archivos de imagen' : 'Only image files'); return; }
     setError(null);
-    if (previewUrl) URL.revokeObjectURL(previewUrl);
-    setSelectedFile(file);
-    setPreviewUrl(URL.createObjectURL(file));
+    const reader = new FileReader();
+    reader.onload = () => setImageUrl(reader.result as string);
+    reader.readAsDataURL(file);
     readExif(file);
-  };
-
-  const clearSelectedFile = () => {
-    if (previewUrl) URL.revokeObjectURL(previewUrl);
-    setSelectedFile(null);
-    setPreviewUrl('');
-    setExifData(null);
   };
 
   const submit = async () => {
@@ -265,41 +246,22 @@ export function AddPlaceModal({ onClose, onCreated, withPhoto = false }: { onClo
     setSubmitting(true);
     setError(null);
     try {
-      const cleanPlace: AutocompletePlace = {
-        ...selected,
-        name: selected.name.trim() || selected.name,
-      };
-      const authorName = user?.name?.trim() || user?.email?.split('@')[0] || 'Viajero';
       let created: Awaited<ReturnType<typeof insertSpot>> = null;
-
-      if (withPhoto && selectedFile) {
-        const uploaded = await compressAndUploadPhoto(selectedFile);
+      if (withPhoto && imageUrl) {
+        const img = new Image();
+        img.src = imageUrl;
+        await new Promise((res) => { img.onload = res; img.onerror = res; });
+        const w = img.naturalWidth || 1200;
+        const h = img.naturalHeight || 800;
         created = await insertSpotWithPhoto(
-          cleanPlace,
-          category,
-          { ...ratings, overall: overallRating },
-          tip.trim() || null,
-          authorName,
-          { imageUrl: uploaded.publicUrl, width: uploaded.width, height: uploaded.height, author: authorName, exif: exifData ?? undefined },
-          lang,
+          selected, category, { ...ratings, overall: overallRating }, tip.trim() || null, tipAuthor || photoAuthor,
+          { imageUrl, width: w, height: h, author: photoAuthor || 'Viajero', exif: exifData ?? undefined },
         );
       } else {
-        created = await insertSpot(
-          cleanPlace,
-          category,
-          { ...ratings, overall: overallRating },
-          tip.trim() || null,
-          authorName,
-          lang,
-        );
+        created = await insertSpot(selected, category, { ...ratings, overall: overallRating }, tip.trim() || null, tipAuthor);
       }
-
       if (created) {
         addPioneerSpotId(created.id);
-        if (created.cover_photo) {
-          addUserPhoto(created.cover_photo);
-        }
-        ensureVisited(created.id);
         saveRatingOverride({
           spotId: created.id,
           baseRating: overallRating,
@@ -315,14 +277,13 @@ export function AddPlaceModal({ onClose, onCreated, withPhoto = false }: { onClo
         });
         saveUserReview({
           spotId: created.id,
-          spotName: localizedSpotName(created, lang),
-          province: created.province ? geoLabel(created.province, lang) : getLocalizedCountry(created, lang).name,
-          image: created.cover_photo?.image_url,
+          spotName: created.name,
+          province: created.province ?? selected.region ?? selected.country,
+          image: withPhoto && imageUrl ? imageUrl : created.cover_photo?.image_url,
           overall: overallRating,
           tip: tip.trim() || undefined,
           date: new Date().toISOString(),
         });
-        bumpSpotsRefresh();
       }
       setStep(5);
     } catch (e) {
@@ -333,7 +294,6 @@ export function AddPlaceModal({ onClose, onCreated, withPhoto = false }: { onClo
   };
 
   const close = () => {
-    setPrefilledPlaceQuery(null);
     if (step === 5) onCreated();
     onClose();
   };
@@ -370,6 +330,7 @@ export function AddPlaceModal({ onClose, onCreated, withPhoto = false }: { onClo
           {/* STEP 1: Search place */}
           {step === 1 && (
             <div className="space-y-3">
+              {/* Tarjeta de Filosofía Ezetu */}
               <div className="p-3.5 rounded-2xl bg-sky-500/10 dark:bg-sky-500/15 border border-[#0284C7]/25 dark:border-sky-400/25">
                 <div className="flex items-center gap-1.5 text-xs font-bold text-[#0284C7] dark:text-sky-300 mb-1">
                   <Sparkles className="w-3.5 h-3.5 shrink-0" />
@@ -438,25 +399,22 @@ export function AddPlaceModal({ onClose, onCreated, withPhoto = false }: { onClo
 
               {results.length > 0 && (
                 <div className="rounded-2xl border border-forest-100 dark:border-slate2-800 bg-white dark:bg-slate2-900 overflow-hidden max-h-72 overflow-y-auto">
-                  {results.map((p, i) => {
-                    const locCountry = getLocalizedCountry(p, lang);
-                    return (
-                      <button
-                        key={i}
-                        onClick={() => selectPlace(p)}
-                        className="w-full flex items-center gap-2.5 px-3 py-2.5 text-left hover:bg-forest-50 dark:hover:bg-slate2-800 transition-colors border-b border-forest-50 dark:border-slate2-800/50 last:border-0"
-                      >
-                        <FlagIcon code={p.country_code} isEH={locCountry.isEH} className="w-4 h-3" />
-                        <div className="flex-1 min-w-0">
-                          <div className="text-sm font-600 text-forest-800 dark:text-sand-100 truncate">{p.name}</div>
-                          <div className="text-[11px] text-forest-700/50 dark:text-sand-300/50 truncate">
-                            {locCountry.name} · {geoLabel(p.euskal_herria ?? p.region, lang)}
-                          </div>
+                  {results.map((p, i) => (
+                    <button
+                      key={i}
+                      onClick={() => selectPlace(p)}
+                      className="w-full flex items-center gap-2.5 px-3 py-2.5 text-left hover:bg-forest-50 dark:hover:bg-slate2-800 transition-colors border-b border-forest-50 dark:border-slate2-800/50 last:border-0"
+                    >
+                      <FlagIcon code={p.country_code} isEH={getLocalizedCountry(p, lang).isEH} className="w-4 h-3" />
+                      <div className="flex-1 min-w-0">
+                        <div className="text-sm font-600 text-forest-800 dark:text-sand-100 truncate">{p.name}</div>
+                        <div className="text-[11px] text-forest-700/50 dark:text-sand-300/50 truncate">
+                          {getLocalizedCountry(p, lang).name} · {p.region}
                         </div>
-                        <ArrowRight className="w-4 h-4 text-forest-400 shrink-0" />
-                      </button>
-                    );
-                  })}
+                      </div>
+                      <ArrowRight className="w-4 h-4 text-forest-400 shrink-0" />
+                    </button>
+                  ))}
                 </div>
               )}
 
@@ -467,7 +425,28 @@ export function AddPlaceModal({ onClose, onCreated, withPhoto = false }: { onClo
               )}
 
               {!searching && query && results.length === 0 && broadResults.length === 0 && !selectedBroad && (
-                blockedBroad ? (
+                blockedUrban ? (
+                  <div className="text-xs text-amber-900 dark:text-amber-200 bg-amber-50 dark:bg-amber-950/30 border border-amber-300 dark:border-amber-800/60 rounded-2xl p-3.5 leading-relaxed space-y-1.5">
+                    <p className="font-700">
+                      🏛️ {lang === 'EUS'
+                        ? `"${blockedUrban.name}" ${blockedUrban.city} barruan dago`
+                        : lang === 'EN'
+                        ? `"${blockedUrban.name}" is inside ${blockedUrban.city}`
+                        : lang === 'PT'
+                        ? `"${blockedUrban.name}" fica dentro de ${blockedUrban.city}`
+                        : `"${blockedUrban.name}" está dentro de ${blockedUrban.city}`}
+                    </p>
+                    <p>
+                      {lang === 'EUS'
+                        ? `Ezetun hirietako monumentuak ez dira aparte erregistratzen (${blockedUrban.city} barruan sartzen dira). Bilatu "${blockedUrban.city}" edo igo argazkia hiri horretara.`
+                        : lang === 'EN'
+                        ? `In Ezetu, monuments inside cities don't get separate pins (they belong to ${blockedUrban.city}). Search "${blockedUrban.city}" or upload your photo directly to that city.`
+                        : lang === 'PT'
+                        ? `No Ezetu, monumentos dentro de cidades não têm marcador próprio (pertencem a ${blockedUrban.city}). Pesquisa "${blockedUrban.city}" ou carrega a foto nessa cidade.`
+                        : `En Ezetu los monumentos dentro de ciudades no llevan chincheta aparte (van dentro de ${blockedUrban.city}). Busca "${blockedUrban.city}" o sube tu foto directamente a esa ciudad.`}
+                    </p>
+                  </div>
+                ) : blockedBroad ? (
                   <p className="text-xs text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/50 rounded-xl p-3 leading-relaxed">
                     {t('broadAreaWarning')}
                   </p>
@@ -478,28 +457,17 @@ export function AddPlaceModal({ onClose, onCreated, withPhoto = false }: { onClo
             </div>
           )}
 
-          {/* STEP 2: Confirm name & category */}
+          {/* STEP 2: Confirm category */}
           {step === 2 && selected && (
             <div className="space-y-4">
-              <div className="p-3.5 rounded-2xl bg-forest-50 dark:bg-slate2-850 border border-forest-200 dark:border-slate2-700 space-y-2.5">
-                <div className="flex items-center justify-between gap-2 text-xs text-forest-700/70 dark:text-sand-300/70">
-                  <span className="flex items-center gap-1.5 font-600">
-                    <FlagIcon code={selected.country_code} isEH={getLocalizedCountry(selected, lang).isEH} className="w-4 h-3" />
-                    {getLocalizedCountry(selected, lang).name} · {geoLabel(selected.euskal_herria ?? selected.region, lang)}
-                  </span>
-                  <span className="font-mono text-[10px] opacity-65">
-                    {selected.latitude.toFixed(4)}, {selected.longitude.toFixed(4)}
-                  </span>
-                </div>
-                <div>
-                  <label className="text-[10px] uppercase tracking-wider font-700 text-forest-700/60 dark:text-sand-300/60 block mb-1">
-                    {lang === 'EUS' ? 'Lekuaren izena (behar bada alda dezakezu)' : lang === 'EN' ? 'Place name (editable if needed)' : 'Nombre del lugar (puedes ajustarlo en tu idioma)'}
-                  </label>
-                  <input
-                    value={selected.name}
-                    onChange={(e) => setSelected((prev) => (prev ? { ...prev, name: e.target.value } : prev))}
-                    className="w-full px-3 py-2 rounded-xl border border-forest-200 dark:border-slate2-700 bg-white dark:bg-slate2-900 text-sm font-600 text-forest-800 dark:text-sand-100 outline-none focus:border-forest-500"
-                  />
+              <div className="flex items-center gap-2 p-3 rounded-2xl bg-forest-50 dark:bg-slate2-850 border border-forest-200 dark:border-slate2-700">
+                <MapPin className="w-4 h-4 text-forest-600 dark:text-forest-300 shrink-0" />
+                <span className="text-sm font-600 text-forest-800 dark:text-sand-100">{selected.name}</span>
+                <FlagIcon code={selected.country_code} isEH={getLocalizedCountry(selected, lang).isEH} className="w-4 h-3" />
+                <div className="ml-auto text-right text-[10px] text-forest-700/60 dark:text-sand-300/60">
+                  <div>{selected.country}</div>
+                  <div>{selected.region}</div>
+                  <div>{selected.latitude.toFixed(4)}, {selected.longitude.toFixed(4)}</div>
                 </div>
               </div>
 
@@ -516,7 +484,7 @@ export function AddPlaceModal({ onClose, onCreated, withPhoto = false }: { onClo
                       key={c.id}
                       type="button"
                       onClick={() => setCategory(c.id)}
-                      className={`flex flex-col items-center justify-center gap-1.5 py-3 sm:py-4 px-2 rounded-2xl border-2 transition-all cursor-pointer ${
+                      className={`flex flex-col items-center justify-center gap-1 py-3 px-2 rounded-2xl border-2 transition-all cursor-pointer ${
                         category === c.id
                           ? c.id === 'heritage'
                             ? 'border-indigo-400 bg-indigo-50 dark:bg-indigo-950/30 text-indigo-700 dark:text-indigo-300 shadow-sm'
@@ -526,8 +494,18 @@ export function AddPlaceModal({ onClose, onCreated, withPhoto = false }: { onClo
                     >
                       <CategoryIcon category={c.id} className="w-6 h-6" />
                       <span className="text-xs font-600 text-center leading-tight">{c.label}</span>
+                      <span className="text-[10px] opacity-70 text-center leading-tight">{CATEGORY_HELP[c.id].hint[lang] ?? CATEGORY_HELP[c.id].hint.EN}</span>
                     </button>
                   ))}
+                </div>
+
+                <div className={`mt-2.5 flex items-start gap-2 px-3 py-2.5 rounded-xl border text-xs leading-snug ${
+                  category === 'heritage'
+                    ? 'bg-indigo-50/70 dark:bg-indigo-950/25 border-indigo-200 dark:border-indigo-800/50 text-indigo-900 dark:text-indigo-100'
+                    : 'bg-forest-50/70 dark:bg-slate2-850 border-forest-100 dark:border-slate2-800 text-forest-800 dark:text-sand-200'
+                }`}>
+                  <CategoryIcon category={category} className="w-4 h-4 mt-0.5 shrink-0" />
+                  <span>{CATEGORY_HELP[category].desc[lang] ?? CATEGORY_HELP[category].desc.EN}</span>
                 </div>
               </div>
 
@@ -535,27 +513,23 @@ export function AddPlaceModal({ onClose, onCreated, withPhoto = false }: { onClo
                 <button onClick={() => setStep(1)} className="flex items-center gap-1.5 py-2.5 px-4 rounded-xl border border-forest-100 dark:border-slate2-800 text-forest-700 dark:text-sand-300 font-600 text-sm hover:bg-forest-50 dark:hover:bg-slate2-850 transition-colors">
                   <ArrowLeft className="w-4 h-4" /> {t('back')}
                 </button>
-                <button
-                  onClick={() => setStep(3)}
-                  disabled={!selected.name.trim()}
-                  className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-forest-600 text-white font-600 text-sm disabled:opacity-40 hover:bg-forest-700 transition-colors"
-                >
+                <button onClick={() => setStep(3)} className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-forest-600 text-white font-600 text-sm hover:bg-forest-700 transition-colors">
                   {t('next')} <ArrowRight className="w-4 h-4" />
                 </button>
               </div>
             </div>
           )}
 
-          {/* STEP 3: Photo upload (only in withPhoto mode) */}
+          {/* STEP 3: Photo upload (only in withPhoto mode) OR ratings (photo-less mode) */}
           {step === 3 && withPhoto && selected && (
             <div className="space-y-4">
               <div>
                 <label className="text-xs font-600 text-forest-700/70 dark:text-sand-300/70 uppercase tracking-wider">{t('photoRequired')}</label>
                 <input ref={fileInput} type="file" accept="image/*" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) onFile(f); }} />
-                {previewUrl ? (
+                {imageUrl ? (
                   <div className="mt-2 relative rounded-2xl overflow-hidden border border-forest-100 dark:border-slate2-800">
-                    <img src={previewUrl} alt="preview" className="w-full max-h-64 object-cover" />
-                    <button onClick={clearSelectedFile} className="absolute top-2 right-2 grid place-items-center w-8 h-8 rounded-full bg-black/60 text-white"><X className="w-4 h-4" /></button>
+                    <img src={imageUrl} alt="preview" className="w-full max-h-64 object-cover" />
+                    <button onClick={() => { setImageUrl(''); setExifData(null); }} className="absolute top-2 right-2 grid place-items-center w-8 h-8 rounded-full bg-black/60 text-white"><X className="w-4 h-4" /></button>
                     {exifData && (
                       <div className="absolute bottom-2 left-2 flex flex-wrap gap-1.5">
                         {exifData.camera_model && (
@@ -591,6 +565,16 @@ export function AddPlaceModal({ onClose, onCreated, withPhoto = false }: { onClo
                 )}
               </div>
 
+              <div>
+                <label className="text-xs font-600 text-forest-700/70 dark:text-sand-300/70 uppercase tracking-wider">{t('authorName')}</label>
+                <input
+                  value={photoAuthor}
+                  onChange={(e) => setPhotoAuthor(e.target.value.slice(0, 40))}
+                  className="mt-2 w-full px-3 py-2 rounded-xl border border-forest-100 dark:border-slate2-800 bg-white dark:bg-slate2-850 text-sm text-forest-800 dark:text-sand-100 outline-none focus:border-forest-400"
+                />
+              </div>
+
+              {/* Anti-AI pledge */}
               <label className={`flex items-start gap-3 p-3.5 rounded-2xl border-2 cursor-pointer transition-colors ${pledge ? 'border-emerald-400 bg-emerald-50 dark:bg-emerald-900/20' : 'border-forest-100 dark:border-slate2-800 bg-white dark:bg-slate2-850 hover:border-forest-300'}`}>
                 <input
                   type="checkbox"
@@ -612,7 +596,7 @@ export function AddPlaceModal({ onClose, onCreated, withPhoto = false }: { onClo
                 </button>
                 <button
                   onClick={() => setStep(4)}
-                  disabled={!selectedFile || !pledge}
+                  disabled={!imageUrl || !pledge}
                   className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-forest-600 text-white font-600 text-sm disabled:opacity-40 hover:bg-forest-700 transition-colors"
                 >
                   {t('next')} <ArrowRight className="w-4 h-4" />
@@ -628,6 +612,7 @@ export function AddPlaceModal({ onClose, onCreated, withPhoto = false }: { onClo
                 <label className="text-xs font-600 text-forest-700/70 dark:text-sand-300/70 uppercase tracking-wider">{t('yourReview')}</label>
                 <p className="text-xs text-forest-700/60 dark:text-sand-300/60 mt-1 mb-3">{generalQuestion(category, lang)}</p>
 
+                {/* Valoración general obligatoria */}
                 <div className="mb-4 p-3 rounded-2xl bg-forest-50/70 dark:bg-slate2-900/60 border border-forest-100 dark:border-slate2-700/60">
                   <p className="text-xs font-700 text-forest-800 dark:text-sand-100 mb-2">⭐ {t('overallRating')}</p>
                   <div className="flex gap-1.5" onMouseLeave={() => setHoverOverall(0)}>
@@ -684,6 +669,15 @@ export function AddPlaceModal({ onClose, onCreated, withPhoto = false }: { onClo
                   className="mt-2 w-full px-3 py-2 rounded-xl border border-forest-100 dark:border-slate2-800 bg-white dark:bg-slate2-850 text-sm text-forest-800 dark:text-sand-100 outline-none focus:border-forest-400"
                 />
                 <p className="text-[11px] text-forest-700/40 dark:text-sand-300/40 text-right mt-0.5">{tip.length}/140</p>
+              </div>
+
+              <div>
+                <label className="text-xs font-600 text-forest-700/70 dark:text-sand-300/70 uppercase tracking-wider">{t('authorName')}</label>
+                <input
+                  value={tipAuthor}
+                  onChange={(e) => setTipAuthor(e.target.value.slice(0, 40))}
+                  className="mt-2 w-full px-3 py-2 rounded-xl border border-forest-100 dark:border-slate2-800 bg-white dark:bg-slate2-850 text-sm text-forest-800 dark:text-sand-100 outline-none focus:border-forest-400"
+                />
               </div>
 
               {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
