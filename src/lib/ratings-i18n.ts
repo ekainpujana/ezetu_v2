@@ -64,6 +64,15 @@ export const RATINGS_I18N = {
       it: 'Qual è la tua valutazione complessiva di questa città?',
       pt: 'Qual é a tua avaliação desta cidade como destino?',
     } as Record<LangKey, string>,
+    heritage: {
+      es: '¿Cuál es tu valoración de este lugar histórico?',
+      eu: 'Zein da ondare-leku honi ematen diozun balorazioa?',
+      en: 'What is your overall rating of this heritage site?',
+      fr: 'Quelle est votre note globale pour ce site historique ?',
+      de: 'Wie ist Ihre Gesamtbewertung dieser historischen Stätte?',
+      it: 'Qual è la tua valutazione complessiva di questo sito storico?',
+      pt: 'Qual é a tua avaliação deste local histórico?',
+    } as Record<LangKey, string>,
   } as GeneralQuestionByCategory,
 
   nature: {
