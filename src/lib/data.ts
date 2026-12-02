@@ -448,6 +448,7 @@ export async function insertSpot(
   ratings: { photogenic: number; tranquility: number; accessibility: number; overall?: number },
   tip: string | null,
   tipAuthor: string,
+  activeLang?: string,
 ): Promise<SpotWithRelations | null> {
   if (!hasSupabase) throw new Error('Supabase is not configured');
   const bayesian = +(ratings.overall ?? (ratings.photogenic + ratings.tranquility + ratings.accessibility) / 3).toFixed(1);
