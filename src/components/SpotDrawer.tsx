@@ -17,6 +17,7 @@ import { ProtectedPhoto } from './ProtectedPhoto';
 import { PlaceBreadcrumb } from './PlaceBreadcrumb';
 import { NearbySpotsCarousel } from './NearbySpotsCarousel';
 import { ReportModal } from './ReportModal';
+import { AdminEditSpotModal } from './AdminEditSpotModal';
 import { CategoryIcon } from './CategoryIcon';
 
 export interface SpotDetailProps {
