@@ -378,6 +378,15 @@ export function UploadModal({ onClose, onUploaded }: { onClose: () => void; onUp
           </div>
         )}
       </div>
+
+      {contactOpen && (
+        <ContactAdminModal
+          initialTopic="upload_issue"
+          initialPlaceQuery={query || selected?.name || ''}
+          contextInfo="UploadModal"
+          onClose={() => setContactOpen(false)}
+        />
+      )}
     </div>
   );
 }
