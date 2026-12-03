@@ -250,15 +250,21 @@ export function AddPlaceModal({ onClose, onCreated, withPhoto = false }: { onClo
     const authorName = user?.name?.trim() || user?.email?.split('@')[0] || 'Explorador';
     try {
       let created: Awaited<ReturnType<typeof insertSpot>> = null;
-      if (withPhoto && imageUrl) {
-        const img = new Image();
-        img.src = imageUrl;
-        await new Promise((res) => { img.onload = res; img.onerror = res; });
-        const w = img.naturalWidth || 1200;
-        const h = img.naturalHeight || 800;
+      if (withPhoto && (selectedFile || imageUrl)) {
+        let finalUrl = imageUrl;
+        let w = 1200;
+        let h = 800;
+
+        if (selectedFile) {
+          const uploaded = await compressAndUploadPhoto(selectedFile);
+          finalUrl = uploaded.publicUrl;
+          w = uploaded.width;
+          h = uploaded.height;
+        }
+
         created = await insertSpotWithPhoto(
           selected, category, { ...ratings, overall: overallRating }, tip.trim() || null, authorName,
-          { imageUrl, width: w, height: h, author: authorName, exif: exifData ?? undefined },
+          { imageUrl: finalUrl, width: w, height: h, author: authorName, exif: exifData ?? undefined },
           lang,
         );
       } else {
