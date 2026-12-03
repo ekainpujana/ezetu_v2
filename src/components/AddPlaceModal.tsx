@@ -575,13 +575,14 @@ export function AddPlaceModal({ onClose, onCreated, withPhoto = false }: { onClo
                 )}
               </div>
 
-              <div>
-                <label className="text-xs font-600 text-forest-700/70 dark:text-sand-300/70 uppercase tracking-wider">{t('authorName')}</label>
-                <input
-                  value={photoAuthor}
-                  onChange={(e) => setPhotoAuthor(e.target.value.slice(0, 40))}
-                  className="mt-2 w-full px-3 py-2 rounded-xl border border-forest-100 dark:border-slate2-800 bg-white dark:bg-slate2-850 text-sm text-forest-800 dark:text-sand-100 outline-none focus:border-forest-400"
-                />
+             <div className="flex items-center gap-2.5 p-3 rounded-2xl bg-forest-50/70 dark:bg-slate2-850 border border-forest-100 dark:border-slate2-800">
+                <span className="grid place-items-center w-7 h-7 rounded-full bg-forest-600 text-white font-bold text-xs shrink-0">
+                  {(user?.name || user?.email || 'E').charAt(0).toUpperCase()}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-[10px] uppercase font-bold text-forest-700/60 dark:text-sand-300/60">{t('authorName')}</p>
+                  <p className="text-xs font-semibold text-forest-800 dark:text-sand-100 truncate">@{user?.name || user?.email?.split('@')[0] || 'Explorador'}</p>
+                </div>
               </div>
 
               {/* Anti-AI pledge */}
