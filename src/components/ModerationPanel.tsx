@@ -339,7 +339,48 @@ export function ModerationPanel() {
 
         {/* Cards */}
         <div className="flex-1 overflow-y-auto p-4 space-y-3">
-          {visible.length === 0 ? (
+          {tab === 'support' ? (
+            supportMessages.length === 0 ? (
+              <div className="py-16 text-center">
+                <p className="text-2xl mb-3">✓</p>
+                <p className="text-sm font-600 text-forest-700/70 dark:text-sand-300/70">{s.empty}</p>
+              </div>
+            ) : (
+              supportMessages.map((m) => (
+                <div key={m.id} className="rounded-2xl border border-forest-100 dark:border-slate2-800 bg-sand-50/60 dark:bg-slate2-850/60 p-3.5 space-y-2.5">
+                  <div className="flex items-start justify-between gap-2 flex-wrap">
+                    <span className="px-2.5 py-0.5 rounded-full bg-sky-500/15 text-[#0284C7] dark:text-sky-300 text-[11px] font-700">
+                      {m.topic === 'missing_place' ? 'Lugar no encontrado' : m.topic === 'upload_issue' ? 'Problema de subida' : m.topic === 'bug' ? 'Fallo / Bug' : 'Sugerencia / Otro'}
+                    </span>
+                    <span className="text-[10px] text-forest-700/50 dark:text-sand-300/50">
+                      {new Date(m.created_at).toLocaleString()}
+                    </span>
+                  </div>
+                  {m.place_query && (
+                    <p className="text-xs font-700 text-forest-800 dark:text-sand-100">
+                      Lugar buscado: {m.place_query}
+                    </p>
+                  )}
+                  <p className="text-sm text-forest-800 dark:text-sand-100 bg-white dark:bg-slate2-900 rounded-xl p-3 border border-forest-100/70 dark:border-slate2-800">
+                    {m.message}
+                  </p>
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-forest-700/60 dark:text-sand-300/60">
+                    <span>
+                      {[m.user_name, m.user_email, m.context_info].filter(Boolean).join(' · ') || m.device_id.slice(0, 12)}
+                    </span>
+                    <button
+                      type="button"
+                      disabled={busyId === m.id}
+                      onClick={() => handleResolveSupport(m.id)}
+                      className="px-3 py-1.5 rounded-xl bg-forest-600 text-white text-xs font-700 hover:bg-forest-700 disabled:opacity-50 transition-colors"
+                    >
+                      ✓ {s.dismissBtn}
+                    </button>
+                  </div>
+                </div>
+              ))
+            )
+          ) : visible.length === 0 ? (
             <div className="py-16 text-center">
               <p className="text-2xl mb-3">✓</p>
               <p className="text-sm font-600 text-forest-700/70 dark:text-sand-300/70">{s.empty}</p>
