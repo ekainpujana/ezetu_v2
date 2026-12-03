@@ -8,6 +8,7 @@ import { addPioneerSpotId } from '@/lib/pioneer-spots';
 import { saveRatingOverride } from '@/lib/rating-overrides';
 import { FlagIcon } from './FlagIcon';
 import { CategoryIcon } from './CategoryIcon';
+import { ContactAdminModal } from './ContactAdminModal';
 import type { Category, LangCode } from '@/lib/types';
 import { criterionName, criterionTooltip, generalQuestion, type CriterionIndex } from '@/lib/ratings-i18n';
 
