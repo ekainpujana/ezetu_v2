@@ -60,9 +60,9 @@ function getTrendingScore(p: Photo & { spot?: Spot }): number {
 }
 
 export function GalleryView(_: { refreshKey?: number }) {
-const { t, lang, setTab, galleryMode, setGalleryMode, setFocusedSpotId, setPhotographerOpen, openLightbox, closeLightbox,
-  deletedPhotoIds, bannedUsers, likedPhotoIds, toggleLikedPhoto,
-  isAuthenticated, setAuthOpen, visitedSpotIds, toggleVisited, isSaved, toggleSaved, userReviews } = useApp();
+  const { t, lang, setTab, galleryMode, setGalleryMode, setFocusedSpotId, setPhotographerOpen, openLightbox, closeLightbox,
+    deletedPhotoIds, bannedUsers, likedPhotoIds, toggleLikedPhoto,
+    isAuthenticated, setAuthOpen, visitedSpotIds, toggleVisited, isSaved, toggleSaved, userReviews, user } = useApp();
   const [heroRatingOpen, setHeroRatingOpen] = useState(false);
   const [filter, setFilter] = useState<FilterId>('trending');
   const [category, setCategory] = useState('all');
@@ -146,6 +146,14 @@ const { t, lang, setTab, galleryMode, setGalleryMode, setFocusedSpotId, setPhoto
   const heroVisibleSpot = heroVisible?.spot;
   const heroIsVisited = heroVisibleSpot ? visitedSpotIds.has(heroVisibleSpot.id) : false;
   const heroIsSaved = heroVisibleSpot ? isSaved(heroVisibleSpot.id) : false;
+  const heroPhotoUid = (heroVisible as (Photo & { user_id?: string | null }) | null)?.user_id;
+  const heroIsOwnPhoto = Boolean(
+    heroVisible && user && (
+      heroPhotoUid
+        ? heroPhotoUid === user.id
+        : (user.name && heroVisible.author?.trim().toLowerCase() === user.name.trim().toLowerCase())
+    ),
+  );
 
   const heroLiked = heroVisible ? likedPhotoIds.includes(heroVisible.id) : false;
   const [heroLikeCount, setHeroLikeCount] = useState(heroVisible?.likes ?? 0);
@@ -156,11 +164,11 @@ const { t, lang, setTab, galleryMode, setGalleryMode, setFocusedSpotId, setPhoto
 
   const onHeroLike = (e: React.MouseEvent) => {
     e.stopPropagation();
-      if (!isAuthenticated) {
-    setAuthOpen(true);
-    return;
-  }
-    if (!heroVisible) return;
+    if (!isAuthenticated) {
+      setAuthOpen(true);
+      return;
+    }
+    if (!heroVisible || heroIsOwnPhoto) return;
     const next = !heroLiked;
     toggleLikedPhoto(heroVisible.id);
     setHeroLikeCount((c) => Math.max(0, c + (next ? 1 : -1)));
@@ -170,7 +178,7 @@ const { t, lang, setTab, galleryMode, setGalleryMode, setFocusedSpotId, setPhoto
 
   const heroSpot = hero?.spot;
   const heroIsEus = lang === 'EUS' && heroSpot?.euskal_herria;
- const heroDescription = useAutoTranslatedText('spots', heroSpot?.id, heroSpot?.translations, LANG_KEY[lang], heroSpot?.description);
+  const heroDescription = useAutoTranslatedText('spots', heroSpot?.id, heroSpot?.translations, LANG_KEY[lang], heroSpot?.description);
 
   const openInMap = (spotId: string) => {
     setFocusedSpotId(spotId);
@@ -236,7 +244,7 @@ const { t, lang, setTab, galleryMode, setGalleryMode, setFocusedSpotId, setPhoto
               <ProtectedPhoto src={heroVisible.image_url} alt={heroSpot?.name ?? ''} className="object-cover transition-transform duration-700 group-hover:scale-105" />
               <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-black/15" />
 
-             {/* Top bar: izquierda [Foto del día] | derecha [Quiero ir | He estado aquí | Me gusta] */}
+              {/* Top bar: izquierda [Foto del día] | derecha [Quiero ir | He estado aquí | Me gusta] */}
               <div className="absolute top-3 sm:top-4 inset-x-3 sm:inset-x-4 z-30 flex items-start justify-between gap-2 pointer-events-none">
                 <div className="flex items-center gap-2 flex-wrap min-w-0">
                   <span className="px-2.5 py-1 rounded-full bg-terracotta-500 text-white text-[10px] sm:text-[11px] font-700 uppercase tracking-wider shadow-sm">
@@ -244,58 +252,64 @@ const { t, lang, setTab, galleryMode, setGalleryMode, setFocusedSpotId, setPhoto
                   </span>
                 </div>
 
-                <div className="pointer-events-auto shrink-0 flex items-center gap-0.5 px-1.5 h-8 sm:h-9 rounded-full bg-white/85 dark:bg-slate2-900/85 backdrop-blur shadow-md">
-                  {heroVisibleSpot && (
-                    <>
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          if (!isAuthenticated) { setAuthOpen(true); return; }
-                          toggleSaved(heroVisibleSpot.id);
-                        }}
-                        title={heroIsSaved ? (lang === 'EUS' ? 'Gordeetatik kendu' : 'Quitar de Quiero ir') : (lang === 'EUS' ? 'Joan nahi dut' : 'Quiero ir')}
-                        className={`p-1 rounded-full transition-all ${
-                     heroIsSaved ? 'hover:scale-110' : 'opacity-70 hover:opacity-100 hover:scale-110'
-                   }`}
-                 >
-                   <WishlistIcon className="w-4 h-4 sm:w-[18px] sm:h-[18px]" checked={heroIsSaved} />
-                      </button>
+                {(heroVisibleSpot || !heroIsOwnPhoto) && (
+                  <div className="pointer-events-auto shrink-0 flex items-center gap-0.5 px-1.5 h-8 sm:h-9 rounded-full bg-white/85 dark:bg-slate2-900/85 backdrop-blur shadow-md">
+                    {heroVisibleSpot && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            if (!isAuthenticated) { setAuthOpen(true); return; }
+                            toggleSaved(heroVisibleSpot.id);
+                          }}
+                          title={heroIsSaved ? (lang === 'EUS' ? 'Gordeetatik kendu' : 'Quitar de Quiero ir') : (lang === 'EUS' ? 'Joan nahi dut' : 'Quiero ir')}
+                          className={`p-1 rounded-full transition-all ${
+                            heroIsSaved ? 'hover:scale-110' : 'opacity-70 hover:opacity-100 hover:scale-110'
+                          }`}
+                        >
+                          <WishlistIcon className="w-4 h-4 sm:w-[18px] sm:h-[18px]" checked={heroIsSaved} />
+                        </button>
 
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            if (!isAuthenticated) { setAuthOpen(true); return; }
+                            const wasVisited = heroIsVisited;
+                            toggleVisited(heroVisibleSpot.id);
+                            if (!wasVisited && !userReviews[heroVisibleSpot.id]) {
+                              setHeroRatingOpen(true);
+                            }
+                          }}
+                          title={heroIsVisited ? (lang === 'EUS' ? 'Hemen izan naiz (Markatuta)' : 'He estado aquí (Visitado)') : (lang === 'EUS' ? 'Hemen izan naiz' : 'He estado aquí')}
+                          className={`p-1 rounded-full transition-all ${
+                            heroIsVisited ? 'hover:scale-110' : 'opacity-65 hover:opacity-100 hover:scale-110'
+                          }`}
+                        >
+                          <ConqueredIcon className="w-4 h-4 sm:w-[18px] sm:h-[18px]" checked={heroIsVisited} />
+                        </button>
+
+                        {!heroIsOwnPhoto && (
+                          <span className="w-px h-3.5 bg-slate-300/80 dark:bg-slate-600/80 mx-0.5" aria-hidden="true" />
+                        )}
+                      </>
+                    )}
+
+                    {!heroIsOwnPhoto && (
                       <button
                         type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          if (!isAuthenticated) { setAuthOpen(true); return; }
-                          const wasVisited = heroIsVisited;
-                          toggleVisited(heroVisibleSpot.id);
-                          if (!wasVisited && !userReviews[heroVisibleSpot.id]) {
-                            setHeroRatingOpen(true);
-                          }
-                        }}
-                        title={heroIsVisited ? (lang === 'EUS' ? 'Hemen izan naiz (Markatuta)' : 'He estado aquí (Visitado)') : (lang === 'EUS' ? 'Hemen izan naiz' : 'He estado aquí')}
-                        className={`p-1 rounded-full transition-all ${
-                          heroIsVisited ? 'hover:scale-110' : 'opacity-65 hover:opacity-100 hover:scale-110'
-                        }`}
+                        onClick={onHeroLike}
+                        aria-label={t('likes')}
+                        className="p-1 sm:p-1.5 rounded-full hover:scale-110 active:scale-95 transition-transform"
                       >
-                        <ConqueredIcon className="w-4 h-4 sm:w-[18px] sm:h-[18px]" checked={heroIsVisited} />
+                        <Heart
+                          className={`w-4 h-4 sm:w-[18px] sm:h-[18px] ${heroLiked ? 'fill-red-500 text-red-500' : 'text-forest-800 dark:text-sand-100'} ${heroHeart ? 'animate-heartbeat' : ''}`}
+                        />
                       </button>
-
-                      <span className="w-px h-3.5 bg-slate-300/80 dark:bg-slate-600/80 mx-0.5" aria-hidden="true" />
-                    </>
-                  )}
-
-                  <button
-                    type="button"
-                    onClick={onHeroLike}
-                    aria-label={t('likes')}
-                    className="p-1 sm:p-1.5 rounded-full hover:scale-110 active:scale-95 transition-transform"
-                  >
-                    <Heart
-                      className={`w-4 h-4 sm:w-[18px] sm:h-[18px] ${heroLiked ? 'fill-red-500 text-red-500' : 'text-forest-800 dark:text-sand-100'} ${heroHeart ? 'animate-heartbeat' : ''}`}
-                    />
-                  </button>
-                </div>
+                    )}
+                  </div>
+                )}
               </div>
 
               <div className="absolute inset-0 flex flex-col justify-end p-4 sm:p-10 text-white">
@@ -440,28 +454,28 @@ const { t, lang, setTab, galleryMode, setGalleryMode, setFocusedSpotId, setPhoto
             </div>
           ))}
         </div>
-{filtered.length > visiblePhotosCount && (
-  <div className="flex justify-center">
-    {isAuthenticated ? (
-      <button
-        onClick={() => setVisiblePhotosCount((prev) => prev + 12)}
-        className="px-6 py-3 my-8 mx-auto rounded-full bg-emerald-600/10 hover:bg-emerald-600/20 text-emerald-400 border border-emerald-500/30 text-sm font-semibold shadow-lg flex items-center gap-2 transition-all"
-      >
-        ▾ {t('loadMore')} ({visiblePhotosCount} / {filtered.length})
-      </button>
-    ) : (
-      <button
-        onClick={() => setAuthOpen(true)}
-        className="px-6 py-3 my-8 mx-auto rounded-full bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 border border-amber-500/30 text-sm font-semibold shadow-lg flex items-center gap-2 transition-all active:scale-95"
-      >
-       🔒 {lang === 'EUS' ? 'Erregistratu doan argazki guztiak ikusteko' : lang === 'ES' ? 'Regístrate gratis para ver todas las fotos' : lang === 'PT' ? 'Regista-te grátis para ver todas as fotos' : 'Sign up free to see all photos'}
-      </button>
-    )}
-  </div>
-)}
+        {filtered.length > visiblePhotosCount && (
+          <div className="flex justify-center">
+            {isAuthenticated ? (
+              <button
+                onClick={() => setVisiblePhotosCount((prev) => prev + 12)}
+                className="px-6 py-3 my-8 mx-auto rounded-full bg-emerald-600/10 hover:bg-emerald-600/20 text-emerald-400 border border-emerald-500/30 text-sm font-semibold shadow-lg flex items-center gap-2 transition-all"
+              >
+                ▾ {t('loadMore')} ({visiblePhotosCount} / {filtered.length})
+              </button>
+            ) : (
+              <button
+                onClick={() => setAuthOpen(true)}
+                className="px-6 py-3 my-8 mx-auto rounded-full bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 border border-amber-500/30 text-sm font-semibold shadow-lg flex items-center gap-2 transition-all active:scale-95"
+              >
+                🔒 {lang === 'EUS' ? 'Erregistratu doan argazki guztiak ikusteko' : lang === 'ES' ? 'Regístrate gratis para ver todas las fotos' : lang === 'PT' ? 'Regista-te grátis para ver todas as fotos' : 'Sign up free to see all photos'}
+              </button>
+            )}
+          </div>
+        )}
         </>
       )}
-     </>
+      </>
       )}
 
       {heroRatingOpen && heroVisibleSpot && (
