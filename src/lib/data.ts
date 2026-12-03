@@ -730,15 +730,45 @@ export async function fetchPhotos(filters?: {
 
 export async function fetchHeroPhoto(): Promise<(Photo & { spot?: Spot }) | null> {
   if (!hasSupabase) return getSeedHeroPhoto();
-  const { data, error } = await supabase
+
+  // 1. Prioridad editorial manual si hay alguna foto marcada con is_hero = true
+  const { data: manualHero } = await supabase
     .from('photos')
     .select('*, spot:spots(*)')
     .eq('is_hero', true)
     .order('trend_score', { ascending: false })
     .limit(1)
     .maybeSingle();
+  if (manualHero) return manualHero as Photo & { spot?: Spot };
+
+  // 2. Selección automática entre las fotos reales existentes
+  const { data, error } = await supabase
+    .from('photos')
+    .select('*, spot:spots(*)')
+    .order('created_at', { ascending: false })
+    .limit(50);
   if (error) throw error;
-  return data as (Photo & { spot?: Spot }) | null;
+
+  const list = ((data ?? []) as (Photo & { spot?: Spot })[]).filter((p) => !!p.image_url);
+  if (list.length === 0) return null;
+  if (list.length === 1) return list[0];
+
+  const now = Date.now();
+  const scored = list.map((p) => {
+    const ageDays = Math.max(0, (now - new Date(p.created_at || now).getTime()) / 86400000);
+    const freshnessBonus = ageDays <= 1 ? 25 : ageDays <= 7 ? 15 : ageDays <= 30 ? 5 : 0;
+    const exifBonus = p.camera_model ? 5 : 0;
+    const score = (p.likes || 0) * 10 + freshnessBonus + exifBonus;
+    return { photo: p, score };
+  });
+
+  scored.sort((a, b) => b.score - a.score);
+  const maxScore = scored[0].score;
+  const topPool = scored.filter((item) => item.score >= maxScore - 10).slice(0, 6);
+
+  // Rotación diaria determinista (todos los usuarios ven la misma foto cada día)
+  const dayIndex = Math.floor(now / 86400000);
+  return topPool[dayIndex % topPool.length].photo;
 }
 
 export async function fetchPhotosForSpot(spotId: string): Promise<Photo[]> {
