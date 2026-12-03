@@ -287,6 +287,23 @@ export function UploadModal({ onClose, onUploaded }: { onClose: () => void; onUp
                   )}
                 </div>
               )}
+
+              {!selected && (
+                <button
+                  type="button"
+                  onClick={() => setContactOpen(true)}
+                  className="mt-2 inline-flex items-center gap-1.5 text-[11px] font-600 text-[#0284C7] dark:text-sky-400 hover:underline"
+                >
+                  <LifeBuoy className="w-3.5 h-3.5 shrink-0" />
+                  <span>
+                    {lang === 'EUS'
+                      ? 'Ez duzu lekua aurkitzen edo arazorik dago? Abisatu administratzaileari'
+                      : lang === 'EN'
+                        ? "Can't find the place or upload issue? Contact admin"
+                        : '¿No encuentras el lugar o falla al subir? Avísanos'}
+                  </span>
+                </button>
+              )}
             </div>
 
             <div>
