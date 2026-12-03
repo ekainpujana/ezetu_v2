@@ -417,9 +417,23 @@ const { t, lang, setTab, galleryMode, setGalleryMode, setFocusedSpotId, setPhoto
         </div>
       ) : (
         <>
-        <div className="masonry">
-          {filtered.slice(0, visiblePhotosCount).map((p, i) => (
-            <PhotoCard key={p.id} photo={p} spot={p.spot} onSpotClick={openInMap} allPhotos={filtered} photoIndex={i} />
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 items-start">
+          {masonryColumns.map((colPhotos, colIdx) => (
+            <div key={colIdx} className="flex flex-col gap-4">
+              {colPhotos.map((p) => {
+                const originalIndex = filtered.findIndex((x) => x.id === p.id);
+                return (
+                  <PhotoCard
+                    key={p.id}
+                    photo={p}
+                    spot={p.spot}
+                    onSpotClick={openInMap}
+                    allPhotos={filtered}
+                    photoIndex={originalIndex >= 0 ? originalIndex : 0}
+                  />
+                );
+              })}
+            </div>
           ))}
         </div>
 {filtered.length > visiblePhotosCount && (
