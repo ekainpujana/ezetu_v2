@@ -463,6 +463,20 @@ export function UserMenu() {
 
           {/* FOOTER */}
           <div className="px-4 py-3 border-t border-forest-100/60 dark:border-slate2-800/60">
+            <button
+              type="button"
+              onClick={() => { setOpen(false); setContactOpen(true); }}
+              className="w-full flex items-center justify-center gap-1.5 px-3 py-2 mb-2 rounded-lg bg-sky-500/10 hover:bg-sky-500/20 text-[#0284C7] dark:text-sky-300 border border-[#0284C7]/25 text-xs font-600 transition-colors"
+            >
+              <LifeBuoy className="w-3.5 h-3.5 shrink-0" />
+              <span>
+                {lang === 'EUS'
+                  ? 'Akats baten berri eman / Kontaktatu'
+                  : lang === 'EN'
+                    ? 'Report a bug / Contact admin'
+                    : 'Avisar de un fallo / Contactar'}
+              </span>
+            </button>
             <div className="flex gap-2 mb-3">
               <button
                 onClick={() => { setOpen(false); setHelpOpen(true); }}
