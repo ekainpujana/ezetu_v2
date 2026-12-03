@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { X, Search, Camera, Upload, MapPin, Check, MapPinPlus } from 'lucide-react';
+import { X, Search, Camera, Upload, MapPin, Check, MapPinPlus, LifeBuoy } from 'lucide-react';
 import { useApp } from '@/lib/app-context';
 import { searchSpots, deviceId } from '@/lib/data';
 import { compressAndUploadPhoto } from '@/lib/image-upload';
