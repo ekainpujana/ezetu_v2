@@ -1303,6 +1303,60 @@ export async function deleteRemoteReport(
   if (error) throw error;
 }
 
+export type SupportTopic = 'missing_place' | 'upload_issue' | 'bug' | 'other';
+
+export interface SupportMessageRow {
+  id: string;
+  user_id: string | null;
+  user_email: string | null;
+  user_name: string | null;
+  device_id: string;
+  topic: SupportTopic | string;
+  place_query: string | null;
+  message: string;
+  context_info: string | null;
+  created_at: string;
+}
+
+export async function submitSupportMessage(input: {
+  topic: SupportTopic;
+  placeQuery?: string | null;
+  message: string;
+  userEmail?: string | null;
+  userName?: string | null;
+  contextInfo?: string | null;
+}): Promise<void> {
+  if (!hasSupabase) throw new Error('Supabase is not configured');
+  const uid = await getAuthUserId();
+  const { error } = await supabase.from('support_messages').insert({
+    user_id: uid,
+    user_email: input.userEmail?.trim() || null,
+    user_name: input.userName?.trim() || null,
+    device_id: getDeviceId(),
+    topic: input.topic,
+    place_query: input.placeQuery?.trim() || null,
+    message: input.message.trim(),
+    context_info: input.contextInfo?.trim() || null,
+  });
+  if (error) throw error;
+}
+
+export async function fetchSupportMessages(): Promise<SupportMessageRow[]> {
+  if (!hasSupabase) return [];
+  const { data, error } = await supabase
+    .from('support_messages')
+    .select('*')
+    .order('created_at', { ascending: false });
+  if (error) throw error;
+  return (data ?? []) as SupportMessageRow[];
+}
+
+export async function deleteSupportMessage(id: string): Promise<void> {
+  if (!hasSupabase) return;
+  const { error } = await supabase.from('support_messages').delete().eq('id', id);
+  if (error) throw error;
+}
+
 export function computeStats(visits: Visit[], spotsById: Map<string, Spot>): Stats {
   let cities = 0, villages = 0, nature = 0;
   const countries = new Set<string>();
