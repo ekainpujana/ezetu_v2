@@ -413,23 +413,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
       saveVisited(next);
       return next;
     });
+    bumpSpotsRefresh();
     if (wasVisited) {
       showToast(lang === 'EUS' ? 'Lekua zure Pasaportetik kendu da' : t('visitedRemoved'));
     } else {
       showToast(lang === 'EUS' ? 'Lekua zure Pasaporteara gehitu da' : t('visitedToast'), '🎉');
     }
-  }, [visitedSpotIds, showToast, t, lang]);
-
-  const ensureVisited = useCallback((spotId: string) => {
-    setVisitedSpotIds((prev) => {
-      if (prev.has(spotId)) return prev;
-      const next = new Set(prev);
-      next.add(spotId);
-      saveVisited(next);
-      return next;
-    });
-    markVisited(spotId).catch(() => {});
-  }, []);
+  }, [visitedSpotIds, showToast, t, lang, bumpSpotsRefresh]);
 
   const toggleSaved = useCallback((spotId: string) => {
     const exists = savedSpotIds.includes(spotId);
@@ -440,8 +430,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
       if (!has) showToast(lang === 'EUS' ? 'Zure zerrenda gordetara gehitu da!' : lang === 'PT' ? 'Adicionado aos teus locais guardados!' : lang === 'EN' ? 'Added to your saved places!' : '¡Añadido a tus lugares guardados!', '🔖');
       return next;
     });
+    bumpSpotsRefresh();
     toggleWishlist(spotId, exists).catch(() => {});
-  }, [savedSpotIds, showToast, lang]);
+  }, [savedSpotIds, showToast, lang, bumpSpotsRefresh]);
 
   const isSaved = useCallback((spotId: string) => savedSpotIds.includes(spotId), [savedSpotIds]);
 
