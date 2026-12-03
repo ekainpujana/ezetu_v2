@@ -27,6 +27,7 @@ export function UploadModal({ onClose, onUploaded }: { onClose: () => void; onUp
   const fileInput = useRef<HTMLInputElement>(null);
   const dragRef = useRef<HTMLDivElement>(null);
   const [dragOver, setDragOver] = useState(false);
+  const [contactOpen, setContactOpen] = useState(false);
 
   useEffect(() => {
     if (!query.trim()) { setResults([]); return; }
