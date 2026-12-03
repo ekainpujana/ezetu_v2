@@ -418,7 +418,10 @@ const { t, lang, setTab, galleryMode, setGalleryMode, setFocusedSpotId, setPhoto
         </div>
       ) : (
         <>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 items-start">
+        <div
+          className="grid gap-4 items-start"
+          style={{ gridTemplateColumns: `repeat(${masonryColumns.length}, minmax(0, 1fr))` }}
+        >
           {masonryColumns.map((colPhotos, colIdx) => (
             <div key={colIdx} className="flex flex-col gap-4">
               {colPhotos.map((p) => {
