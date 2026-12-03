@@ -5,9 +5,9 @@ import { REASON_LABELS, modStrings } from '@/lib/moderation';
 import type { ModerationReport } from '@/lib/moderation';
 import type { Category, LangCode } from '@/lib/types';
 import {
-  fetchSpotReports, fetchPhotoReports, fetchTipReports, useSpots,
+  fetchSpotReports, fetchPhotoReports, fetchTipReports, fetchSupportMessages, deleteSupportMessage, useSpots,
   updateSpotAsAdmin, deleteSpotAsAdmin, deletePhotoAsAdmin, deleteTipAsAdmin, deleteRemoteReport,
-  type SpotReportRow, type PhotoReportRow, type TipReportRow,
+  type SpotReportRow, type PhotoReportRow, type TipReportRow, type SupportMessageRow,
 } from '@/lib/data';
 import { basqueName } from '@/lib/utils';
 import { ReportOctagonIcon } from './ReportModal';
