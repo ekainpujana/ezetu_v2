@@ -28,10 +28,11 @@ export function ModerationPanel() {
     lang, moderationReports, deleteReportedItem, dismissReport, banUser,
     setModerationOpen, showToast, setFocusedSpotId, setTab: setAppTab, bumpSpotsRefresh,
   } = useApp();
-  const [tab, setTab] = useState<'photo' | 'tip' | 'spot'>('photo');
+  const [tab, setTab] = useState<'photo' | 'tip' | 'spot' | 'support'>('photo');
   const [remotePhotoReports, setRemotePhotoReports] = useState<PhotoReportRow[]>([]);
   const [remoteTipReports, setRemoteTipReports] = useState<TipReportRow[]>([]);
   const [remoteSpotReports, setRemoteSpotReports] = useState<SpotReportRow[]>([]);
+  const [supportMessages, setSupportMessages] = useState<SupportMessageRow[]>([]);
   const [resolvedRemoteIds, setResolvedRemoteIds] = useState<Set<string>>(() => loadResolvedRemoteIds());
   const [editingReportId, setEditingReportId] = useState<string | null>(null);
   const [editForm, setEditForm] = useState<{ name: string; category: Category; latitude: string; longitude: string }>({
