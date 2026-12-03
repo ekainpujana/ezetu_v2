@@ -1273,17 +1273,37 @@ export async function fetchTipReports(): Promise<TipReportRow[]> {
 
 export async function updateSpotAsAdmin(
   spotId: string,
-  patch: { name: string; category: Category; latitude: number; longitude: number },
+  patch: {
+    name: string;
+    category: Category;
+    latitude: number;
+    longitude: number;
+    province?: string | null;
+    euskal_herria?: string | null;
+    translations?: Record<string, string>;
+  },
 ): Promise<void> {
   if (!hasSupabase) return;
+  const payload: Record<string, unknown> = {
+    name: patch.name.trim(),
+    category: patch.category,
+    latitude: patch.latitude,
+    longitude: patch.longitude,
+  };
+  if (patch.province !== undefined) {
+    const cleanProv = patch.province ? canonicalProvince(patch.province) : null;
+    payload.province = cleanProv;
+    payload.provinces = cleanProv ? [cleanProv] : [];
+  }
+  if (patch.euskal_herria !== undefined) {
+    payload.euskal_herria = patch.euskal_herria || null;
+  }
+  if (patch.translations !== undefined) {
+    payload.translations = patch.translations;
+  }
   const { error } = await supabase
     .from('spots')
-    .update({
-      name: patch.name.trim(),
-      category: patch.category,
-      latitude: patch.latitude,
-      longitude: patch.longitude,
-    })
+    .update(payload)
     .eq('id', spotId);
   if (error) throw error;
 }
