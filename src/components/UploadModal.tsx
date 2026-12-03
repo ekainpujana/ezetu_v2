@@ -6,6 +6,7 @@ import { compressAndUploadPhoto } from '@/lib/image-upload';
 import { supabase, hasSupabase } from '@/lib/supabase';
 import { localizedSpotName, getLocalizedCountry } from '@/lib/utils';
 import { FlagIcon } from './FlagIcon';
+import { ContactAdminModal } from './ContactAdminModal';
 import type { Photo, Spot } from '@/lib/types';
 
 export function UploadModal({ onClose, onUploaded }: { onClose: () => void; onUploaded: () => void }) {
