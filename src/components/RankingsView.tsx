@@ -1,19 +1,18 @@
 import { useMemo, useRef, useState, useEffect } from 'react';
-import { Star, MapPin, Navigation, Map as MapIcon, ChevronDown, Check, Lock, Camera } from 'lucide-react';
-import { RankingNavIcon } from './NavIcons';
+import { Star, Bookmark, MapPin, Navigation, Map as MapIcon, ChevronDown, Check, Lock } from 'lucide-react';
 import { LANG_KEY, type Spot, type Category } from '@/lib/types';
 import { useApp } from '@/lib/app-context';
-import { useSpots, fetchSpotGalleryPhotos, type SpotWithRelations } from '@/lib/data';
+import { useSpots } from '@/lib/data';
 import { geoLabel } from '@/lib/geo';
-import { categoryColor, localizedSpotName, getLocalizedCountry } from '@/lib/utils';
-import { getSpotScore } from '@/lib/scoring';
+import { categoryColor, basqueName, getLocalizedCountry } from '@/lib/utils';
+import { getOverride } from '@/lib/rating-overrides';
 import { Ikurrina } from './Ikurrina';
 import { ProtectedPhoto } from './ProtectedPhoto';
 import { PlaceBreadcrumb } from './PlaceBreadcrumb';
 import { CategoryIcon } from './CategoryIcon';
 import { ConqueredBadge, ConqueredIcon } from './ConqueredBadge';
-import { WishlistIcon } from './WishlistBadge';
 import { QuickRateModal } from './QuickRateModal';
+import { RankingNavIcon } from './NavIcons';
 
 function norm(s: string): string {
   return s.trim().toLowerCase();
@@ -65,13 +64,14 @@ function rankBadgeClass(rank: number): string {
 }
 
 export function RankingsView({ refreshKey }: { refreshKey?: number }) {
-  const { t, lang, setTab, setFocusedSpotId, setFocusedAreaBounds, rankingsFilter, clearRankingsFilter, isAuthenticated, setAuthOpen, spotsRefreshKey, visitedSpotIds, savedSpotIds, toggleVisited, toggleSaved, userReviews, openLightbox } = useApp();
-  const { spots, loading } = useSpots(refreshKey ?? spotsRefreshKey);
-  const [ratingSpot, setRatingSpot] = useState<Spot | null>(null);
-  const [loadingPhotosId, setLoadingPhotosId] = useState<string | null>(null);
+  const {
+    t, lang, setTab, setFocusedSpotId, setFocusedAreaBounds,
+    rankingsFilter, clearRankingsFilter, isAuthenticated, setAuthOpen,
+    spotsRefreshKey, visitedSpotIds, savedSpotIds, toggleVisited, toggleSaved,
+    userReviews, setAddPlaceOpen
+  } = useApp();
 
-  const visitedIds = visitedSpotIds;
-  const savedIds = useMemo(() => new Set(savedSpotIds), [savedSpotIds]);
+  const { spots, loading } = useSpots(refreshKey ?? spotsRefreshKey);
 
   const isEus = lang === 'EUS';
   const locale = (LANG_KEY[lang] ?? 'en') as ContinentLocale;
@@ -81,7 +81,14 @@ export function RankingsView({ refreshKey }: { refreshKey?: number }) {
   const [province, setProvince] = useState<string>('all');
   const [categoryFilter, setCategoryFilter] = useState<'all' | Category>('all');
   const [visibleCount, setVisibleCount] = useState(15);
+  const [ratingSpot, setRatingSpot] = useState<Spot | null>(null);
   const listTopRef = useRef<HTMLDivElement>(null);
+
+  const visitedIds = visitedSpotIds;
+  const savedIds = useMemo(() => new Set(savedSpotIds), [savedSpotIds]);
+
+  const getSpotRating = (s: Spot) => getOverride(s.id)?.rating ?? s.bayesian_rating;
+  const getSpotReviewsCount = (s: Spot) => getOverride(s.id)?.reviewsCount ?? s.ratings_count;
 
   useEffect(() => {
     if (!rankingsFilter) return;
@@ -145,8 +152,17 @@ export function RankingsView({ refreshKey }: { refreshKey?: number }) {
     };
     return spots
       .filter((s) => byContinent(s) && byCat(s) && byCountry(s) && byProvince(s))
-      .sort((a, b) => getSpotScore(b).sortScore - getSpotScore(a).sortScore);
-  }, [spots, continent, country, province, categoryFilter, isEus, spotsRefreshKey]);
+      .sort((a, b) => getSpotRating(b) - getSpotRating(a));
+  }, [spots, continent, country, province, categoryFilter, isEus]);
+
+  // Cuántos lugares de esta lista ha conquistado el usuario
+  const conqueredInList = useMemo(() => {
+    return rankedSpots.filter((s) => visitedIds.has(s.id)).length;
+  }, [rankedSpots, visitedIds]);
+
+  const progressPct = rankedSpots.length > 0
+    ? Math.round((conqueredInList / rankedSpots.length) * 100)
+    : 0;
 
   useEffect(() => {
     setVisibleCount(15);
@@ -178,21 +194,7 @@ export function RankingsView({ refreshKey }: { refreshKey?: number }) {
     setTab('map');
   };
 
-  const openSpotPhotos = async (spot: SpotWithRelations) => {
-    setLoadingPhotosId(spot.id);
-    try {
-      const photos = await fetchSpotGalleryPhotos(spot);
-      if (photos.length > 0) {
-        openLightbox(photos, spot, 0, { onViewSpot: handleSpotClick });
-      } else {
-        handleSpotClick(spot);
-      }
-    } finally {
-      setLoadingPhotosId((cur) => (cur === spot.id ? null : cur));
-    }
-  };
-
- const LOCK_TEXT: Record<string, string> = {
+  const LOCK_TEXT: Record<string, string> = {
     ES: 'Regístrate gratis para ver el Top completo y descubrir todos los rincones',
     EUS: 'Erregistratu doan sailkapen osoa ikusteko eta txoko guztiak ezagutzeko',
     EN: 'Sign up free to unlock the full ranking and discover all spots',
@@ -220,16 +222,17 @@ export function RankingsView({ refreshKey }: { refreshKey?: number }) {
 
   return (
     <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 pb-16">
-     <section className="mt-2.5 mb-2 sm:mt-6 sm:mb-5 animate-fadeIn">
+      {/* Cabecera */}
+      <section className="mt-2.5 mb-2 sm:mt-6 sm:mb-5 animate-fadeIn">
         <h1 className="font-display text-2xl sm:text-4xl font-700 tracking-tight text-forest-800 dark:text-sand-100 flex items-center gap-2">
-          <RankingNavIcon className="w-6 h-6 sm:w-7 sm:h-7 text-terracotta-500 shrink-0" />
+          <RankingNavIcon className="w-6 h-6 sm:w-8 sm:h-8 text-terracotta-500 shrink-0" />
           {t('rankings')}
         </h1>
-        <p className="hidden sm:block mt-2 text-sm text-forest-700/70 dark:text-sand-300/70 max-w-2xl">{t('rankingsSubtitle')}</p>
+        <p className="hidden sm:block mt-1 text-sm text-forest-700/70 dark:text-sand-300/70 max-w-2xl">{t('rankingsSubtitle')}</p>
       </section>
 
       {/* Mode switcher + filters */}
-      <div className="sticky top-14 z-40 -mx-4 px-4 sm:mx-0 sm:px-0 py-2 sm:py-3 mb-2.5 sm:mb-5 bg-sand-50/90 dark:bg-slate2-950/90 backdrop-blur-xl rounded-b-2xl border-b border-forest-100/60 dark:border-slate2-800/60">
+      <div className="sticky top-14 z-40 -mx-4 px-4 sm:mx-0 sm:px-0 py-2 sm:py-3 mb-3 bg-sand-50/90 dark:bg-slate2-950/90 backdrop-blur-xl rounded-b-2xl border-b border-forest-100/60 dark:border-slate2-800/60">
         <div className="flex flex-col gap-2 sm:gap-2.5">
           <div className={`grid grid-cols-2 ${showProvince ? 'sm:grid-cols-3' : 'sm:grid-cols-2'} gap-1.5 sm:gap-2.5`}>
             <Dropdown
@@ -259,30 +262,79 @@ export function RankingsView({ refreshKey }: { refreshKey?: number }) {
           </div>
 
           <div className="flex flex-nowrap sm:flex-wrap items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 sm:pb-0">
-              {(['all', 'city', 'village', 'nature', 'heritage'] as const).map((c) => {
-                const active = categoryFilter === c;
-                return (
-                  <button
-                    key={c}
-                    onClick={() => setCategoryFilter(c)}
-                    className={`inline-flex items-center gap-1 sm:gap-1.5 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-600 whitespace-nowrap shrink-0 transition-all ${
-                      active
-                        ? 'bg-forest-600 text-white shadow-soft'
-                        : 'bg-white dark:bg-slate2-900 text-forest-700/70 dark:text-sand-300/70 border border-forest-100 dark:border-slate2-800 hover:border-terracotta-300'
-                    }`}
-                  >
-                    <CategoryIcon category={c} variant={active ? 'mono' : 'duotone'} className="w-3.5 h-3.5" />
-                    <span>{c === 'all' ? t('all') : c === 'city' ? t('cities') : c === 'village' ? t('villages') : c === 'heritage' ? t('heritage') : t('nature')}</span>
-                  </button>
-                );
-              })}
-            </div>
+            {(['all', 'city', 'village', 'nature', 'heritage'] as const).map((c) => {
+              const active = categoryFilter === c;
+              return (
+                <button
+                  key={c}
+                  onClick={() => setCategoryFilter(c)}
+                  className={`inline-flex items-center gap-1 sm:gap-1.5 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-600 whitespace-nowrap shrink-0 transition-all cursor-pointer ${
+                    active
+                      ? 'bg-forest-600 text-white shadow-soft'
+                      : 'bg-white dark:bg-slate2-900 text-forest-700/70 dark:text-sand-300/70 border border-forest-100 dark:border-slate2-800 hover:border-terracotta-300'
+                  }`}
+                >
+                  <CategoryIcon category={c} variant={active ? 'mono' : 'duotone'} className="w-3.5 h-3.5" />
+                  <span>{c === 'all' ? t('all') : c === 'city' ? t('cities') : c === 'village' ? t('villages') : c === 'heritage' ? t('heritage') : t('nature')}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
 
-      <div ref={listTopRef} className="scroll-mt-44 flex items-center justify-between mb-2.5 sm:mb-4">
+      {/* GANCHO 1: BARRA DE PROGRESO EN VIVO + PUNTOS */}
+      <div className="mb-4 p-3 sm:p-4 rounded-2xl bg-white dark:bg-slate2-850 border border-forest-100 dark:border-slate2-800 shadow-soft">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="text-xs sm:text-sm font-bold text-forest-800 dark:text-sand-100">
+                🗺️ {lang === 'EUS'
+                  ? `${conqueredInList} / ${rankedSpots.length} leku konkistatuta`
+                  : lang === 'EN'
+                  ? `${conqueredInList} of ${rankedSpots.length} spots conquered`
+                  : lang === 'PT'
+                  ? `${conqueredInList} de ${rankedSpots.length} recantos conquistados`
+                  : `${conqueredInList} de ${rankedSpots.length} lugares conquistados`}
+              </span>
+              <span className="text-[10px] sm:text-xs font-bold px-2 py-0.5 rounded-full bg-[#0284C7]/15 text-[#0284C7] dark:text-sky-300">
+                {progressPct}%
+              </span>
+            </div>
+            {/* Barra visual de conquista */}
+            <div className="w-full sm:max-w-xs h-2 mt-2 rounded-full bg-forest-100 dark:bg-slate2-800 overflow-hidden">
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-[#0284C7] to-emerald-500 transition-all duration-500"
+                style={{ width: `${progressPct}%` }}
+              />
+            </div>
+          </div>
+
+          {/* Chuleta de recompensas/puntos */}
+          <div className="flex items-center gap-1.5 sm:gap-2 text-[10px] sm:text-xs font-semibold text-forest-700/80 dark:text-sand-300/80 flex-wrap">
+            <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-forest-50 dark:bg-slate2-900 border border-forest-100 dark:border-slate2-800">
+              <span className="text-emerald-500 font-bold">+15</span> {lang === 'EUS' ? 'bisitatu' : 'visita'}
+            </span>
+            <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-forest-50 dark:bg-slate2-900 border border-forest-100 dark:border-slate2-800">
+              <span className="text-amber-500 font-bold">+30</span> {lang === 'EUS' ? 'baloratu' : 'valorar'}
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                if (!isAuthenticated) { setAuthOpen(true); return; }
+                setAddPlaceOpen(true);
+              }}
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-terracotta-500/15 hover:bg-terracotta-500/25 border border-terracotta-400/30 text-terracotta-600 dark:text-terracotta-300 transition-colors cursor-pointer"
+            >
+              <span className="text-terracotta-500 font-bold">+100</span> {lang === 'EUS' ? 'aitzindaria' : 'pionero'}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div ref={listTopRef} className="scroll-mt-44 flex items-center justify-between mb-3">
         <p className="text-xs sm:text-sm text-forest-700/70 dark:text-sand-300/70">
-         {rankedSpots.length} {
+          {rankedSpots.length} {
             isEus ? 'leku' :
             lang === 'EN' ? 'places' :
             lang === 'FR' ? 'lieux' :
@@ -295,7 +347,7 @@ export function RankingsView({ refreshKey }: { refreshKey?: number }) {
         <button
           onClick={handleViewOnMap}
           disabled={rankedSpots.length === 0}
-          className="inline-flex items-center gap-1.5 sm:gap-2 px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl sm:rounded-2xl bg-forest-600 text-white text-xs sm:text-sm font-600 shadow-soft hover:bg-forest-700 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+          className="inline-flex items-center gap-1.5 sm:gap-2 px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl sm:rounded-2xl bg-forest-600 text-white text-xs sm:text-sm font-600 shadow-soft hover:bg-forest-700 transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
         >
           <MapIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
           {t('viewOnMapShort')}
@@ -305,7 +357,7 @@ export function RankingsView({ refreshKey }: { refreshKey?: number }) {
       {loading ? (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className="h-28 rounded-2xl bg-white dark:bg-slate2-850 border border-forest-100 dark:border-slate2-800 shimmer-bg animate-shimmer" />
+            <div key={i} className="h-32 rounded-2xl bg-white dark:bg-slate2-850 border border-forest-100 dark:border-slate2-800 shimmer-bg animate-shimmer" />
           ))}
         </div>
       ) : rankedSpots.length === 0 ? (
@@ -315,77 +367,174 @@ export function RankingsView({ refreshKey }: { refreshKey?: number }) {
         </div>
       ) : (
         <>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          {rankedSpots.slice(0, visibleCount).map((s, idx) => {
-            const cc = categoryColor(s.category);
-            const spotIsEus = lang === 'EUS' && s.euskal_herria;
-            const isVisited = visitedIds.has(s.id);
-            const isSaved = savedIds.has(s.id);
-            const rank = idx + 1;
-            const spotScore = getSpotScore(s);
-const starBreakdown = Math.round(spotScore.bayesianStars);
-            const isLocked = !isAuthenticated && idx >= 3;
-            return (
-              <div
-                key={s.id}
-                onClick={() => isLocked ? setAuthOpen(true) : handleSpotClick(s)}
-                className={`group relative flex gap-2.5 sm:gap-3 p-2.5 sm:p-3 rounded-2xl bg-white dark:bg-slate2-850 border cursor-pointer transition-all hover:shadow-soft overflow-visible ${
-  isVisited
-    ? 'border-[#0284C7]/50 dark:border-sky-400/40 ring-1 ring-[#0284C7]/25 dark:ring-sky-400/20 shadow-sm'
-    : 'border-forest-100 dark:border-slate2-800 hover:border-forest-300 dark:hover:border-slate2-700'
-}`}
-              >
-                <div className={`absolute -top-2.5 -left-2.5 z-20 grid place-items-center w-7 h-7 rounded-full text-xs font-bold shadow-md ring-2 ring-slate-900 ${rankBadgeClass(rank)}`}>
-                  {rank === 1 ? '★' : `#${rank}`}
-                </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {rankedSpots.slice(0, visibleCount).map((s, idx) => {
+              const cc = categoryColor(s.category);
+              const spotIsEus = lang === 'EUS' && s.euskal_herria;
+              const isVisited = visitedIds.has(s.id);
+              const isSaved = savedIds.has(s.id);
+              const rank = idx + 1;
+              const spotRating = getSpotRating(s);
+              const spotReviewsCount = getSpotReviewsCount(s);
+              // Escala sobre 10
+              const ratingOver10 = (spotRating * 2).toFixed(1);
+              const userVote = userReviews[s.id]?.overall;
+              const isLocked = !isAuthenticated && idx >= 3;
 
-                {/* Acciones rápidas (Quiero ir + Sello de visita) */}
-                {!isLocked && (
-                  <div className="absolute top-2.5 right-2.5 z-20 flex items-center gap-1 bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm p-0.5 rounded-full border border-slate-200/60 dark:border-slate-700/60 shadow-sm">
-                    {/* Botón rápido: Quiero ir */}
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        if (!isAuthenticated) { setAuthOpen(true); return; }
-                        toggleSaved(s.id);
-                      }}
-                      title={isSaved ? (lang === 'EUS' ? 'Gordeetatik kendu' : 'Quitar de Quiero ir') : (lang === 'EUS' ? 'Joan nahi dut' : 'Quiero ir')}
-                      className={`p-1 rounded-full transition-all ${
-                        isSaved
-                          ? 'hover:scale-110'
-                          : 'opacity-70 hover:opacity-100 hover:scale-110'
-                      }`}
-                    >
-                      <WishlistIcon className="w-4 h-4" checked={isSaved} />
-                    </button>
+              return (
+                <div key={s.id} className="contents">
+                  {/* GANCHO 3: Tarjeta Pionero (+100 pts) intercalada en la posición 4 */}
+                  {idx === 4 && (
+                    <div className="col-span-1 md:col-span-2 p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-forest-800 to-forest-900 dark:from-slate2-850 dark:to-slate2-900 text-white shadow-soft border border-forest-700/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-fadeIn my-1">
+                      <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-2xl bg-white/10 grid place-items-center text-xl shrink-0">
+                          📍
+                        </div>
+                        <div>
+                          <h4 className="font-display font-700 text-sm sm:text-base text-sand-100">
+                            {lang === 'EUS' ? 'Ez al dago zure txoko gogokoena?' : '¿Falta tu rincón favorito en esta lista?'}
+                          </h4>
+                          <p className="text-xs text-white/70 mt-0.5">
+                            {lang === 'EUS'
+                              ? 'Erregistratu leku berria eta irabazi +100 puntu aitzindari gisa'
+                              : 'Regístralo en el mapa y gana +100 puntos de Pionero en tu Pasaporte'}
+                          </p>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (!isAuthenticated) { setAuthOpen(true); return; }
+                          setAddPlaceOpen(true);
+                        }}
+                        className="self-start sm:self-auto inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-terracotta-500 hover:bg-terracotta-600 text-white font-bold text-xs sm:text-sm shadow-soft transition-transform active:scale-95 whitespace-nowrap cursor-pointer"
+                      >
+                        <span>{lang === 'EUS' ? '+ Gehitu (+100 pts)' : '+ Añadir rincón (+100 pts)'}</span>
+                      </button>
+                    </div>
+                  )}
 
-                   {/* Botón rápido: He estado aquí (Sello oficial azul) */}
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        if (!isAuthenticated) { setAuthOpen(true); return; }
-                        const wasVisited = isVisited;
-                        toggleVisited(s.id);
-                        if (!wasVisited && !userReviews[s.id]) {
-                          setRatingSpot(s);
-                        }
-                      }}
-                      title={isVisited ? (lang === 'EUS' ? 'Hemen izan naiz (Markatuta)' : 'He estado aquí (Visitado)') : (lang === 'EUS' ? 'Hemen izan naiz' : 'He estado aquí')}
-                      className={`p-1 rounded-full transition-all ${
-                        isVisited
-                          ? 'hover:scale-110'
-                          : 'opacity-50 hover:opacity-100 hover:scale-110'
-                      }`}
-                    >
-                      <ConqueredIcon className="w-4 h-4" checked={isVisited} />
-                    </button>
+                  {/* Tarjeta de rincón con botonera de acción abajo */}
+                  <div
+                    onClick={() => isLocked ? setAuthOpen(true) : handleSpotClick(s)}
+                    className={`group relative flex flex-col p-3 rounded-2xl bg-white dark:bg-slate2-850 border cursor-pointer transition-all hover:shadow-md overflow-visible ${
+                      isVisited
+                        ? 'border-[#0284C7]/50 dark:border-sky-400/40 ring-1 ring-[#0284C7]/25 dark:ring-sky-400/20 shadow-xs'
+                        : 'border-forest-100 dark:border-slate2-800 hover:border-forest-300 dark:hover:border-slate2-700'
+                    }`}
+                  >
+                    {/* Medalla de ranking */}
+                    <div className={`absolute -top-2.5 -left-2.5 z-20 grid place-items-center w-7 h-7 rounded-full text-xs font-bold shadow-md ring-2 ring-white dark:ring-slate-900 ${rankBadgeClass(rank)}`}>
+                      {rank === 1 ? '★' : `#${rank}`}
+                    </div>
 
-                    {/* Botón rápido: Valorar / Re-valorar */}
-                    {(() => {
-                      const isReviewed = Boolean(userReviews[s.id]);
-                      return (
+                    {/* Fila superior: Foto + Información */}
+                    <div className="flex gap-2.5 sm:gap-3">
+                      <div className={`relative w-[76px] h-[76px] sm:w-24 sm:h-24 shrink-0 rounded-xl overflow-hidden bg-forest-100 dark:bg-slate2-800 ${isLocked ? 'filter blur-[3px] opacity-50 select-none pointer-events-none' : ''}`}>
+                        {s.cover_photo ? (
+                          <ProtectedPhoto src={s.cover_photo.image_url} alt={s.name} loading="lazy" className="object-cover" />
+                        ) : (
+                          <div className="w-full h-full grid place-items-center text-forest-300">
+                            <MapPin className="w-6 h-6" />
+                          </div>
+                        )}
+                      </div>
+
+                      <div className={`flex-1 min-w-0 flex flex-col justify-between ${isLocked ? 'filter blur-[3px] opacity-50 select-none pointer-events-none' : ''}`}>
+                        <div>
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <span className={`inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded-full font-600 ${cc.bg} ${cc.text} ring-1 ${cc.ring}`}>
+                              <CategoryIcon category={s.category} className="w-3 h-3" />
+                              <span>{t(s.category === 'city' ? 'cities' : s.category === 'village' ? 'villages' : s.category === 'heritage' ? 'heritage' : 'nature')}</span>
+                            </span>
+
+                            {isVisited && <ConqueredBadge lang={lang} />}
+                            {spotIsEus && <Ikurrina className="w-4 h-2.5" />}
+                          </div>
+
+                          <h3 className="font-600 text-sm text-forest-800 dark:text-sand-100 truncate mt-1">
+                            {spotIsEus ? basqueName(s.id, s.name) : s.name}
+                          </h3>
+
+                          <div className="mt-0.5">
+                            <PlaceBreadcrumb spot={s} />
+                          </div>
+                        </div>
+
+                        {/* Puntuación sobre 10 con decimal real */}
+                        <div className="flex items-center gap-2 mt-1.5 text-[11px]">
+                          <span className="flex items-center gap-1 font-bold text-amber-600 dark:text-amber-400">
+                            <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+                            {ratingOver10}
+                          </span>
+                          <span className="text-forest-700/50 dark:text-sand-300/50">
+                            · {spotReviewsCount} {
+                              isEus ? 'balorazio' :
+                              lang === 'EN' ? 'ratings' :
+                              lang === 'FR' ? 'évaluations' :
+                              lang === 'IT' ? 'valutazioni' :
+                              lang === 'DE' ? 'Bewertungen' :
+                              lang === 'PT' ? 'avaliações' :
+                              'valoraciones'
+                            }
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* GANCHO 2: BOTONERA DE ACCIÓN DIRECTA (He estado, Quiero ir, Valorar) */}
+                    {!isLocked && (
+                      <div className="mt-2.5 pt-2 border-t border-forest-100/70 dark:border-slate2-800/80 flex items-center gap-1.5 sm:gap-2">
+                        {/* 1. He estado aquí */}
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            if (!isAuthenticated) { setAuthOpen(true); return; }
+                            const wasVisited = isVisited;
+                            toggleVisited(s.id);
+                            // Si acaba de marcarlo y aún no lo había valorado, le salta directo el modal para ganar +30 pts
+                            if (!wasVisited && !userReviews[s.id]) {
+                              setRatingSpot(s);
+                            }
+                          }}
+                          className={`flex-1 inline-flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                            isVisited
+                              ? 'bg-[#0284C7]/15 dark:bg-sky-500/20 text-[#0284C7] dark:text-sky-300 border border-[#0284C7]/40 shadow-xs'
+                              : 'bg-forest-50/70 dark:bg-slate2-900/80 hover:bg-forest-100 dark:hover:bg-slate2-800 text-forest-800 dark:text-sand-200 border border-forest-100 dark:border-slate2-800'
+                          }`}
+                        >
+                          <ConqueredIcon className="w-3.5 h-3.5" checked={isVisited} />
+                          <span className="truncate">
+                            {isVisited
+                              ? (lang === 'EUS' ? 'Konkistatua' : 'Conquistado')
+                              : (lang === 'EUS' ? 'Egona naiz' : 'He estado')}
+                          </span>
+                        </button>
+
+                        {/* 2. Quiero ir */}
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            if (!isAuthenticated) { setAuthOpen(true); return; }
+                            toggleSaved(s.id);
+                          }}
+                          className={`flex-1 inline-flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                            isSaved
+                              ? 'bg-amber-500/15 dark:bg-amber-500/20 text-amber-600 dark:text-amber-400 border border-amber-400/40 shadow-xs'
+                              : 'bg-forest-50/70 dark:bg-slate2-900/80 hover:bg-forest-100 dark:hover:bg-slate2-800 text-forest-800 dark:text-sand-200 border border-forest-100 dark:border-slate2-800'
+                          }`}
+                        >
+                          <Bookmark className={`w-3.5 h-3.5 ${isSaved ? 'fill-current text-amber-500' : 'text-forest-400 dark:text-sand-400'}`} />
+                          <span className="truncate">
+                            {isSaved
+                              ? (lang === 'EUS' ? 'Gordeta' : 'Guardado')
+                              : (lang === 'EUS' ? 'Joan nahi' : 'Quiero ir')}
+                          </span>
+                        </button>
+
+                        {/* 3. Valorar */}
                         <button
                           type="button"
                           onClick={(e) => {
@@ -393,131 +542,54 @@ const starBreakdown = Math.round(spotScore.bayesianStars);
                             if (!isAuthenticated) { setAuthOpen(true); return; }
                             setRatingSpot(s);
                           }}
-                          title={
-                            isReviewed
-                              ? (lang === 'EUS' ? 'Lekua baloratuta (aldatu)' : lang === 'PT' ? 'Local avaliado (alterar)' : 'Lugar valorado (modificar)')
-                              : (lang === 'EUS' ? 'Baloratu leku hau' : lang === 'PT' ? 'Avaliar este local' : 'Valorar este lugar')
-                          }
-                          className={`p-1 rounded-full transition-all ${
-                            isReviewed
-                              ? 'text-amber-400 hover:scale-110 hover:bg-amber-400/10'
-                              : 'text-slate-400 hover:text-amber-400 hover:bg-amber-400/10 opacity-50 hover:opacity-100 hover:scale-110'
+                          className={`flex-1 inline-flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                            userVote
+                              ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-400/40'
+                              : 'bg-forest-50/70 dark:bg-slate2-900/80 hover:bg-forest-100 dark:hover:bg-slate2-800 text-forest-800 dark:text-sand-200 border border-forest-100 dark:border-slate2-800'
                           }`}
                         >
-                          <Star className={`w-3.5 h-3.5 ${isReviewed ? 'fill-amber-400 text-amber-400' : ''}`} />
+                          <Star className={`w-3.5 h-3.5 ${userVote ? 'fill-current text-amber-500' : 'text-forest-400 dark:text-sand-400'}`} />
+                          <span className="truncate">
+                            {userVote
+                              ? `★ ${(userVote * 2).toFixed(1)}`
+                              : (lang === 'EUS' ? 'Baloratu' : 'Valorar')}
+                          </span>
                         </button>
-                      );
-                    })()}
-                  </div>
-                )}
+                      </div>
+                    )}
 
-                {s.cover_photo && !isLocked ? (
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      openSpotPhotos(s);
-                    }}
-                    title={lang === 'EUS' ? 'Ikusi tokiko argazkiak' : lang === 'EN' ? 'View place photos' : lang === 'PT' ? 'Ver fotos do local' : 'Ver fotos del lugar'}
-                    className="group/thumb relative w-[72px] h-[72px] sm:w-24 sm:h-24 shrink-0 rounded-xl overflow-hidden bg-forest-100 dark:bg-slate2-800 cursor-pointer focus:outline-none focus:ring-2 focus:ring-forest-500"
-                  >
-                    <ProtectedPhoto src={s.cover_photo.image_url} alt={s.name} loading="lazy" className="object-cover transition-transform duration-300 group-hover/thumb:scale-110" />
-                    <span className="absolute bottom-1.5 right-1.5 z-10 grid place-items-center w-5 h-5 rounded-md bg-black/55 backdrop-blur-sm text-white/95 opacity-85 group-hover/thumb:opacity-100 group-hover/thumb:bg-forest-600 transition-all">
-                      {loadingPhotosId === s.id ? (
-                        <span className="w-2.5 h-2.5 rounded-full border border-white/40 border-t-white animate-spin" />
-                      ) : (
-                        <Camera className="w-3 h-3" />
-                      )}
-                    </span>
-                  </button>
-                ) : (
-                  <div className={`relative w-[72px] h-[72px] sm:w-24 sm:h-24 shrink-0 rounded-xl overflow-hidden bg-forest-100 dark:bg-slate2-800 ${isLocked ? 'filter blur-[3px] opacity-50 select-none pointer-events-none' : ''}`}>
-                    {s.cover_photo ? (
-                      <ProtectedPhoto src={s.cover_photo.image_url} alt={s.name} loading="lazy" className="object-cover" />
-                    ) : (
-                      <div className="w-full h-full grid place-items-center text-forest-300">
-                        <MapPin className="w-6 h-6" />
+                    {/* Bloqueo para no registrados (desde el puesto #4) */}
+                    {isLocked && (
+                      <div className="absolute inset-0 z-20 flex flex-col items-center justify-center p-4 bg-slate-950/40 backdrop-blur-[2px] text-center rounded-2xl">
+                        <Lock className="w-7 h-7 text-amber-400 mb-2" />
+                        <p className="text-xs font-600 text-white leading-snug max-w-[16rem]">{LOCK_TEXT[lang] ?? LOCK_TEXT.ES}</p>
                       </div>
                     )}
                   </div>
-                )}
-
-                <div className={`flex-1 min-w-0 ${isLocked ? 'filter blur-[3px] opacity-50 select-none pointer-events-none' : ''}`}>
-                  <div className="flex items-center gap-1.5 flex-wrap">
-                    <span className={`inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded-full font-600 ${cc.bg} ${cc.text} ring-1 ${cc.ring}`}>
-                      <CategoryIcon category={s.category} className="w-3 h-3" />
-                      <span>{t(s.category === 'city' ? 'cities' : s.category === 'village' ? 'villages' : s.category === 'heritage' ? 'heritage' : 'nature')}</span>
-                    </span>
-                  </div>
-
-                  <h3 className="font-600 text-sm text-forest-800 dark:text-sand-100 truncate mt-1">
-  {localizedSpotName(s, lang)}
-                  </h3>
-
-                  <div className="mt-0.5">
-                    <PlaceBreadcrumb spot={s} />
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
-                    <div className="flex gap-0.5">
-                      {[1, 2, 3, 4, 5].map((n) => (
-                        <Star
-                          key={n}
-                          className={`w-3.5 h-3.5 ${n <= starBreakdown ? 'fill-terracotta-500 text-terracotta-500' : 'text-forest-200 dark:text-slate2-700'}`}
-                        />
-                      ))}
-                    </div>
-                   <span className="inline-flex items-baseline gap-0.5 px-1.5 py-0.5 rounded-md bg-terracotta-500/10 dark:bg-terracotta-400/15 text-[11px] font-700 text-terracotta-700 dark:text-terracotta-300">
-  {spotScore.displayScore !== null ? (
-    <>
-      <span>{spotScore.displayScore}</span>
-      <span className="text-[9px] font-600 opacity-65">/100</span>
-    </>
-  ) : (
-    <span>—</span>
-  )}
-</span>
-<span className="text-[11px] text-forest-700/40 dark:text-sand-300/40">· {spotScore.reviewsCount} {
-                      isEus ? 'balorazio' :
-                      lang === 'EN' ? 'ratings' :
-                      lang === 'FR' ? 'évaluations' :
-                      lang === 'IT' ? 'valutazioni' :
-                      lang === 'DE' ? 'Bewertungen' :
-                      lang === 'PT' ? 'avaliações' :
-                      'valoraciones'
-                    }</span>
-                  </div>
                 </div>
+              );
+            })}
+          </div>
 
-                {isLocked && (
-                  <div className="absolute inset-0 z-20 flex flex-col items-center justify-center p-4 bg-slate-950/40 backdrop-blur-[2px] text-center">
-                    <Lock className="w-7 h-7 text-amber-400 mb-2" />
-                    <p className="text-xs font-600 text-white leading-snug max-w-[16rem]">{LOCK_TEXT[lang] ?? LOCK_TEXT.ES}</p>
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-        {rankedSpots.length > visibleCount && (
-      <div className="flex justify-center">
-        <button
-          onClick={() => setVisibleCount((c) => c + 15)}
-          className="px-6 py-3 my-8 mx-auto rounded-full bg-emerald-600/10 hover:bg-emerald-600/20 text-emerald-400 border border-emerald-500/30 text-sm font-semibold shadow-lg flex items-center gap-2 transition-all"
-        >
-          ▾ {t('loadMore')} ({visibleCount} / {rankedSpots.length})
-        </button>
-      </div>
-    )}
-    </>
-  )}
+          {rankedSpots.length > visibleCount && (
+            <div className="flex justify-center">
+              <button
+                onClick={() => setVisibleCount((c) => c + 15)}
+                className="px-6 py-3 my-8 mx-auto rounded-full bg-emerald-600/10 hover:bg-emerald-600/20 text-emerald-400 border border-emerald-500/30 text-sm font-semibold shadow-lg flex items-center gap-2 transition-all cursor-pointer"
+              >
+                ▾ {t('loadMore')} ({visibleCount} / {rankedSpots.length})
+              </button>
+            </div>
+          )}
+        </>
+      )}
 
-  {/* Modal de valoración rápida sin entrar a la ficha */}
-  {ratingSpot && (
-    <QuickRateModal spot={ratingSpot} onClose={() => setRatingSpot(null)} />
-  )}
-</div>
-);
+      {/* Modal de valoración rápida al pulsar 'Valorar' o tras marcar 'He estado' */}
+      {ratingSpot && (
+        <QuickRateModal spot={ratingSpot} onClose={() => setRatingSpot(null)} />
+      )}
+    </div>
+  );
 }
 
 // ---------------------------------------------------------------------------
