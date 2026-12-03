@@ -16,10 +16,16 @@ async function getAuthUserId(): Promise<string | null> {
   if (!hasSupabase) return null;
   try {
     const { data } = await supabase.auth.getSession();
-    return data.session?.user?.id ?? null;
-  } catch {
-    return null;
-  }
+    if (data.session?.user?.id) return data.session.user.id;
+  } catch {}
+  try {
+    const raw = localStorage.getItem('ezetu_user');
+    if (raw) {
+      const u = JSON.parse(raw);
+      if (u?.id && !String(u.id).startsWith('mock-')) return u.id;
+    }
+  } catch {}
+  return null;
 }
 
 export interface AutocompletePlace {
