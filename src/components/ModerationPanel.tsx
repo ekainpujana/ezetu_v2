@@ -325,6 +325,16 @@ export function ModerationPanel() {
           >
             <ReportOctagonIcon className="w-4 h-4" /> {tabSpotsLabel} ({spotReports.length})
           </button>
+          <button
+            onClick={() => setTab('support')}
+            className={`flex-1 min-w-[130px] flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-600 transition-all ${
+              tab === 'support'
+                ? 'bg-[#0284C7] text-white shadow-soft'
+                : 'bg-forest-50 dark:bg-slate2-850 text-forest-700/70 dark:text-sand-300/70 hover:bg-forest-100 dark:hover:bg-slate2-800'
+            }`}
+          >
+            <LifeBuoy className="w-4 h-4" /> {lang === 'EUS' ? 'Oharrak' : lang === 'EN' ? 'Support' : 'Avisos'} ({supportMessages.length})
+          </button>
         </div>
 
         {/* Cards */}
