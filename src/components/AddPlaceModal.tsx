@@ -117,6 +117,7 @@ export function AddPlaceModal({ onClose, onCreated, withPhoto = false }: { onClo
   const [searching, setSearching] = useState(false);
   const [blockedBroad, setBlockedBroad] = useState(false);
   const [blockedUrban, setBlockedUrban] = useState<{ name: string; city: string } | null>(null);
+  const [contactOpen, setContactOpen] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
 
   const onQueryChange = (q: string) => {
