@@ -885,6 +885,37 @@ export async function fetchPhotosByAuthors(authors: string[]): Promise<(Photo & 
   return (data ?? []) as (Photo & { spot?: Spot })[];
 }
 
+export interface AuthorXpStats {
+  visits: number;
+  reviews: number;
+  photos: number;
+  tips: number;
+  photoLikes: number;
+  pioneerSpots: number;
+  countriesCount: number;
+}
+
+export async function fetchAuthorXpStats(author: string): Promise<AuthorXpStats | null> {
+  if (!hasSupabase || !author.trim()) return null;
+  try {
+    const { data, error } = await supabase.rpc('get_author_xp_stats', { p_author: author.trim() });
+    if (error || !data) return null;
+    const row = Array.isArray(data) ? data[0] : data;
+    if (!row) return null;
+    return {
+      visits: Number(row.visits_count) || 0,
+      reviews: Number(row.reviews_count) || 0,
+      photos: Number(row.photos_count) || 0,
+      tips: Number(row.tips_count) || 0,
+      photoLikes: Number(row.photo_likes) || 0,
+      pioneerSpots: Number(row.pioneer_count) || 0,
+      countriesCount: Number(row.countries_count) || 0,
+    };
+  } catch {
+    return null;
+  }
+}
+
 export async function fetchFollowerCount(author: string): Promise<number> {
   if (!hasSupabase) return 0;
   const { data, error } = await supabase.rpc('follower_count', { p_author: author });
