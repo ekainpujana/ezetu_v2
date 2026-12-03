@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { X, MapPin, Pencil, Trash2 } from 'lucide-react';
+import { X, MapPin, Pencil, Trash2, LifeBuoy } from 'lucide-react';
 import { useApp } from '@/lib/app-context';
 import { REASON_LABELS, modStrings } from '@/lib/moderation';
 import type { ModerationReport } from '@/lib/moderation';
