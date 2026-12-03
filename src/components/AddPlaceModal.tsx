@@ -468,10 +468,25 @@ export function AddPlaceModal({ onClose, onCreated, withPhoto = false }: { onClo
                   <p className="text-xs text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/50 rounded-xl p-3 leading-relaxed">
                     {t('broadAreaWarning')}
                   </p>
-                ) : (
+               ) : (
                   <p className="text-xs text-forest-700/50 dark:text-sand-300/50">{t('noResults')}</p>
                 )
               )}
+
+              <button
+                type="button"
+                onClick={() => setContactOpen(true)}
+                className="w-full flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl border border-dashed border-sky-300/70 dark:border-sky-700/60 bg-sky-50/50 dark:bg-sky-950/20 text-[#0284C7] dark:text-sky-300 text-xs font-600 hover:bg-sky-50 dark:hover:bg-sky-950/40 transition-colors"
+              >
+                <LifeBuoy className="w-3.5 h-3.5 shrink-0" />
+                <span>
+                  {lang === 'EUS'
+                    ? 'Ez duzu lekua aurkitzen edo arazorik dago? Abisatu administratzaileari'
+                    : lang === 'EN'
+                      ? "Can't find the place or having trouble? Notify the admin"
+                      : '¿No encuentras el lugar o tienes algún problema? Avísanos'}
+                </span>
+              </button>
             </div>
           )}
 
