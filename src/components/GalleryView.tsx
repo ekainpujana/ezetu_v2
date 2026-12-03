@@ -114,6 +114,31 @@ const { t, lang, setTab, galleryMode, setGalleryMode, setFocusedSpotId, setPhoto
     return sorted;
   }, [photos, category, filter, deletedPhotoIds, bannedUsers, followedNames]);
 
+  // Número de columnas dinámico según el ancho de pantalla
+  const [colCount, setColCount] = useState(4);
+  useEffect(() => {
+    const update = () => {
+      const w = window.innerWidth;
+      if (w < 640) setColCount(1);
+      else if (w < 1024) setColCount(2);
+      else if (w < 1400) setColCount(3);
+      else setColCount(4);
+    };
+    update();
+    window.addEventListener('resize', update);
+    return () => window.removeEventListener('resize', update);
+  }, []);
+
+  // Reparto en orden de izquierda a derecha: 1ª col 0, 2ª col 1, 3ª col 2, 4ª col 3...
+  const masonryColumns = useMemo(() => {
+    const cols: (Photo & { spot?: Spot })[][] = Array.from({ length: colCount }, () => []);
+    const visible = filtered.slice(0, visiblePhotosCount);
+    visible.forEach((p, idx) => {
+      cols[idx % colCount].push(p);
+    });
+    return cols;
+  }, [filtered, visiblePhotosCount, colCount]);
+
   const heroVisible = hero && !deletedPhotoIds.includes(hero.id)
     && !bannedUsers.some((b) => b.replace(/^@/, '').toLowerCase() === hero.author.replace(/^@/, '').toLowerCase())
     ? hero : null;
