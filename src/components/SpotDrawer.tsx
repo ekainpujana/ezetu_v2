@@ -484,6 +484,17 @@ export function SpotDrawer({ spot, allSpots, onClose, onVisitedChange, onWishlis
             </button>
           </div>
 
+          <div className="flex items-center gap-2">
+            {isAdmin && (
+              <button
+                type="button"
+                onClick={() => setAdminEditOpen(true)}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-amber-300 dark:border-amber-700/60 bg-amber-50 dark:bg-amber-950/30 text-amber-800 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/40 text-xs font-semibold transition-colors"
+              >
+                🛡️ Editar (Admin)
+              </button>
+            )}
+
           {/* Botón de reportar lugar con el icono R4 */}
           <button
             type="button"
