@@ -421,6 +421,17 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }
   }, [visitedSpotIds, showToast, t, lang, bumpSpotsRefresh]);
 
+  const ensureVisited = useCallback((spotId: string) => {
+    setVisitedSpotIds((prev) => {
+      if (prev.has(spotId)) return prev;
+      const next = new Set(prev);
+      next.add(spotId);
+      saveVisited(next);
+      return next;
+    });
+    markVisited(spotId).catch(() => {});
+  }, []);
+
   const toggleSaved = useCallback((spotId: string) => {
     const exists = savedSpotIds.includes(spotId);
     setSavedSpotIds((prev) => {
