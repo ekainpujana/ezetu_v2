@@ -316,7 +316,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       .catch(() => {});
 
     return () => { alive = false; };
-  }, [user?.id, lang]);
+  }, [user?.id, lang, spotsRefreshKey]);
 
   const t = useMemo(() => makeT(lang), [lang]);
   const bumpSpotsRefresh = useCallback(() => setSpotsRefreshKey((k) => k + 1), []);
