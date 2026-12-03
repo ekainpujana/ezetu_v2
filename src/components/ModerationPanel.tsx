@@ -207,6 +207,19 @@ export function ModerationPanel() {
     setModerationOpen(false);
   };
 
+  const handleResolveSupport = async (id: string) => {
+    setBusyId(id);
+    try {
+      await deleteSupportMessage(id);
+      setSupportMessages((prev) => prev.filter((m) => m.id !== id));
+      showToast(s.dismissedToast, '✓');
+    } catch {
+      showToast('Error: inicia sesión con tu cuenta admin para resolver', '⚠️');
+    } finally {
+      setBusyId(null);
+    }
+  };
+
   const startEditSpot = (r: ModerationReport) => {
     const sp = spotsById.get(r.targetId);
     setConfirmDeleteId(null);
