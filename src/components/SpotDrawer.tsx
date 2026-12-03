@@ -1,15 +1,15 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Star, X, MapPin, ShieldAlert, Send, MessageSquare, ArrowLeft, Flag } from 'lucide-react';
+import { Star, X, ShieldAlert, Send, MessageSquare, ArrowLeft, Flag } from 'lucide-react';
 import { ConqueredIcon } from './ConqueredBadge';
 import { WishlistIcon } from './WishlistBadge';
 import type { Spot, Photo, Tip } from '@/lib/types';
 import { LANG_KEY } from '@/lib/types';
 import { useApp } from '@/lib/app-context';
 import { fetchPhotosForSpot, fetchTips, addTip, fetchMyRating, upsertRating, type SpotWithRelations } from '@/lib/data';
-import { flagEmoji, formatLikes, categoryColor, localizedSpotName, getLocalizedCountry } from '@/lib/utils';
+import { formatLikes, categoryColor, localizedSpotName, getLocalizedCountry } from '@/lib/utils';
 import { useAutoTranslatedText, AutoTranslatedText } from '@/lib/auto-translate';
 import { pickNearbySpots } from '@/lib/geo';
-import { criterionName, criterionTooltip, generalTitle, generalQuestion, type CriterionIndex } from '@/lib/ratings-i18n';
+import { criterionName, criterionTooltip, generalQuestion, type CriterionIndex } from '@/lib/ratings-i18n';
 import { getOverride, saveRatingOverride, type SpotRatingOverride } from '@/lib/rating-overrides';
 import { calculateEzetuScore } from '@/lib/scoring';
 import { Ikurrina } from './Ikurrina';
@@ -26,13 +26,14 @@ export interface SpotDetailProps {
   onClose: () => void;
   onVisitedChange: (id: string, visited: boolean) => void;
   onWishlistChange: (id: string, saved: boolean) => void;
-  /** When true, renders inline (no fixed overlay) — used in the Map split-screen left panel. */
   inline?: boolean;
 }
 
 export function SpotDrawer({ spot, allSpots, onClose, onVisitedChange, onWishlistChange, inline = false }: SpotDetailProps) {
-  const { t, lang, setTab, openLightbox, visitedSpotIds, toggleVisited, isSaved, toggleSaved: toggleSavedCtx, setFocusedSpotId,
-    deletedTipIds, deletedPhotoIds, bannedUsers, saveUserReview, addUserTip, bumpSpotsRefresh, isAuthenticated, setAuthOpen, isAdmin } = useApp();
+  const {
+    t, lang, setTab, openLightbox, visitedSpotIds, toggleVisited, isSaved, toggleSaved: toggleSavedCtx, setFocusedSpotId,
+    deletedTipIds, deletedPhotoIds, bannedUsers, saveUserReview, addUserTip, bumpSpotsRefresh, isAuthenticated, setAuthOpen, isAdmin, user,
+  } = useApp();
   const [adminEditOpen, setAdminEditOpen] = useState(false);
   const [photos, setPhotos] = useState<Photo[]>([]);
   const [tips, setTips] = useState<Tip[]>([]);
@@ -117,9 +118,9 @@ export function SpotDrawer({ spot, allSpots, onClose, onVisitedChange, onWishlis
     });
     setOverride(result);
     setSavedRatings({ ...ratings, overall: overallRating });
-   saveUserReview({
-  spotId: spot.id,
-  spotName: localizedSpotName(spot, lang),
+    saveUserReview({
+      spotId: spot.id,
+      spotName: localizedSpotName(spot, lang),
       province: spot.province ?? getLocalizedCountry(spot, lang).name,
       image: photos[0]?.image_url,
       overall: overallRating,
@@ -197,7 +198,6 @@ export function SpotDrawer({ spot, allSpots, onClose, onVisitedChange, onWishlis
       </div>
 
       <div className="p-5 sm:p-6 space-y-6">
-        {/* About + coords */}
         {descriptionText && (
           <section>
             <h3 className="font-600 text-forest-800 dark:text-sand-100 mb-1.5">{t('aboutSpot')}</h3>
@@ -205,7 +205,6 @@ export function SpotDrawer({ spot, allSpots, onClose, onVisitedChange, onWishlis
           </section>
         )}
 
-        {/* Protected zone notice */}
         {spot.protected_zone && (
           <div className="flex items-start gap-2 p-3 rounded-2xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/40 text-amber-800 dark:text-amber-200 text-sm">
             <ShieldAlert className="w-4 h-4 mt-0.5 shrink-0" />
@@ -213,7 +212,6 @@ export function SpotDrawer({ spot, allSpots, onClose, onVisitedChange, onWishlis
           </div>
         )}
 
-        {/* Iconic spots — only for cities */}
         {spot.category === 'city' && spot.iconic_spots && spot.iconic_spots.length > 0 && (
           <section>
             <h3 className="font-600 text-forest-800 dark:text-sand-100 mb-2 flex items-center gap-1.5">
@@ -244,7 +242,6 @@ export function SpotDrawer({ spot, allSpots, onClose, onVisitedChange, onWishlis
                 : 'bg-white dark:bg-slate2-850 border border-forest-200 dark:border-slate2-800 text-forest-800 dark:text-sand-100 hover:border-[#0284C7]/50 hover:shadow-soft'
             }`}
           >
-            {/* Sello de pasaporte dinámico (con check si está visitado, hueco si no) */}
             <ConqueredIcon className="w-5 h-5" checked={isVisited} />
             <span>{
               isVisited ? (
@@ -284,9 +281,8 @@ export function SpotDrawer({ spot, allSpots, onClose, onVisitedChange, onWishlis
           </button>
         </div>
 
-        {/* Integrated Ratings Block — overall score + 3 criteria breakdown bars */}
+        {/* Integrated Ratings Block */}
         <section className="rounded-2xl bg-white dark:bg-slate2-850 border border-forest-100 dark:border-slate2-800 p-4 sm:p-5">
-          {/* Header row: big score + review count */}
           <div className="flex items-baseline gap-3 mb-1">
             <div className="flex items-baseline gap-1">
               <Star className="w-6 h-6 fill-terracotta-500 text-terracotta-500 self-center" />
@@ -301,7 +297,6 @@ export function SpotDrawer({ spot, allSpots, onClose, onVisitedChange, onWishlis
             ({effectiveCount} {t('reviewsCount')}) · {generalQuestion(spot.category, lang)}
           </p>
 
-          {/* 3 criteria breakdown bars — community averages */}
           <div>
             {([0, 1, 2] as CriterionIndex[]).map((idx) => {
               const k = (['photogenic', 'tranquility', 'accessibility'] as const)[idx];
@@ -335,7 +330,6 @@ export function SpotDrawer({ spot, allSpots, onClose, onVisitedChange, onWishlis
             })}
           </div>
 
-          {/* Interactive star rating form */}
           <div className="mt-2 pt-3 border-t border-forest-100 dark:border-slate2-800">
             <p className="text-xs font-600 text-forest-700/70 dark:text-sand-300/70 uppercase tracking-wider mb-2.5">{t('yourReview')}</p>
             {savedRatings !== null && (
@@ -343,7 +337,6 @@ export function SpotDrawer({ spot, allSpots, onClose, onVisitedChange, onWishlis
                 ✓ {lang === 'EUS' ? 'Leku hau baloratu duzu dagoeneko · Aldatu balorazioa' : lang === 'PT' ? 'Já avaliaste este local · Editar avaliação' : lang === 'EN' ? 'You have already reviewed this spot · Edit review' : 'Ya has valorado este lugar · Editar valoración'}
               </p>
             )}
-            {/* Overall rating picker */}
             <div className="mb-4 p-3 rounded-2xl bg-forest-50/60 dark:bg-slate2-800/60 border border-forest-100 dark:border-slate2-700/50">
               <p className="text-sm font-600 text-forest-800 dark:text-sand-100 mb-2">{t('overallRating')}</p>
               <div className="flex gap-1.5" onMouseLeave={() => setHoverOverall(0)}>
@@ -363,7 +356,6 @@ export function SpotDrawer({ spot, allSpots, onClose, onVisitedChange, onWishlis
                 })}
               </div>
             </div>
-            {/* Sub-criteria */}
             <div className="space-y-2.5">
               {([0, 1, 2] as CriterionIndex[]).map((idx) => {
                 const k = (['photogenic', 'tranquility', 'accessibility'] as const)[idx];
@@ -404,29 +396,27 @@ export function SpotDrawer({ spot, allSpots, onClose, onVisitedChange, onWishlis
           </h3>
           <div className="space-y-2.5">
             {visibleTips.length === 0 && <p className="text-sm text-forest-700/50 dark:text-sand-300/50">{t('noTips')}</p>}
-            {visibleTips.map((tip) => {
-              return (
-                <div key={tip.id} className="group/tip p-3 rounded-2xl bg-white dark:bg-slate2-850 border border-forest-100 dark:border-slate2-800">
-                  <p className="text-sm text-forest-800 dark:text-sand-100">
-                    <AutoTranslatedText table="tips" id={tip.id} translations={tip.translations} langKey={langKey} fallback={tip.content} />
-                  </p>
-                  <div className="flex items-center justify-between mt-1.5">
-                    <p className="text-[11px] text-forest-700/50 dark:text-sand-300/50">— {tip.author}</p>
-                    <button
-                      onClick={(e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        setReportTipId(tip.id);
-                      }}
-                      className="relative z-30 pointer-events-auto cursor-pointer flex items-center gap-1 text-[11px] text-forest-700/40 dark:text-sand-300/40 hover:text-terracotta-500 dark:hover:text-terracotta-400 transition-colors opacity-0 group-hover/tip:opacity-100"
-                    >
-                      <Flag className="w-3 h-3" />
-                      {lang === 'EUS' ? 'Salatu' : lang === 'PT' ? 'Denunciar' : lang === 'EN' ? 'Report' : 'Reportar'}
-                    </button>
-                  </div>
+            {visibleTips.map((tip) => (
+              <div key={tip.id} className="group/tip p-3 rounded-2xl bg-white dark:bg-slate2-850 border border-forest-100 dark:border-slate2-800">
+                <p className="text-sm text-forest-800 dark:text-sand-100">
+                  <AutoTranslatedText table="tips" id={tip.id} translations={tip.translations} langKey={langKey} fallback={tip.content} />
+                </p>
+                <div className="flex items-center justify-between mt-1.5">
+                  <p className="text-[11px] text-forest-700/50 dark:text-sand-300/50">— {tip.author}</p>
+                  <button
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      setReportTipId(tip.id);
+                    }}
+                    className="relative z-30 pointer-events-auto cursor-pointer flex items-center gap-1 text-[11px] text-forest-700/40 dark:text-sand-300/40 hover:text-terracotta-500 dark:hover:text-terracotta-400 transition-colors opacity-0 group-hover/tip:opacity-100"
+                  >
+                    <Flag className="w-3 h-3" />
+                    {lang === 'EUS' ? 'Salatu' : lang === 'PT' ? 'Denunciar' : lang === 'EN' ? 'Report' : 'Reportar'}
+                  </button>
                 </div>
-              );
-            })}
+              </div>
+            ))}
           </div>
           <div className="mt-3 space-y-2">
             <div className="flex gap-2">
@@ -474,7 +464,7 @@ export function SpotDrawer({ spot, allSpots, onClose, onVisitedChange, onWishlis
 
         <NearbySpotsCarousel spots={nearbySpots} onSelect={setFocusedSpotId} />
 
-        <div className="pt-3 pb-24 md:pb-6 flex items-center justify-between border-t border-forest-100/60 dark:border-slate2-800/60">
+        <div className="pt-3 pb-24 md:pb-6 flex items-center justify-between gap-2 flex-wrap border-t border-forest-100/60 dark:border-slate2-800/60">
           <div>
             <p className="text-[10px] text-forest-700/40 dark:text-sand-300/40 font-mono">
               {spot.latitude.toFixed(4)}, {spot.longitude.toFixed(4)}
@@ -484,7 +474,7 @@ export function SpotDrawer({ spot, allSpots, onClose, onVisitedChange, onWishlis
             </button>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
             {isAdmin && (
               <button
                 type="button"
@@ -495,19 +485,19 @@ export function SpotDrawer({ spot, allSpots, onClose, onVisitedChange, onWishlis
               </button>
             )}
 
-          {/* Botón de reportar lugar con el icono R4 */}
-          <button
-            type="button"
-            onClick={() => setReportSpotOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-forest-100 dark:border-slate2-800 bg-white/70 dark:bg-slate2-850/70 text-forest-700/60 dark:text-sand-300/60 hover:text-terracotta-600 dark:hover:text-terracotta-400 hover:border-terracotta-300 text-xs font-medium transition-colors"
-          >
-            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-3.5 h-3.5 shrink-0">
-              <path d="M7.8 2.5h8.4L21.5 7.8v8.4L16.2 21.5H7.8L2.5 16.2V7.8L7.8 2.5Z" fill="currentColor" fillOpacity="0.14" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
-              <path d="M12 7.5v5.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-              <circle cx="12" cy="16.5" r="1.1" fill="currentColor" />
-            </svg>
-            <span>{lang === 'EUS' ? 'Salatu lekua' : lang === 'EN' ? 'Report spot' : 'Reportar lugar'}</span>
-          </button>
+            <button
+              type="button"
+              onClick={() => setReportSpotOpen(true)}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-forest-100 dark:border-slate2-800 bg-white/70 dark:bg-slate2-850/70 text-forest-700/60 dark:text-sand-300/60 hover:text-terracotta-600 dark:hover:text-terracotta-400 hover:border-terracotta-300 text-xs font-medium transition-colors"
+            >
+              <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-3.5 h-3.5 shrink-0">
+                <path d="M7.8 2.5h8.4L21.5 7.8v8.4L16.2 21.5H7.8L2.5 16.2V7.8L7.8 2.5Z" fill="currentColor" fillOpacity="0.14" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+                <path d="M12 7.5v5.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+                <circle cx="12" cy="16.5" r="1.1" fill="currentColor" />
+              </svg>
+              <span>{lang === 'EUS' ? 'Salatu lekua' : lang === 'EN' ? 'Report spot' : 'Reportar lugar'}</span>
+            </button>
+          </div>
         </div>
       </div>
     </>
@@ -516,7 +506,6 @@ export function SpotDrawer({ spot, allSpots, onClose, onVisitedChange, onWishlis
   if (inline) {
     return (
       <div className="flex flex-col h-full bg-sand-50 dark:bg-slate2-900 animate-fadeIn">
-        {/* Back button — prominent, sticky at top */}
         <button
           onClick={close}
           className="sticky top-0 z-10 flex items-center gap-2 px-4 py-3 bg-white dark:bg-slate2-850 border-b border-forest-100 dark:border-slate2-800 text-forest-800 dark:text-sand-100 font-600 text-sm hover:bg-forest-50 dark:hover:bg-slate2-800 transition-colors shadow-soft"
@@ -527,7 +516,7 @@ export function SpotDrawer({ spot, allSpots, onClose, onVisitedChange, onWishlis
         <div className="flex-1 overflow-y-auto">{body}</div>
         {reportTipId && <ReportModal tipId={reportTipId} onClose={() => setReportTipId(null)} />}
         {reportSpotOpen && <ReportModal spotId={spot.id} onClose={() => setReportSpotOpen(false)} />}
-{adminEditOpen && <AdminEditSpotModal spot={spot} onClose={() => setAdminEditOpen(false)} onDeleted={close} />}
+        {adminEditOpen && <AdminEditSpotModal spot={spot} onClose={() => setAdminEditOpen(false)} onDeleted={close} />}
       </div>
     );
   }
@@ -542,6 +531,7 @@ export function SpotDrawer({ spot, allSpots, onClose, onVisitedChange, onWishlis
         {body}
         {reportTipId && <ReportModal tipId={reportTipId} onClose={() => setReportTipId(null)} />}
         {reportSpotOpen && <ReportModal spotId={spot.id} onClose={() => setReportSpotOpen(false)} />}
+        {adminEditOpen && <AdminEditSpotModal spot={spot} onClose={() => setAdminEditOpen(false)} onDeleted={close} />}
       </aside>
     </div>
   );
