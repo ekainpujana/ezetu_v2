@@ -738,6 +738,15 @@ export function AddPlaceModal({ onClose, onCreated, withPhoto = false }: { onClo
           )}
         </div>
       </div>
+
+      {contactOpen && (
+        <ContactAdminModal
+          initialTopic="missing_place"
+          initialPlaceQuery={query}
+          contextInfo={`AddPlaceModal (${withPhoto ? 'con foto' : 'sin foto'})`}
+          onClose={() => setContactOpen(false)}
+        />
+      )}
     </div>
   );
 }
