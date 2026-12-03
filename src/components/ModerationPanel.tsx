@@ -48,11 +48,12 @@ export function ModerationPanel() {
 
   useEffect(() => {
     let alive = true;
-    Promise.allSettled([fetchPhotoReports(), fetchTipReports(), fetchSpotReports()]).then(([ph, tp, sp]) => {
+    Promise.allSettled([fetchPhotoReports(), fetchTipReports(), fetchSpotReports(), fetchSupportMessages()]).then(([ph, tp, sp, sup]) => {
       if (!alive) return;
       if (ph.status === 'fulfilled') setRemotePhotoReports(ph.value);
       if (tp.status === 'fulfilled') setRemoteTipReports(tp.value);
       if (sp.status === 'fulfilled') setRemoteSpotReports(sp.value);
+      if (sup.status === 'fulfilled') setSupportMessages(sup.value);
     });
     return () => { alive = false; };
   }, []);
