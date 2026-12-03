@@ -32,7 +32,8 @@ export interface SpotDetailProps {
 
 export function SpotDrawer({ spot, allSpots, onClose, onVisitedChange, onWishlistChange, inline = false }: SpotDetailProps) {
   const { t, lang, setTab, openLightbox, visitedSpotIds, toggleVisited, isSaved, toggleSaved: toggleSavedCtx, setFocusedSpotId,
-    deletedTipIds, deletedPhotoIds, bannedUsers, saveUserReview, addUserTip, bumpSpotsRefresh, isAuthenticated, setAuthOpen, user } = useApp();
+    deletedTipIds, deletedPhotoIds, bannedUsers, saveUserReview, addUserTip, bumpSpotsRefresh, isAuthenticated, setAuthOpen, isAdmin } = useApp();
+  const [adminEditOpen, setAdminEditOpen] = useState(false);
   const [photos, setPhotos] = useState<Photo[]>([]);
   const [tips, setTips] = useState<Tip[]>([]);
   const [tipText, setTipText] = useState('');
