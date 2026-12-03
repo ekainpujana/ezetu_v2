@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import { X, Heart, Camera, Award, MapPin, Trophy, UserPlus, UserCheck, Users } from 'lucide-react';
 import { useApp } from '@/lib/app-context';
-import { fetchPhotosByAuthor, fetchPhotoAwards, fetchFollowerCount, COUNTRIES_TOTAL } from '@/lib/data';
+import { fetchPhotosByAuthor, fetchPhotoAwards, fetchFollowerCount, fetchAuthorXpStats, COUNTRIES_TOTAL, type AuthorXpStats } from '@/lib/data';
 import { toUserProfile, useIsUserFollowed } from '@/lib/followed-users';
 import { setUserFollowed } from '@/lib/follow-actions';
 import { socialText } from '@/lib/translations';
 import { awardBadge, groupAwardsByPhoto, medalForRank, type AwardedPhoto } from '@/lib/awards';
-import { formatLikes, basqueName } from '@/lib/utils';
+import { formatLikes, localizedSpotName } from '@/lib/utils';
 import type { Photo, Spot, AwardRank, PhotoAward } from '@/lib/types';
 import { ProtectedPhoto } from '@/components/ProtectedPhoto';
 import { computeXp } from '@/lib/passport-progress';
@@ -16,9 +16,10 @@ import { TravelerLevelBadge } from '@/components/passport/TravelerLevelBadge';
 type SortTab = 'voted' | 'awarded' | 'recent';
 
 export function PhotographerModal({ author, onClose }: { author: string; onClose: () => void }) {
-  const { t, lang, setTab, setFocusedSpotId, setPhotographerOpen, openLightbox, showToast, isAuthenticated, setAuthOpen } = useApp();
+  const { t, lang, setTab, setFocusedSpotId, setPhotographerOpen, openLightbox, showToast, isAuthenticated, setAuthOpen, spotsRefreshKey } = useApp();
   const [photos, setPhotos] = useState<(Photo & { spot?: Spot })[]>([]);
   const [awards, setAwards] = useState<PhotoAward[]>([]);
+  const [xpStats, setXpStats] = useState<AuthorXpStats | null>(null);
   const [loading, setLoading] = useState(true);
   const [sort, setSort] = useState<SortTab>('voted');
   const [followers, setFollowers] = useState(0);
@@ -47,19 +48,24 @@ export function PhotographerModal({ author, onClose }: { author: string; onClose
     (async () => {
       setLoading(true);
       try {
-        const [mine, declared] = await Promise.all([
+        const [mine, declared, remoteStats] = await Promise.all([
           fetchPhotosByAuthor(author),
           fetchPhotoAwards(),
+          fetchAuthorXpStats(author).catch(() => null),
         ]);
-        if (alive) { setPhotos(mine); setAwards(declared); }
+        if (alive) {
+          setPhotos(mine);
+          setAwards(declared);
+          setXpStats(remoteStats);
+        }
       } catch {
-        if (alive) { setPhotos([]); setAwards([]); }
+        if (alive) { setPhotos([]); setAwards([]); setXpStats(null); }
       } finally {
         if (alive) setLoading(false);
       }
     })();
     return () => { alive = false; };
-  }, [author]);
+  }, [author, spotsRefreshKey]);
 
   const awarded = useMemo<AwardedPhoto[]>(
     () => groupAwardsByPhoto(awards.filter((a) => a.photo.author.toLowerCase() === author.toLowerCase())),
@@ -84,53 +90,67 @@ export function PhotographerModal({ author, onClose }: { author: string; onClose
       return isNaN(t) ? 0 : t;
     };
     const arr = [...photos].filter(Boolean);
-    if (sort === 'voted') arr.sort((a, b) => b.likes - a.likes);
+    if (sort === 'voted') arr.sort((a, b) => (Number(b.likes) || 0) - (Number(a.likes) || 0));
     else if (sort === 'recent') arr.sort((a, b) => safeTime(b.created_at) - safeTime(a.created_at));
     return arr;
   }, [photos, sort]);
 
-  // Map photo.id -> Spot for the lightbox bridge
   const photoSpots = useMemo(() => {
     const m: Record<string, Spot> = {};
     for (const p of photos) if (p.spot) m[p.id] = p.spot;
     return m;
   }, [photos]);
 
-  const totalLikes = useMemo(() => photos.reduce((s, p) => s + p.likes, 0), [photos]);
-  const totalPhotos = photos.length;
+  const totalLikes = useMemo(
+    () => xpStats?.photoLikes ?? photos.reduce((s, p) => s + (Number(p.likes) || 0), 0),
+    [xpStats, photos],
+  );
+  const totalPhotos = useMemo(() => xpStats?.photos ?? photos.length, [xpStats, photos.length]);
 
   const explored = useMemo(() => {
+    if (xpStats) {
+      return {
+        spots: xpStats.visits,
+        percent: Math.round((xpStats.countriesCount / COUNTRIES_TOTAL) * 100),
+      };
+    }
     const spotIds = new Set(photos.map((p) => p.spot_id));
     const countries = new Set(photos.map((p) => p.spot?.country_code).filter(Boolean));
     return {
       spots: spotIds.size,
       percent: Math.round((countries.size / COUNTRIES_TOTAL) * 100),
     };
-  }, [photos]);
+  }, [xpStats, photos]);
 
-  const travelerXp = useMemo(() => computeXp({
-    visits: explored.spots,
-    reviews: 0,
-    photos: totalPhotos,
-    photoLikes: totalLikes,
-    pioneerSpots: 0,
-  }), [explored.spots, totalPhotos, totalLikes]);
+  const travelerXp = useMemo(() => {
+    if (xpStats) {
+      return computeXp({
+        visits: xpStats.visits,
+        reviews: xpStats.reviews,
+        photos: xpStats.photos,
+        tips: xpStats.tips,
+        photoLikes: xpStats.photoLikes,
+        pioneerSpots: xpStats.pioneerSpots,
+      });
+    }
+    return computeXp({
+      visits: explored.spots,
+      reviews: 0,
+      photos: totalPhotos,
+      tips: 0,
+      photoLikes: totalLikes,
+      pioneerSpots: 0,
+    });
+  }, [xpStats, explored.spots, totalPhotos, totalLikes]);
 
   const avatarInitial = author.charAt(0).toUpperCase();
   const handle = author.toLowerCase().replace(/\s+/g, '_');
 
-  const openInMap = (spotId: string) => {
-    setFocusedSpotId(spotId);
-    setTab('map');
-    onClose();
-  };
-
-  // Bridge: close lightbox + photographer modal, open spot drawer on the map
   const handleViewSpot = (spot: Spot) => {
-    openLightbox([], null, 0); // close lightbox by resetting
+    openLightbox([], null, 0);
     setFocusedSpotId(spot.id);
     setTab('map');
-    setPhotographerOpen(null); // close photographer modal
+    setPhotographerOpen(null);
   };
 
   const openLightboxAt = (photoList: Photo[], startIndex: number) => {
@@ -258,7 +278,6 @@ export function PhotographerModal({ author, onClose }: { author: string; onClose
               ) : (
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                   {awarded.map(({ photo: p, awards }, i) => {
-                    const isEus = lang === 'EUS' && p.spot?.euskal_herria;
                     const bestRank = Math.min(...awards.map((a) => a.rank)) as AwardRank;
                     const bestAward = awards.find((a) => a.rank === bestRank)!;
                     return (
@@ -281,7 +300,7 @@ export function PhotographerModal({ author, onClose }: { author: string; onClose
                           {p.spot && (
                             <div className="flex items-center gap-1 text-[11px] font-600 truncate">
                               <MapPin className="w-3 h-3 shrink-0 text-terracotta-300" />
-                              <span className="truncate">{isEus && p.spot ? basqueName(p.spot.id, p.spot.name) : p.spot?.name}</span>
+                              <span className="truncate">{localizedSpotName(p.spot, lang)}</span>
                             </div>
                           )}
                           <div className="flex items-center gap-1 text-[10px] mt-0.5">
@@ -299,33 +318,30 @@ export function PhotographerModal({ author, onClose }: { author: string; onClose
               <p className="text-center py-10 text-sm text-forest-700/50 dark:text-sand-300/50">{t('noPhotographerPhotos')}</p>
             ) : (
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                {sorted.map((p, i) => {
-                  const isEus = lang === 'EUS' && p.spot?.euskal_herria;
-                  return (
-                    <div
-                      key={p.id}
-                      className="group relative rounded-xl overflow-hidden bg-forest-50 dark:bg-slate2-850 shadow-soft cursor-pointer"
-                      onClick={() => openLightboxAt(sorted, i)}
-                    >
-                      <div className="aspect-square">
-                        <ProtectedPhoto src={p.image_url} alt={p.spot?.name ?? 'Photo'} loading="lazy" className="object-cover transition-transform duration-500 group-hover:scale-105" />
-                      </div>
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-90" />
-                      <div className="absolute bottom-0 inset-x-0 p-2 text-white">
-                        {p.spot && (
-                          <div className="flex items-center gap-1 text-[11px] font-600 truncate">
-                            <MapPin className="w-3 h-3 shrink-0 text-terracotta-300" />
-                            <span className="truncate">{isEus && p.spot ? basqueName(p.spot.id, p.spot.name) : p.spot?.name}</span>
-                          </div>
-                        )}
-                        <div className="flex items-center gap-1 text-[10px] mt-0.5">
-                          <Heart className="w-2.5 h-2.5 fill-terracotta-400 text-terracotta-400" />
-                          {formatLikes(p.likes)}
+                {sorted.map((p, i) => (
+                  <div
+                    key={p.id}
+                    className="group relative rounded-xl overflow-hidden bg-forest-50 dark:bg-slate2-850 shadow-soft cursor-pointer"
+                    onClick={() => openLightboxAt(sorted, i)}
+                  >
+                    <div className="aspect-square">
+                      <ProtectedPhoto src={p.image_url} alt={p.spot?.name ?? 'Photo'} loading="lazy" className="object-cover transition-transform duration-500 group-hover:scale-105" />
+                    </div>
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-90" />
+                    <div className="absolute bottom-0 inset-x-0 p-2 text-white">
+                      {p.spot && (
+                        <div className="flex items-center gap-1 text-[11px] font-600 truncate">
+                          <MapPin className="w-3 h-3 shrink-0 text-terracotta-300" />
+                          <span className="truncate">{localizedSpotName(p.spot, lang)}</span>
                         </div>
+                      )}
+                      <div className="flex items-center gap-1 text-[10px] mt-0.5">
+                        <Heart className="w-2.5 h-2.5 fill-terracotta-400 text-terracotta-400" />
+                        {formatLikes(p.likes)}
                       </div>
                     </div>
-                  );
-                })}
+                  </div>
+                ))}
               </div>
             )}
           </div>
