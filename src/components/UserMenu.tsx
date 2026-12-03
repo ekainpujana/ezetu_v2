@@ -507,6 +507,7 @@ export function UserMenu() {
 
       {helpOpen && <HelpSupportModal onClose={() => setHelpOpen(false)} />}
       {termsOpen && <TermsPrivacyModal onClose={() => setTermsOpen(false)} />}
+      {contactOpen && <ContactAdminModal initialTopic="bug" contextInfo="UserMenu" onClose={() => setContactOpen(false)} />}
     </div>
   );
 }
