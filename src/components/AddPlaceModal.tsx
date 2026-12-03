@@ -236,6 +236,7 @@ export function AddPlaceModal({ onClose, onCreated, withPhoto = false }: { onClo
   const onFile = (file: File) => {
     if (!file.type.startsWith('image/')) { setError(lang === 'EUS' ? 'Irudi-fitxategiak bakarrik' : lang === 'PT' ? 'Apenas ficheiros de imagem' : lang === 'ES' ? 'Solo archivos de imagen' : 'Only image files'); return; }
     setError(null);
+    setSelectedFile(file);
     const reader = new FileReader();
     reader.onload = () => setImageUrl(reader.result as string);
     reader.readAsDataURL(file);
