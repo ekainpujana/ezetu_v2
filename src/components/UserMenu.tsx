@@ -14,6 +14,7 @@ import { FlagIcon } from './FlagIcon';
 import { modStrings } from '@/lib/moderation';
 import { HelpSupportModal } from './HelpSupportModal';
 import { TermsPrivacyModal } from './TermsPrivacyModal';
+import { ContactAdminModal } from './ContactAdminModal';
 
 export function UserMenu() {
   const { t, lang, setLang, themeMode, setThemeMode, setTab, setWishlistOpen, savedSpotIds,
