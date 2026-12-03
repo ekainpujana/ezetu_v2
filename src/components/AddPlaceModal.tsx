@@ -245,6 +245,7 @@ export function AddPlaceModal({ onClose, onCreated, withPhoto = false }: { onClo
     if (!selected || !canSubmit) return;
     setSubmitting(true);
     setError(null);
+    const authorName = user?.name?.trim() || user?.email?.split('@')[0] || 'Explorador';
     try {
       let created: Awaited<ReturnType<typeof insertSpot>> = null;
       if (withPhoto && imageUrl) {
@@ -254,15 +255,22 @@ export function AddPlaceModal({ onClose, onCreated, withPhoto = false }: { onClo
         const w = img.naturalWidth || 1200;
         const h = img.naturalHeight || 800;
         created = await insertSpotWithPhoto(
-          selected, category, { ...ratings, overall: overallRating }, tip.trim() || null, tipAuthor || photoAuthor,
-          { imageUrl, width: w, height: h, author: photoAuthor || 'Viajero', exif: exifData ?? undefined },
+          selected, category, { ...ratings, overall: overallRating }, tip.trim() || null, authorName,
+          { imageUrl, width: w, height: h, author: authorName, exif: exifData ?? undefined },
           lang,
         );
       } else {
-        created = await insertSpot(selected, category, { ...ratings, overall: overallRating }, tip.trim() || null, tipAuthor, lang);
+        created = await insertSpot(selected, category, { ...ratings, overall: overallRating }, tip.trim() || null, authorName, lang);
       }
       if (created) {
         addPioneerSpotId(created.id);
+        if (created.cover_photo) {
+          addUserPhoto(created.cover_photo);
+        }
+        // Marca como visitado de verdad si no lo estaba
+        if (!visitedSpotIds.has(created.id)) {
+          toggleVisited(created.id);
+        }
         saveRatingOverride({
           spotId: created.id,
           baseRating: overallRating,
@@ -285,6 +293,7 @@ export function AddPlaceModal({ onClose, onCreated, withPhoto = false }: { onClo
           tip: tip.trim() || undefined,
           date: new Date().toISOString(),
         });
+        bumpSpotsRefresh();
       }
       setStep(5);
     } catch (e) {
