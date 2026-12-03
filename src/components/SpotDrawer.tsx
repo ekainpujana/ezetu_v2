@@ -527,6 +527,7 @@ export function SpotDrawer({ spot, allSpots, onClose, onVisitedChange, onWishlis
         <div className="flex-1 overflow-y-auto">{body}</div>
         {reportTipId && <ReportModal tipId={reportTipId} onClose={() => setReportTipId(null)} />}
         {reportSpotOpen && <ReportModal spotId={spot.id} onClose={() => setReportSpotOpen(false)} />}
+{adminEditOpen && <AdminEditSpotModal spot={spot} onClose={() => setAdminEditOpen(false)} onDeleted={close} />}
       </div>
     );
   }
