@@ -73,13 +73,18 @@ export function QuickRateModal({ spot, onClose }: QuickRateModalProps) {
     // 2. Guardar en Supabase por user_id para sincronizar entre dispositivos
     upsertRating(spot.id, pVal, tVal, aVal, overall).catch(() => {});
 
-    // 3. Guardar en las reseñas de usuario
+    // 3. Guardar en las reseñas de usuario con puntuación ponderada /100
+    const weightedScore = Math.round(computeWeightedVote(overall, pVal, tVal, aVal) * 20);
     saveUserReview({
       spotId: spot.id,
       spotName: displayName,
       province: spot.province ?? spot.country,
       image: spot.cover_photo?.image_url,
       overall,
+      photogenic: pVal,
+      tranquility: tVal,
+      accessibility: aVal,
+      weightedScore,
       date: new Date().toISOString(),
     });
 
