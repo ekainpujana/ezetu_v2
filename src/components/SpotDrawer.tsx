@@ -158,7 +158,11 @@ export function SpotDrawer({ spot, allSpots, onClose, onVisitedChange, onWishlis
   };
 
   const isSoleLocalVoter = !override && savedRatings !== null && spot.ratings_count <= 1;
-  const communityAvg = override?.rating ?? (isSoleLocalVoter && savedRatings.overall > 0 ? savedRatings.overall : spot.bayesian_rating);
+  const communityAvg = override?.rating ?? (
+    isSoleLocalVoter && savedRatings.overall > 0
+      ? computeWeightedVote(savedRatings.overall, savedRatings.photogenic, savedRatings.tranquility, savedRatings.accessibility)
+      : spot.bayesian_rating
+  );
   const communityCount = override?.reviewsCount ?? spot.ratings_count;
   const effectiveCount = isSoleLocalVoter ? Math.max(1, communityCount) : communityCount;
   const ezetuScore = calculateEzetuScore(communityAvg, effectiveCount);
