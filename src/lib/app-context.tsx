@@ -7,11 +7,15 @@ export interface UserReview {
   province: string;
   image?: string;
   overall: number;
+  photogenic?: number;
+  tranquility?: number;
+  accessibility?: number;
+  weightedScore?: number;
   tip?: string;
   date: string;
 }
-
 import { makeT } from './i18n';
+import { computeWeightedVote } from './rating-overrides';
 import {
   fetchVisits, markVisited, unmarkVisited,
   fetchWishlist, toggleWishlist,
