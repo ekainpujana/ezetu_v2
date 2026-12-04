@@ -501,24 +501,19 @@ export function RankingsView({ refreshKey }: { refreshKey?: number }) {
                           onClick={(e) => {
                             e.stopPropagation();
                             if (!isAuthenticated) { setAuthOpen(true); return; }
-                            const wasVisited = isVisited;
-                            toggleVisited(s.id);
-                            // Si acaba de marcarlo y aún no lo había valorado, le salta directo el modal para ganar +30 pts
-                            if (!wasVisited && !userReviews[s.id]) {
-                              setRatingSpot(s);
-                            }
+                            setRatingSpot(s);
                           }}
                           className={`flex-1 inline-flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
-                            isVisited
-                              ? 'bg-[#0284C7]/15 dark:bg-sky-500/20 text-[#0284C7] dark:text-sky-300 border border-[#0284C7]/40 shadow-xs'
+                            personalScore100 !== null
+                              ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-400/40'
                               : 'bg-forest-50/70 dark:bg-slate2-900/80 hover:bg-forest-100 dark:hover:bg-slate2-800 text-forest-800 dark:text-sand-200 border border-forest-100 dark:border-slate2-800'
                           }`}
                         >
-                          <ConqueredIcon className="w-3.5 h-3.5" checked={isVisited} />
+                          <Star className={`w-3.5 h-3.5 ${personalScore100 !== null ? 'fill-current text-amber-500' : 'text-forest-400 dark:text-sand-400'}`} />
                           <span className="truncate">
-                            {isVisited
-                              ? (lang === 'EUS' ? 'Konkistatua' : 'Conquistado')
-                              : (lang === 'EUS' ? 'Egona naiz' : 'He estado')}
+                            {personalScore100 !== null
+                              ? `${personalScore100}/100`
+                              : (lang === 'EUS' ? 'Baloratu' : 'Valorar')}
                           </span>
                         </button>
 
