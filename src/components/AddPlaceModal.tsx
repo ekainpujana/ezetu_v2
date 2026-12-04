@@ -98,9 +98,14 @@ const CATEGORY_HELP: Record<Category, { hint: Record<LangCode, string>; desc: Re
 export function AddPlaceModal({ onClose, onCreated, withPhoto = false }: { onClose: () => void; onCreated: () => void; withPhoto?: boolean }) {
   const { t, lang, prefilledComarca, prefilledPlaceQuery, setPrefilledPlaceQuery, sharedPhotoFile, setSharedPhotoFile, saveUserReview, visitedSpotIds, toggleVisited, addUserPhoto, bumpSpotsRefresh, user } = useApp();
   const [step, setStep] = useState<1 | 2 | 3 | 4 | 5>(1);
-  const [query, setQuery] = useState('');
-  const [results, setResults] = useState<AutocompletePlace[]>([]);
-  const [broadResults, setBroadResults] = useState<BroadRegion[]>([]);
+  const initialQuery = prefilledPlaceQuery?.trim() ?? '';
+const [query, setQuery] = useState(initialQuery);
+const [results, setResults] = useState<AutocompletePlace[]>(() =>
+  initialQuery.length > 0 && initialQuery.length < 3 ? searchAutocomplete(initialQuery) : [],
+);
+const [broadResults, setBroadResults] = useState<BroadRegion[]>(() =>
+  initialQuery ? searchBroadRegions(initialQuery) : [],
+);
   const [selected, setSelected] = useState<AutocompletePlace | null>(null);
   const [selectedBroad, setSelectedBroad] = useState<BroadRegion | null>(null);
   const [category, setCategory] = useState<Category>('village');
