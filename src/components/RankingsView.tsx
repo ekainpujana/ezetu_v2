@@ -87,9 +87,6 @@ export function RankingsView({ refreshKey }: { refreshKey?: number }) {
   const visitedIds = visitedSpotIds;
   const savedIds = useMemo(() => new Set(savedSpotIds), [savedSpotIds]);
 
-  const getSpotRating = (s: Spot) => getOverride(s.id)?.rating ?? s.bayesian_rating;
-  const getSpotReviewsCount = (s: Spot) => getOverride(s.id)?.reviewsCount ?? s.ratings_count;
-
   useEffect(() => {
     if (!rankingsFilter) return;
     const rawC = (rankingsFilter as { continent?: string }).continent?.trim().toLowerCase();
