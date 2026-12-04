@@ -305,6 +305,10 @@ const [imageUrl, setImageUrl] = useState('');
           province: created.province ?? selected.region ?? selected.country,
           image: withPhoto && imageUrl ? imageUrl : created.cover_photo?.image_url,
           overall: overallRating,
+          photogenic: ratings.photogenic,
+          tranquility: ratings.tranquility,
+          accessibility: ratings.accessibility,
+          weightedScore: Math.round(weightedScore * 20),
           tip: tip.trim() || undefined,
           date: new Date().toISOString(),
         });
