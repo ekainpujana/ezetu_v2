@@ -139,6 +139,9 @@ useEffect(() => {
       {moderationOpen && <ModerationPanel />}
 
       {authOpen && <AuthModal onClose={() => setAuthOpen(false)} />}
+      {incomingShareFile && isAuthenticated && (
+  <ShareTargetModal file={incomingShareFile} onClose={() => setIncomingShareFile(null)} />
+)}
       <WelcomeBanner />
 
       <ToastOverlay />
