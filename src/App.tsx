@@ -1,4 +1,6 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { consumePendingSharedPhoto } from '@/lib/share-target';
+import { ShareTargetModal } from '@/components/ShareTargetModal';
 import { AppProvider, useApp } from '@/lib/app-context';
 import { Header } from '@/components/Header';
 import { BottomNav } from '@/components/BottomNav';
