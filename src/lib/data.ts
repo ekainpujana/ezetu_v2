@@ -437,6 +437,39 @@ const BROAD_REGIONS: BroadRegion[] = [
   },
 ];
 
+export async function reverseGeocodePlace(
+  lat: number,
+  lng: number,
+  lang: string,
+): Promise<AutocompletePlace | null> {
+  if (!GEOAPIFY_KEY || GEOAPIFY_KEY.startsWith('PON_AQUI')) return null;
+  try {
+    const apiLang = lang === 'EUS' ? 'eu' : lang.toLowerCase();
+    const url = `https://api.geoapify.com/v1/geocode/reverse?lat=${lat}&lon=${lng}&lang=${apiLang}&format=json&apiKey=${GEOAPIFY_KEY}`;
+    const res = await fetch(url);
+    if (!res.ok) return null;
+    const data = (await res.json()) as { results?: GeoapifyItem[] };
+    const item = data.results?.[0];
+    if (!item) return null;
+    const placeName = (item.village || item.town || item.city || item.name || item.address_line1 || '').trim();
+    if (!placeName) return null;
+    const cc = (item.country_code ?? '').toUpperCase();
+    return {
+      name: placeName,
+      country: item.country ?? '',
+      country_code: cc,
+      region: canonicalProvince(item.county || item.state || item.country || ''),
+      euskal_herria: detectEuskalProvince(item),
+      latitude: lat,
+      longitude: lng,
+      category_hint: guessCategoryHint(item, placeName),
+      place_id: item.place_id,
+    };
+  } catch {
+    return null;
+  }
+}
+
 export function searchBroadRegions(query: string): BroadRegion[] {
   const q = query.trim().toLowerCase();
   if (!q) return [];
