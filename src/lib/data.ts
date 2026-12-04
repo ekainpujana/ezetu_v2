@@ -28,6 +28,18 @@ async function getAuthUserId(): Promise<string | null> {
   return null;
 }
 
+async function requireLiveAuthUid(): Promise<string> {
+  let { data: { session } } = await supabase.auth.getSession();
+  if (!session) {
+    const refreshed = await supabase.auth.refreshSession().catch(() => null);
+    session = refreshed?.data?.session ?? null;
+  }
+  if (!session?.user?.id) {
+    throw new Error('Tu sesión ha caducado. Pulsa en tu avatar, cierra sesión y vuelve a entrar.');
+  }
+  return session.user.id;
+}
+
 export interface AutocompletePlace {
   name: string;
   country: string;
