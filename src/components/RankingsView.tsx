@@ -373,7 +373,18 @@ export function RankingsView({ refreshKey }: { refreshKey?: number }) {
               const isSaved = savedIds.has(s.id);
               const rank = idx + 1;
               const sc = getSpotScore(s);
-              const userVote = userReviews[s.id]?.overall;
+              const userRev = userReviews[s.id];
+              const ovVote = getOverride(s.id)?.userVote;
+              const personalScore100 = userRev
+                ? (userRev.weightedScore ?? Math.round(
+                    computeWeightedVote(
+                      userRev.overall,
+                      userRev.photogenic ?? ovVote?.photogenic ?? userRev.overall,
+                      userRev.tranquility ?? ovVote?.tranquility ?? userRev.overall,
+                      userRev.accessibility ?? ovVote?.accessibility ?? userRev.overall,
+                    ) * 20,
+                  ))
+                : null;
               const isLocked = !isAuthenticated && idx >= 3;
 
               return (
