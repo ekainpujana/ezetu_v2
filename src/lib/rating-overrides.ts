@@ -154,4 +154,3 @@ export function saveRatingOverride(input: SaveRatingInput): SpotRatingOverride {
   writeAll(map);
   return override;
 }
-}
