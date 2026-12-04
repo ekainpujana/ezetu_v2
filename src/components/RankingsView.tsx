@@ -371,10 +371,7 @@ export function RankingsView({ refreshKey }: { refreshKey?: number }) {
               const isVisited = visitedIds.has(s.id);
               const isSaved = savedIds.has(s.id);
               const rank = idx + 1;
-              const spotRating = getSpotRating(s);
-              const spotReviewsCount = getSpotReviewsCount(s);
-              // Escala sobre 10
-              const ratingOver10 = (spotRating * 2).toFixed(1);
+              const sc = getSpotScore(s);
               const userVote = userReviews[s.id]?.overall;
               const isLocked = !isAuthenticated && idx >= 3;
 
