@@ -459,7 +459,9 @@ export async function insertSpot(
 ): Promise<SpotWithRelations | null> {
   if (!hasSupabase) throw new Error('Supabase is not configured');
   const uid = await getAuthUserId();
-  const bayesian = +(ratings.overall ?? (ratings.photogenic + ratings.tranquility + ratings.accessibility) / 3).toFixed(1);
+  const bayesian = ratings.overall != null
+    ? +(ratings.overall * 0.4 + ratings.photogenic * 0.2 + ratings.tranquility * 0.2 + ratings.accessibility * 0.2).toFixed(2)
+    : +((ratings.photogenic + ratings.tranquility + ratings.accessibility) / 3).toFixed(2);
   const { canonicalName, translations } = await resolveSpotTranslations(place, place.name, activeLang);
   const prov = canonicalProvince(place.euskal_herria ?? place.region);
 
