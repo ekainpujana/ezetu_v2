@@ -625,7 +625,7 @@ const [sharedPhotoFile, setSharedPhotoFile] = useState<File | null>(null);
     mapLayer, setMapLayer,
     photographerOpen, setPhotographerOpen,
     theme, themeMode, setThemeMode, toggleTheme, lang, setLang, t,
-    tab, setTab, galleryMode, setGalleryMode, uploadOpen, setUploadOpen, addPlaceOpen, setAddPlaceOpen, addPlaceWithPhotoOpen, setAddPlaceWithPhotoOpen, contributeOpen, setContributeOpen, prefilledComarca, setPrefilledComarca, prefilledPlaceQuery, setPrefilledPlaceQuery, wishlistOpen, setWishlistOpen,
+    tab, setTab, galleryMode, setGalleryMode, uploadOpen, setUploadOpen, addPlaceOpen, setAddPlaceOpen, addPlaceWithPhotoOpen, setAddPlaceWithPhotoOpen, contributeOpen, setContributeOpen, prefilledComarca, setPrefilledComarca, prefilledPlaceQuery, setPrefilledPlaceQuery, sharedPhotoFile, setSharedPhotoFile, wishlistOpen, setWishlistOpen,
     focusedSpotId, setFocusedSpotId, focusedAreaBounds, setFocusedAreaBounds, spotsRefreshKey, bumpSpotsRefresh,
     lightboxPhotos, lightboxSpot, lightboxIndex, lightboxPhotoSpots, lightboxViewSpot, lightboxAwardLabels, openLightbox, closeLightbox,
     visitedSpotIds: user ? visitedSpotIds : EMPTY_SET,
