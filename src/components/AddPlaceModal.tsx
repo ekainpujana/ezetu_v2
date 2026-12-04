@@ -280,9 +280,15 @@ const [imageUrl, setImageUrl] = useState('');
         if (!visitedSpotIds.has(created.id)) {
           toggleVisited(created.id);
         }
+        const weightedScore = computeWeightedVote(
+          overallRating,
+          ratings.photogenic,
+          ratings.tranquility,
+          ratings.accessibility,
+        );
         saveRatingOverride({
           spotId: created.id,
-          baseRating: overallRating,
+          baseRating: weightedScore,
           baseCount: 1,
           basePhotogenic: ratings.photogenic,
           baseTranquility: ratings.tranquility,
