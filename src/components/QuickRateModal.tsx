@@ -162,13 +162,25 @@ export function QuickRateModal({ spot, onClose }: QuickRateModalProps) {
               <h3 className="font-700 text-base text-forest-800 dark:text-sand-100">
                 {lang === 'EUS' ? 'Dagoeneko baloratu duzu leku hau' : lang === 'PT' ? 'Já avaliaste este local' : 'Ya has valorado este lugar'}
               </h3>
-              <p className="text-xs text-forest-700/70 dark:text-sand-300/70 mt-1">
-                {lang === 'EUS'
-                  ? `Zure aurreko balorazioa: ${existingReview.overall} ⭐`
-                  : lang === 'PT'
-                  ? `A tua avaliação anterior: ${existingReview.overall} ⭐`
-                  : `Tu nota actual: ${existingReview.overall} ⭐`}
-              </p>
+              {(() => {
+                const current100 = existingReview.weightedScore ?? Math.round(
+                  computeWeightedVote(
+                    existingReview.overall,
+                    existingReview.photogenic ?? existingOverride?.userVote?.photogenic ?? existingReview.overall,
+                    existingReview.tranquility ?? existingOverride?.userVote?.tranquility ?? existingReview.overall,
+                    existingReview.accessibility ?? existingOverride?.userVote?.accessibility ?? existingReview.overall,
+                  ) * 20,
+                );
+                return (
+                  <p className="text-xs text-forest-700/70 dark:text-sand-300/70 mt-1">
+                    {lang === 'EUS'
+                      ? `Zure aurreko balorazioa: ${current100}/100 ⭐`
+                      : lang === 'PT'
+                      ? `A tua avaliação anterior: ${current100}/100 ⭐`
+                      : `Tu nota actual: ${current100}/100 ⭐`}
+                  </p>
+                );
+              })()}
               <p className="text-[11px] text-forest-700/50 dark:text-sand-300/50 mt-0.5">
                 {lang === 'EUS' ? 'Aldatu nahi duzu zure iritzia?' : lang === 'PT' ? 'Queres alterar a tua opinião?' : '¿Quieres modificar tu puntuación?'}
               </p>
