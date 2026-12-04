@@ -149,7 +149,7 @@ export function RankingsView({ refreshKey }: { refreshKey?: number }) {
     };
     return spots
       .filter((s) => byContinent(s) && byCat(s) && byCountry(s) && byProvince(s))
-      .sort((a, b) => getSpotRating(b) - getSpotRating(a));
+      .sort((a, b) => getSpotScore(b).sortScore - getSpotScore(a).sortScore);
   }, [spots, continent, country, province, categoryFilter, isEus]);
 
   // Cuántos lugares de esta lista ha conquistado el usuario
