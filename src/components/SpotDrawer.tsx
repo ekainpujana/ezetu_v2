@@ -10,7 +10,7 @@ import { formatLikes, categoryColor, localizedSpotName, getLocalizedCountry } fr
 import { useAutoTranslatedText, AutoTranslatedText } from '@/lib/auto-translate';
 import { pickNearbySpots } from '@/lib/geo';
 import { criterionName, criterionTooltip, generalQuestion, type CriterionIndex } from '@/lib/ratings-i18n';
-import { getOverride, saveRatingOverride, type SpotRatingOverride } from '@/lib/rating-overrides';
+import { getOverride, saveRatingOverride, computeWeightedVote, type SpotRatingOverride } from '@/lib/rating-overrides';
 import { calculateEzetuScore } from '@/lib/scoring';
 import { Ikurrina } from './Ikurrina';
 import { ProtectedPhoto } from './ProtectedPhoto';
