@@ -490,7 +490,16 @@ export function PassportView({ refreshKey }: { refreshKey?: number }) {
                         <div className="min-w-0 flex-1">
                           <p className="font-700 text-forest-800 dark:text-sand-100">{r.spotName}</p>
                           <p className="text-xs text-forest-700/60 dark:text-sand-300/60 mt-0.5">{r.province}</p>
-                          <p className="text-sm text-amber-600 dark:text-amber-400 mt-1.5 font-700">⭐ {r.overall.toFixed(1)} / 5</p>
+                          <p className="text-sm text-amber-600 dark:text-amber-400 mt-1.5 font-700">
+                            ⭐ {r.weightedScore ?? Math.round(
+                              computeWeightedVote(
+                                r.overall,
+                                r.photogenic ?? getOverride(r.spotId)?.userVote?.photogenic ?? r.overall,
+                                r.tranquility ?? getOverride(r.spotId)?.userVote?.tranquility ?? r.overall,
+                                r.accessibility ?? getOverride(r.spotId)?.userVote?.accessibility ?? r.overall,
+                              ) * 20,
+                            )} / 100
+                          </p>
                           {r.tip && <p className="text-sm text-forest-700/80 dark:text-sand-300/80 mt-2">“{r.tip}”</p>}
                         </div>
                         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0 sm:self-center">
