@@ -6,6 +6,7 @@ import { useSpots } from '@/lib/data';
 import { geoLabel } from '@/lib/geo';
 import { categoryColor, basqueName, getLocalizedCountry } from '@/lib/utils';
 import { getSpotScore } from '@/lib/scoring';
+import { getOverride, computeWeightedVote } from '@/lib/rating-overrides';
 import { Ikurrina } from './Ikurrina';
 import { ProtectedPhoto } from './ProtectedPhoto';
 import { PlaceBreadcrumb } from './PlaceBreadcrumb';
