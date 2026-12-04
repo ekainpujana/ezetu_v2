@@ -85,6 +85,7 @@ export interface SaveRatingInput {
   tranquility: number;
   accessibility: number;
   isFirstVote: boolean;
+  previousVote?: UserVote | null;
 }
 
 export function saveRatingOverride(input: SaveRatingInput): SpotRatingOverride {
@@ -117,32 +118,44 @@ export function saveRatingOverride(input: SaveRatingInput): SpotRatingOverride {
     return override;
   }
 
-  // Editing — use existing override's count (not base) because the user's
-  // vote is already baked into the stored averages.
   const count = existing?.reviewsCount ?? Math.max(1, input.baseCount);
+
+  // Si solo hay 1 voto (el tuyo), la media exacta es directamente tu nuevo voto ponderado
+  if (count <= 1) {
+    const override: SpotRatingOverride = {
+      rating: newComposite,
+      reviewsCount: 1,
+      photogenic: input.photogenic,
+      tranquility: input.tranquility,
+      accessibility: input.accessibility,
+      userVote: {
+        overall: input.overall,
+        photogenic: input.photogenic,
+        tranquility: input.tranquility,
+        accessibility: input.accessibility,
+      },
+    };
+    map[input.spotId] = override;
+    writeAll(map);
+    return override;
+  }
+
   const prevRating = existing?.rating ?? input.baseRating;
   const prevPhotogenic = existing?.photogenic ?? input.basePhotogenic;
   const prevTranquility = existing?.tranquility ?? input.baseTranquility;
   const prevAccessibility = existing?.accessibility ?? input.baseAccessibility;
-  const oldVote = existing?.userVote ?? {
-    overall: input.overall,
-    photogenic: input.photogenic,
-    tranquility: input.tranquility,
-    accessibility: input.accessibility,
-  };
-  const oldComposite = computeWeightedVote(
-    oldVote.overall,
-    oldVote.photogenic,
-    oldVote.tranquility,
-    oldVote.accessibility,
-  );
+  const oldVote = existing?.userVote ?? input.previousVote;
+
+  const oldComposite = oldVote
+    ? computeWeightedVote(oldVote.overall, oldVote.photogenic, oldVote.tranquility, oldVote.accessibility)
+    : newComposite;
 
   const override: SpotRatingOverride = {
-    rating: calcEdit(prevRating, count, oldComposite, newComposite),
+    rating: oldVote ? calcEdit(prevRating, count, oldComposite, newComposite) : prevRating,
     reviewsCount: count,
-    photogenic: calcEdit(prevPhotogenic, count, oldVote.photogenic, input.photogenic),
-    tranquility: calcEdit(prevTranquility, count, oldVote.tranquility, input.tranquility),
-    accessibility: calcEdit(prevAccessibility, count, oldVote.accessibility, input.accessibility),
+    photogenic: oldVote ? calcEdit(prevPhotogenic, count, oldVote.photogenic, input.photogenic) : prevPhotogenic,
+    tranquility: oldVote ? calcEdit(prevTranquility, count, oldVote.tranquility, input.tranquility) : prevTranquility,
+    accessibility: oldVote ? calcEdit(prevAccessibility, count, oldVote.accessibility, input.accessibility) : prevAccessibility,
     userVote: {
       overall: input.overall,
       photogenic: input.photogenic,
