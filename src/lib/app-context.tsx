@@ -81,6 +81,8 @@ interface AppCtx {
   setPrefilledComarca: (v: string | null) => void;
   prefilledPlaceQuery: string | null;
   setPrefilledPlaceQuery: (q: string | null) => void;
+sharedPhotoFile: File | null;
+setSharedPhotoFile: (f: File | null) => void;
   wishlistOpen: boolean;
   setWishlistOpen: (v: boolean) => void;
   focusedSpotId: string | null;
