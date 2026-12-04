@@ -131,8 +131,9 @@ export function VisitedRankingBlock({ t, items, onViewOnMap }: VisitedRankingBlo
                   {t('viewOnMapBtn')}
                 </button>
               </div>
-            </li>
-          ))}
+           </li>
+            );
+          })}
         </ul>
       )}
     </section>
