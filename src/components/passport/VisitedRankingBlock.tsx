@@ -115,9 +115,13 @@ export function VisitedRankingBlock({ t, items, onViewOnMap }: VisitedRankingBlo
               <div className="flex-1 min-w-0 flex flex-col">
                 <h3 className="font-600 text-sm text-forest-800 dark:text-sand-100 truncate">{item.name}</h3>
                 <p className="text-xs text-forest-700/60 dark:text-sand-300/60 truncate">{item.place}</p>
-                <p className="mt-1 inline-flex items-center gap-1 text-xs font-600 text-terracotta-600 dark:text-terracotta-300">
-                  <Star className="w-3 h-3 fill-current" />
-                  {(getOverride(item.spot.id)?.rating ?? item.spot.bayesian_rating).toFixed(1)}
+                <p className="mt-1 inline-flex items-center gap-1 text-xs font-700 text-terracotta-600 dark:text-terracotta-300">
+                  <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
+                  {sc.displayScore !== null ? (
+                    <span>{sc.displayScore}<span className="text-[10px] font-600 opacity-60">/100</span></span>
+                  ) : (
+                    <span>—</span>
+                  )}
                 </p>
                 <button
                   onClick={() => onViewOnMap(item.spot)}
