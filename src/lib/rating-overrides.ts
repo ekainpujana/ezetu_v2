@@ -64,6 +64,15 @@ function calcEdit(prevAvg: number, count: number, oldVal: number, newVal: number
   return Number((((prevAvg * count) - oldVal + newVal) / count).toFixed(2));
 }
 
+export function computeWeightedVote(
+  overall: number,
+  c1: number,
+  c2: number,
+  c3: number,
+): number {
+  return Number((overall * 0.4 + c1 * 0.2 + c2 * 0.2 + c3 * 0.2).toFixed(2));
+}
+
 export interface SaveRatingInput {
   spotId: string;
   baseRating: number;
@@ -81,11 +90,17 @@ export interface SaveRatingInput {
 export function saveRatingOverride(input: SaveRatingInput): SpotRatingOverride {
   const map = readAll();
   const existing = map[input.spotId];
+  const newComposite = computeWeightedVote(
+    input.overall,
+    input.photogenic,
+    input.tranquility,
+    input.accessibility,
+  );
 
   if (input.isFirstVote) {
     const N = input.baseCount;
     const override: SpotRatingOverride = {
-      rating: calcNew(input.baseRating, N, input.overall),
+      rating: calcNew(input.baseRating, N, newComposite),
       reviewsCount: N + 1,
       photogenic: calcNew(input.basePhotogenic, N, input.photogenic),
       tranquility: calcNew(input.baseTranquility, N, input.tranquility),
@@ -115,9 +130,15 @@ export function saveRatingOverride(input: SaveRatingInput): SpotRatingOverride {
     tranquility: input.tranquility,
     accessibility: input.accessibility,
   };
+  const oldComposite = computeWeightedVote(
+    oldVote.overall,
+    oldVote.photogenic,
+    oldVote.tranquility,
+    oldVote.accessibility,
+  );
 
   const override: SpotRatingOverride = {
-    rating: calcEdit(prevRating, count, oldVote.overall, input.overall),
+    rating: calcEdit(prevRating, count, oldComposite, newComposite),
     reviewsCount: count,
     photogenic: calcEdit(prevPhotogenic, count, oldVote.photogenic, input.photogenic),
     tranquility: calcEdit(prevTranquility, count, oldVote.tranquility, input.tranquility),
@@ -132,4 +153,5 @@ export function saveRatingOverride(input: SaveRatingInput): SpotRatingOverride {
   map[input.spotId] = override;
   writeAll(map);
   return override;
+}
 }
