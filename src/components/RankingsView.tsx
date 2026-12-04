@@ -549,7 +549,7 @@ export function RankingsView({ refreshKey }: { refreshKey?: number }) {
                           <Star className={`w-3.5 h-3.5 ${userVote ? 'fill-current text-amber-500' : 'text-forest-400 dark:text-sand-400'}`} />
                           <span className="truncate">
                             {userVote
-                              ? `★ ${(userVote * 2).toFixed(1)}`
+                              ? `★ ${userVote}/5`
                               : (lang === 'EUS' ? 'Baloratu' : 'Valorar')}
                           </span>
                         </button>
