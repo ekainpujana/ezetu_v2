@@ -70,6 +70,21 @@ function Shell() {
     document.addEventListener('contextmenu', handleContextMenu);
     return () => document.removeEventListener('contextmenu', handleContextMenu);
   }, []);
+  const [incomingShareFile, setIncomingShareFile] = useState<File | null>(null);
+
+useEffect(() => {
+  let alive = true;
+  const params = new URLSearchParams(window.location.search);
+  if (params.has('shared')) {
+    window.history.replaceState({}, '', window.location.pathname);
+  }
+  consumePendingSharedPhoto().then((file) => {
+    if (!alive || !file) return;
+    setIncomingShareFile(file);
+    if (!isAuthenticated) setAuthOpen(true);
+  });
+  return () => { alive = false; };
+}, []);
 
   return (
     <div className="min-h-screen bg-sand-50 dark:bg-slate2-950 text-forest-900 dark:text-sand-100">
