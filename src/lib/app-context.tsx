@@ -675,6 +675,7 @@ export function useApp(): AppCtx {
     contributeOpen: false, setContributeOpen: noop as AppCtx['setContributeOpen'],
     prefilledComarca: null, setPrefilledComarca: noop as AppCtx['setPrefilledComarca'],
     prefilledPlaceQuery: null, setPrefilledPlaceQuery: noop as AppCtx['setPrefilledPlaceQuery'],
+sharedPhotoFile: null, setSharedPhotoFile: noop as AppCtx['setSharedPhotoFile'],
     wishlistOpen: false, setWishlistOpen: noop as AppCtx['setWishlistOpen'],
     focusedSpotId: null, setFocusedSpotId: noop as AppCtx['setFocusedSpotId'],
     focusedAreaBounds: null, setFocusedAreaBounds: noop as AppCtx['setFocusedAreaBounds'],
