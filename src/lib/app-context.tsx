@@ -578,6 +578,9 @@ const [sharedPhotoFile, setSharedPhotoFile] = useState<File | null>(null);
           email: u.email ?? '',
           name: (u.user_metadata?.name as string) || u.email?.split('@')[0] || 'Explorer',
         });
+      } else if (event === 'SIGNED_OUT' || (event === 'INITIAL_SESSION' && !session?.user)) {
+        try { localStorage.removeItem(USER_KEY); } catch { /* ignore */ }
+        setUser(null);
       }
     });
     return () => { subscription.unsubscribe(); };
