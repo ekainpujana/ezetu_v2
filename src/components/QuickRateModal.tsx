@@ -26,9 +26,9 @@ export function QuickRateModal({ spot, onClose }: QuickRateModalProps) {
   const [overall, setOverall] = useState<number>(existingReview?.overall ?? existingOverride?.userVote?.overall ?? 0);
   const [hoverOverall, setHoverOverall] = useState<number>(0);
   const [subRatings, setSubRatings] = useState({
-    photogenic: existingOverride?.userVote?.photogenic ?? 0,
-    tranquility: existingOverride?.userVote?.tranquility ?? 0,
-    accessibility: existingOverride?.userVote?.accessibility ?? 0,
+    photogenic: existingOverride?.userVote?.photogenic ?? existingReview?.photogenic ?? 0,
+    tranquility: existingOverride?.userVote?.tranquility ?? existingReview?.tranquility ?? 0,
+    accessibility: existingOverride?.userVote?.accessibility ?? existingReview?.accessibility ?? 0,
   });
   const [openTip, setOpenTip] = useState<number | null>(null);
 
