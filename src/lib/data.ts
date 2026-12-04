@@ -503,7 +503,7 @@ export async function insertSpot(
   activeLang?: string,
 ): Promise<SpotWithRelations | null> {
   if (!hasSupabase) throw new Error('Supabase is not configured');
-  const uid = await getAuthUserId();
+  const uid = await requireLiveAuthUid();
   const bayesian = ratings.overall != null
     ? +(ratings.overall * 0.4 + ratings.photogenic * 0.2 + ratings.tranquility * 0.2 + ratings.accessibility * 0.2).toFixed(2)
     : +((ratings.photogenic + ratings.tranquility + ratings.accessibility) / 3).toFixed(2);
