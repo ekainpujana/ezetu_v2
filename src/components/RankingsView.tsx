@@ -455,14 +455,18 @@ export function RankingsView({ refreshKey }: { refreshKey?: number }) {
                           </div>
                         </div>
 
-                        {/* Puntuación sobre 10 con decimal real */}
-                        <div className="flex items-center gap-2 mt-1.5 text-[11px]">
-                          <span className="flex items-center gap-1 font-bold text-amber-600 dark:text-amber-400">
+                        {/* Puntuación unificada sobre 100 */}
+                        <div className="flex items-center gap-1.5 mt-1.5 text-[11px]">
+                          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-amber-500/10 text-forest-800 dark:text-white font-700">
                             <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-                            {ratingOver10}
+                            {sc.displayScore !== null ? (
+                              <span>{sc.displayScore}<span className="text-[10px] font-600 opacity-60">/100</span></span>
+                            ) : (
+                              <span>—</span>
+                            )}
                           </span>
                           <span className="text-forest-700/50 dark:text-sand-300/50">
-                            · {spotReviewsCount} {
+                            · {sc.reviewsCount} {
                               isEus ? 'balorazio' :
                               lang === 'EN' ? 'ratings' :
                               lang === 'FR' ? 'évaluations' :
