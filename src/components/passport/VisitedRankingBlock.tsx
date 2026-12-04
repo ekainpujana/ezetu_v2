@@ -83,7 +83,9 @@ export function VisitedRankingBlock({ t, items, onViewOnMap }: VisitedRankingBlo
         <p className="text-sm text-forest-700/60 dark:text-sand-300/60 py-8 text-center">{t('noMatches')}</p>
       ) : (
         <ul className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
-          {visible.map((item) => (
+          {visible.map((item) => {
+            const sc = getSpotScore(item.spot);
+            return (
             <li
               key={item.spot.id}
               className="flex gap-3 p-3 rounded-2xl bg-white dark:bg-slate2-850 border border-forest-100 dark:border-slate2-800 hover:border-forest-300 dark:hover:border-slate2-700 hover:shadow-soft transition-all"
