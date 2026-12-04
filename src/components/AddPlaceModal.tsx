@@ -115,6 +115,10 @@ const [broadResults, setBroadResults] = useState<BroadRegion[]>(() =>
   const [tip, setTip] = useState('');
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
 const [imageUrl, setImageUrl] = useState('');
+  useEffect(() => {
+  if (!sharedPhotoFile || !withPhoto) return;
+  onFile(sharedPhotoFile);
+}, []);
   const [exifData, setExifData] = useState<{ camera_model?: string; lens?: string; aperture?: string; shutter_speed?: string; iso?: number } | null>(null);
   const [pledge, setPledge] = useState(false);
   const [dragOver, setDragOver] = useState(false);
