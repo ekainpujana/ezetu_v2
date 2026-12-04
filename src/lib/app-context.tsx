@@ -219,6 +219,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [contributeOpen, setContributeOpen] = useState(false);
   const [prefilledComarca, setPrefilledComarca] = useState<string | null>(null);
   const [prefilledPlaceQuery, setPrefilledPlaceQuery] = useState<string | null>(null);
+const [sharedPhotoFile, setSharedPhotoFile] = useState<File | null>(null);
   const [wishlistOpen, setWishlistOpen] = useState(false);
   const [focusedSpotId, setFocusedSpotId] = useState<string | null>(null);
   const [focusedAreaBounds, setFocusedAreaBounds] = useState<[[number, number], [number, number]] | null>(null);
