@@ -115,6 +115,7 @@ export function SpotDrawer({ spot, allSpots, onClose, onVisitedChange, onWishlis
       tranquility: ratings.tranquility,
       accessibility: ratings.accessibility,
       isFirstVote: wasNew,
+      previousVote: savedRatings,
     });
     setOverride(result);
     setSavedRatings({ ...ratings, overall: overallRating });
