@@ -119,12 +119,19 @@ export function SpotDrawer({ spot, allSpots, onClose, onVisitedChange, onWishlis
     });
     setOverride(result);
     setSavedRatings({ ...ratings, overall: overallRating });
+    const weightedScore = Math.round(
+      computeWeightedVote(overallRating, ratings.photogenic, ratings.tranquility, ratings.accessibility) * 20,
+    );
     saveUserReview({
       spotId: spot.id,
       spotName: localizedSpotName(spot, lang),
       province: spot.province ?? getLocalizedCountry(spot, lang).name,
       image: photos[0]?.image_url,
       overall: overallRating,
+      photogenic: ratings.photogenic,
+      tranquility: ratings.tranquility,
+      accessibility: ratings.accessibility,
+      weightedScore,
       date: new Date().toISOString(),
     });
     bumpSpotsRefresh();
