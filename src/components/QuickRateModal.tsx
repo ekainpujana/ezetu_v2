@@ -58,6 +58,16 @@ export function QuickRateModal({ spot, onClose }: QuickRateModalProps) {
       tranquility: tVal,
       accessibility: aVal,
       isFirstVote: isFirstTime,
+      previousVote: existingOverride?.userVote ?? (
+        existingReview
+          ? {
+              overall: existingReview.overall,
+              photogenic: existingReview.overall,
+              tranquility: existingReview.overall,
+              accessibility: existingReview.overall,
+            }
+          : null
+      ),
     });
 
     // 2. Guardar en Supabase por user_id para sincronizar entre dispositivos
