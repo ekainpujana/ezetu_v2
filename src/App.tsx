@@ -55,7 +55,7 @@ function Shell() {
     spotsRefreshKey, bumpSpotsRefresh,
     photographerOpen, setPhotographerOpen,
     lightboxPhotos, lightboxSpot, lightboxIndex, lightboxPhotoSpots, lightboxViewSpot, lightboxAwardLabels, closeLightbox,
-    visitedSpotIds, toggleVisited, lang, isAuthenticated, setAuthOpen,
+    visitedSpotIds, toggleVisited, lang, isAuthenticated,
     moderationOpen, setModerationOpen,
     authOpen, setAuthOpen,
   } = useApp();
