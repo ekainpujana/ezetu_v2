@@ -63,6 +63,10 @@ interface ReviewedSpot {
   province: string;
   image?: string;
   overall: number;
+  photogenic?: number;
+  tranquility?: number;
+  accessibility?: number;
+  weightedScore?: number;
   tip?: string;
   date: string;
 }
