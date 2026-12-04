@@ -373,6 +373,7 @@ export function RankingsView({ refreshKey }: { refreshKey?: number }) {
               const isSaved = savedIds.has(s.id);
               const rank = idx + 1;
               const sc = getSpotScore(s);
+              const userVote = userReviews[s.id]?.overall;
               const userRev = userReviews[s.id];
               const ovVote = getOverride(s.id)?.userVote;
               const personalScore100 = userRev
@@ -384,7 +385,7 @@ export function RankingsView({ refreshKey }: { refreshKey?: number }) {
                       userRev.accessibility ?? ovVote?.accessibility ?? userRev.overall,
                     ) * 20,
                   ))
-                : null;
+                : (userVote ? Math.round(userVote * 20) : null);
               const isLocked = !isAuthenticated && idx >= 3;
 
               return (
