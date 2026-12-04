@@ -4,7 +4,7 @@ import { CategoryIcon } from '../CategoryIcon';
 import { useApp } from '@/lib/app-context';
 import { fetchSpotGalleryPhotos } from '@/lib/data';
 import { type PassportT } from '@/lib/passport-strings';
-import { getOverride } from '@/lib/rating-overrides';
+import { getSpotScore } from '@/lib/scoring';
 import type { Category, Spot, SpotWithPhoto } from '@/lib/types';
 
 export interface RankedSpotItem {
