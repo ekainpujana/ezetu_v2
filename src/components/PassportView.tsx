@@ -5,6 +5,7 @@ import { useSpots, fetchPhotos, fetchPhotosByAuthor, fetchMyPhotos, fetchMyPione
 import { supabase, hasSupabase } from '@/lib/supabase';
 import { geoLabel } from '@/lib/geo';
 import { getSpotScore } from '@/lib/scoring';
+import { getOverride, computeWeightedVote } from '@/lib/rating-overrides';
 import { localizedSpotName, getLocalizedCountry } from '@/lib/utils';
 import { computeXp, levelProgress, mergeEarnedTiers, type RetoId } from '@/lib/passport-progress';
 import { buildConquest } from '@/lib/passport-conquest';
