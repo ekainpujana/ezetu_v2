@@ -307,12 +307,12 @@ export function QuickRateModal({ spot, onClose }: QuickRateModalProps) {
             {/* Botón de Guardar */}
             <button
               type="button"
-              disabled={overall < 1}
+              disabled={overall < 1 || saving}
               onClick={handleSave}
               className="w-full py-3 px-4 rounded-xl bg-forest-600 hover:bg-forest-700 disabled:opacity-40 disabled:cursor-not-allowed text-white font-700 text-sm shadow-soft flex items-center justify-center gap-2 transition-all active:scale-[0.99]"
             >
               <Check className="w-4 h-4" />
-              <span>{t('saveRating')}</span>
+              <span>{saving ? '...' : t('saveRating')}</span>
             </button>
           </div>
         )}
