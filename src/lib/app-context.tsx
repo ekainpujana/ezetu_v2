@@ -293,6 +293,7 @@ const [sharedPhotoFile, setSharedPhotoFile] = useState<File | null>(null);
     fetchMyRatings()
       .then((rows) => {
         if (!alive) return;
+        if (rows.length === 0) return;
         const next: Record<string, UserReview> = {};
         for (const r of rows) {
           const sp = r.spot;
@@ -301,19 +302,15 @@ const [sharedPhotoFile, setSharedPhotoFile] = useState<File | null>(null);
             ? [...cp].sort((a, b) => b.likes - a.likes)[0]
             : cp ?? undefined;
           const overallVal = r.overall ?? Math.round((r.photogenic + r.tranquility + r.accessibility) / 3);
-          const weightedScore = Math.round(
-            computeWeightedVote(overallVal, r.photogenic, r.tranquility, r.accessibility) * 20,
-          );
           next[r.spot_id] = {
             spotId: r.spot_id,
-            spotName: sp ? (lang === 'EUS' && sp.euskal_herria ? basqueName(sp.id, sp.name) : sp.name) : r.spot_id,
-            province: sp ? (sp.province ?? getLocalizedCountry(sp, lang).name) : '',
+            spotName: sp ? localizedSpotName(sp, lang) : r.spot_id,
+            province: sp ? (sp.province ? geoLabel(sp.province, lang) : getLocalizedCountry(sp, lang).name) : '',
             image: cover?.image_url,
             overall: overallVal,
             photogenic: r.photogenic,
             tranquility: r.tranquility,
             accessibility: r.accessibility,
-            weightedScore,
             date: r.created_at ?? new Date().toISOString(),
           };
         }
