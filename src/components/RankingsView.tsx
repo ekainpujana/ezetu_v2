@@ -562,7 +562,7 @@ export function RankingsView({ refreshKey }: { refreshKey?: number }) {
                           <Star className={`w-3.5 h-3.5 ${personalScore100 !== null ? 'fill-current text-amber-500' : 'text-forest-400 dark:text-sand-400'}`} />
                           <span className="truncate">
                             {personalScore100 !== null
-                              ? `★ ${personalScore100}/100`
+                              ? `${personalScore100}/100`
                               : (lang === 'EUS' ? 'Baloratu' : 'Valorar')}
                           </span>
                         </button>
