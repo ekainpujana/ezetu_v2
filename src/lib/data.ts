@@ -1023,15 +1023,36 @@ export interface MyRatingWithSpot extends RatingRow {
 
 export async function fetchMyRatings(): Promise<MyRatingWithSpot[]> {
   if (!hasSupabase) return [];
-  const uid = await getAuthUserId();
+  let uid: string | null = null;
+  try {
+    const { data: authData } = await supabase.auth.getSession();
+    uid = authData.session?.user?.id ?? null;
+  } catch { /* ignore */ }
   if (!uid) return [];
+
   const { data, error } = await supabase
     .from('ratings')
-    .select('*, spot:spots(*, cover_photo:photos!photos_spot_id_fkey(*))')
+    .select('*')
     .eq('user_id', uid)
     .order('created_at', { ascending: false });
   if (error) throw error;
-  return (data ?? []) as MyRatingWithSpot[];
+
+  const rows = (data ?? []) as MyRatingWithSpot[];
+  if (rows.length === 0) return [];
+
+  try {
+    const spotIds = [...new Set(rows.map((r) => r.spot_id))];
+    const { data: spotsData } = await supabase
+      .from('spots')
+      .select('*, cover_photo:photos!photos_spot_id_fkey(*)')
+      .in('id', spotIds);
+    const byId = new Map(
+      ((spotsData ?? []) as (Spot & { cover_photo?: Photo | Photo[] | null })[]).map((sp) => [sp.id, sp]),
+    );
+    return rows.map((r) => ({ ...r, spot: byId.get(r.spot_id) ?? null }));
+  } catch {
+    return rows;
+  }
 }
 
 export async function upsertRating(spotId: string, photogenic: number, tranquility: number, accessibility: number, overall: number | null): Promise<void> {
