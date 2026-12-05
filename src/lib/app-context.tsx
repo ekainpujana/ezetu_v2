@@ -314,8 +314,18 @@ const [sharedPhotoFile, setSharedPhotoFile] = useState<File | null>(null);
             date: r.created_at ?? new Date().toISOString(),
           };
         }
-        setUserReviews(next);
-        try { localStorage.setItem(USER_REVIEWS_KEY, JSON.stringify(next)); } catch { /* ignore */ }
+        setUserReviews((prev) => {
+          const merged: Record<string, UserReview> = { ...next };
+          const now = Date.now();
+          for (const [id, rev] of Object.entries(prev)) {
+            const ageMs = now - Date.parse(rev.date || '');
+            if (Number.isFinite(ageMs) && ageMs < 30000) {
+              merged[id] = rev;
+            }
+          }
+          try { localStorage.setItem(USER_REVIEWS_KEY, JSON.stringify(merged)); } catch { /* ignore */ }
+          return merged;
+        });
       })
       .catch(() => {});
 
