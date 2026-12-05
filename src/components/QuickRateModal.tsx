@@ -31,12 +31,14 @@ export function QuickRateModal({ spot, onClose }: QuickRateModalProps) {
     accessibility: existingOverride?.userVote?.accessibility ?? existingReview?.accessibility ?? 0,
   });
   const [openTip, setOpenTip] = useState<number | null>(null);
+  const [saving, setSaving] = useState(false);
 
   const displayName = localizedSpotName(spot, lang);
   const cc = categoryColor(spot.category);
 
-  const handleSave = () => {
-    if (overall < 1) return;
+  const handleSave = async () => {
+    if (overall < 1 || saving) return;
+    setSaving(true);
 
     const isFirstTime = !existingReview && !existingOverride;
     const baseCount = spot.ratings_count || 0;
@@ -62,18 +64,15 @@ export function QuickRateModal({ spot, onClose }: QuickRateModalProps) {
         existingReview
           ? {
               overall: existingReview.overall,
-              photogenic: existingReview.overall,
-              tranquility: existingReview.overall,
-              accessibility: existingReview.overall,
+              photogenic: existingReview.photogenic ?? existingReview.overall,
+              tranquility: existingReview.tranquility ?? existingReview.overall,
+              accessibility: existingReview.accessibility ?? existingReview.overall,
             }
           : null
       ),
     });
 
-    // 2. Guardar en Supabase por user_id para sincronizar entre dispositivos
-    upsertRating(spot.id, pVal, tVal, aVal, overall).catch(() => {});
-
-    // 3. Guardar en las reseñas de usuario con puntuación ponderada /100
+    // 2. Guardar en las reseñas de usuario con puntuación ponderada /100
     const weightedScore = Math.round(computeWeightedVote(overall, pVal, tVal, aVal) * 20);
     saveUserReview({
       spotId: spot.id,
@@ -88,8 +87,14 @@ export function QuickRateModal({ spot, onClose }: QuickRateModalProps) {
       date: new Date().toISOString(),
     });
 
-    // 3. Forzar refresco visual
+    // 3. Esperar a que Supabase guarde el voto ANTES de refrescar
+    try {
+      await upsertRating(spot.id, pVal, tVal, aVal, overall);
+    } catch { /* fallback local ya guardado */ }
+
+    // 4. Forzar refresco visual ya con el voto en la nube
     bumpSpotsRefresh();
+    setSaving(false);
 
     // 4. Notificación honesta de puntos ganados
     if (isFirstTime) {
