@@ -95,7 +95,7 @@ const CATEGORY_HELP: Record<Category, { hint: Record<LangCode, string>; desc: Re
 };
 
 export function AddPlaceModal({ onClose, onCreated, withPhoto = false }: { onClose: () => void; onCreated: () => void; withPhoto?: boolean }) {
-  const { t, lang, prefilledComarca, prefilledPlaceQuery, setPrefilledPlaceQuery, sharedPhotoFile, setSharedPhotoFile, saveUserReview, visitedSpotIds, toggleVisited, addUserPhoto, bumpSpotsRefresh, user } = useApp();
+ const { t, lang, prefilledComarca, prefilledPlaceQuery, setPrefilledPlaceQuery, sharedPhotoFile, setSharedPhotoFile, saveUserReview, visitedSpotIds, toggleVisited, addUserPhoto, addPioneerSpotId, bumpSpotsRefresh, user } = useApp();
   const [step, setStep] = useState<1 | 2 | 3 | 4 | 5>(1);
   const initialQuery = prefilledPlaceQuery?.trim() ?? '';
 const [query, setQuery] = useState(initialQuery);
