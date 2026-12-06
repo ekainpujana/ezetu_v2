@@ -75,7 +75,7 @@ export function PassportView({ refreshKey }: { refreshKey?: number }) {
   const {
     lang, setTab, setFocusedSpotId, setMapLayer, visitedSpotIds, openLightbox, setPhotographerOpen,
     likedPhotoIds, toggleLikedPhoto, userReviews, userPhotos: ctxUserPhotos, userTips, user, spotsRefreshKey,
-    deletedPhotoIds, deletedTipIds,
+    deletedPhotoIds, deletedTipIds, xp: ctxXp, xpProgress: ctxProgress, pioneerSpotIds: ctxPioneerIds,
   } = useApp();
   const effectiveRefresh = refreshKey ?? spotsRefreshKey;
   const [ratingSpot, setRatingSpot] = useState<Spot | null>(null);
