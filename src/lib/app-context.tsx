@@ -259,6 +259,9 @@ const [sharedPhotoFile, setSharedPhotoFile] = useState<File | null>(null);
   });
   const [authOpen, setAuthOpen] = useState(false);
 
+  const t = useMemo(() => makeT(lang), [lang]);
+  const bumpSpotsRefresh = useCallback(() => setSpotsRefreshKey((k) => k + 1), []);
+
   // Hidratar datos del usuario desde Supabase al iniciar sesión
   useEffect(() => {
     if (!hasSupabase || !user?.id) return;
@@ -339,10 +342,14 @@ const [sharedPhotoFile, setSharedPhotoFile] = useState<File | null>(null);
     return () => { alive = false; };
   }, [user?.id, lang, spotsRefreshKey]);
 
-  // Refresco automático en vivo al volver a la app o encender el móvil
+  // Refresco automático en vivo al volver a la app o encender el móvil (máx. cada 8 s)
   useEffect(() => {
+    let lastAuto = 0;
     const onFocusOrVisible = () => {
       if (document.visibilityState === 'visible' && user?.id) {
+        const now = Date.now();
+        if (now - lastAuto < 8000) return;
+        lastAuto = now;
         bumpSpotsRefresh();
       }
     };
@@ -353,9 +360,6 @@ const [sharedPhotoFile, setSharedPhotoFile] = useState<File | null>(null);
       window.removeEventListener('focus', onFocusOrVisible);
     };
   }, [user?.id, bumpSpotsRefresh]);
-
-  const t = useMemo(() => makeT(lang), [lang]);
-  const bumpSpotsRefresh = useCallback(() => setSpotsRefreshKey((k) => k + 1), []);
 
   const openLightbox = useCallback((photos: Photo[], spot: Spot | null, index: number, opts?: { photoSpots?: Record<string, Spot>; onViewSpot?: (spot: Spot) => void; awardLabels?: Record<string, string> }) => {
     setLightboxPhotos(photos); setLightboxSpot(spot); setLightboxIndex(index);
