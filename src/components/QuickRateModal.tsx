@@ -47,30 +47,6 @@ export function QuickRateModal({ spot, onClose }: QuickRateModalProps) {
     const tVal = subRatings.tranquility || overall;
     const aVal = subRatings.accessibility || overall;
 
-    // 1. Guardar en memoria de overrides (actualiza ranking y mapa en tiempo real)
-    saveRatingOverride({
-      spotId: spot.id,
-      baseRating,
-      baseCount,
-      basePhotogenic: baseRating,
-      baseTranquility: baseRating,
-      baseAccessibility: baseRating,
-      overall,
-      photogenic: pVal,
-      tranquility: tVal,
-      accessibility: aVal,
-      isFirstVote: isFirstTime,
-      previousVote: existingOverride?.userVote ?? (
-        existingReview
-          ? {
-              overall: existingReview.overall,
-              photogenic: existingReview.photogenic ?? existingReview.overall,
-              tranquility: existingReview.tranquility ?? existingReview.overall,
-              accessibility: existingReview.accessibility ?? existingReview.overall,
-            }
-          : null
-      ),
-    });
 
     // 2. Guardar en las reseñas de usuario con puntuación ponderada /100
     const weightedScore = Math.round(computeWeightedVote(overall, pVal, tVal, aVal) * 20);
