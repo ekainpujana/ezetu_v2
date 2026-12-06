@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { X, Star, Sparkles, Check, Edit3, ArrowRight } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { X, Star, Check, Edit3 } from 'lucide-react';
 import { useApp } from '@/lib/app-context';
 import { upsertRating } from '@/lib/data';
 import type { Spot } from '@/lib/types';
@@ -17,21 +17,27 @@ interface QuickRateModalProps {
 export function QuickRateModal({ spot, onClose }: QuickRateModalProps) {
   const { lang, t, userReviews, saveUserReview, showToast, bumpSpotsRefresh } = useApp();
   const existingReview = userReviews[spot.id];
-  const existingOverride = getOverride(spot.id);
 
-  // Si ya existía valoración, empezamos en modo confirmación/pregunta
   const [isEditing, setIsEditing] = useState(!existingReview);
-
-  // Valores de valoración
-  const [overall, setOverall] = useState<number>(existingReview?.overall ?? existingOverride?.userVote?.overall ?? 0);
+  const [overall, setOverall] = useState<number>(existingReview?.overall ?? 0);
   const [hoverOverall, setHoverOverall] = useState<number>(0);
   const [subRatings, setSubRatings] = useState({
-    photogenic: existingOverride?.userVote?.photogenic ?? existingReview?.photogenic ?? 0,
-    tranquility: existingOverride?.userVote?.tranquility ?? existingReview?.tranquility ?? 0,
-    accessibility: existingOverride?.userVote?.accessibility ?? existingReview?.accessibility ?? 0,
+    photogenic: existingReview?.photogenic ?? 0,
+    tranquility: existingReview?.tranquility ?? 0,
+    accessibility: existingReview?.accessibility ?? 0,
   });
   const [openTip, setOpenTip] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    if (!existingReview) return;
+    setOverall(existingReview.overall);
+    setSubRatings({
+      photogenic: existingReview.photogenic ?? existingReview.overall,
+      tranquility: existingReview.tranquility ?? existingReview.overall,
+      accessibility: existingReview.accessibility ?? existingReview.overall,
+    });
+  }, [spot.id]);
 
   const displayName = localizedSpotName(spot, lang);
   const cc = categoryColor(spot.category);
@@ -40,76 +46,76 @@ export function QuickRateModal({ spot, onClose }: QuickRateModalProps) {
     if (overall < 1 || saving) return;
     setSaving(true);
 
-    const isFirstTime = !existingReview && !existingOverride;
-    const baseCount = spot.ratings_count || 0;
-    const baseRating = spot.bayesian_rating || 0;
+    const isFirstTime = !existingReview;
     const pVal = subRatings.photogenic || overall;
     const tVal = subRatings.tranquility || overall;
     const aVal = subRatings.accessibility || overall;
 
-
-    // 2. Guardar en las reseñas de usuario con puntuación ponderada /100
-    const weightedScore = Math.round(computeWeightedVote(overall, pVal, tVal, aVal) * 20);
-    saveUserReview({
-      spotId: spot.id,
-      spotName: displayName,
-      province: spot.province ?? spot.country,
-      image: spot.cover_photo?.image_url,
-      overall,
-      photogenic: pVal,
-      tranquility: tVal,
-      accessibility: aVal,
-      weightedScore,
-      date: new Date().toISOString(),
-    });
-
-    // 3. Esperar a que Supabase guarde el voto ANTES de refrescar
     try {
       await upsertRating(spot.id, pVal, tVal, aVal, overall);
-    } catch { /* fallback local ya guardado */ }
 
-    // 4. Forzar refresco visual ya con el voto en la nube
-    bumpSpotsRefresh();
-    setSaving(false);
+      const weightedScore = Math.round(computeWeightedVote(overall, pVal, tVal, aVal) * 20);
+      saveUserReview({
+        spotId: spot.id,
+        spotName: displayName,
+        province: spot.province ?? spot.country,
+        image: spot.cover_photo?.image_url,
+        overall,
+        photogenic: pVal,
+        tranquility: tVal,
+        accessibility: aVal,
+        weightedScore,
+        date: new Date().toISOString(),
+      });
 
-    // 4. Notificación honesta de puntos ganados
-    if (isFirstTime) {
+      bumpSpotsRefresh();
+
+      if (isFirstTime) {
+        showToast(
+          lang === 'EUS'
+            ? '⭐ Lekua baloratuta! +30 puntu zure Pasaporterako'
+            : lang === 'PT'
+            ? '⭐ Local avaliado! +30 pontos para o teu Passaporte'
+            : lang === 'EN'
+            ? '⭐ Place rated! +30 points added to your Passport'
+            : lang === 'FR'
+            ? '⭐ Lieu évalué ! +30 points ajoutés à votre Passeport'
+            : lang === 'IT'
+            ? '⭐ Luogo valutato! +30 punti aggiunti al tuo Passaporto'
+            : lang === 'DE'
+            ? '⭐ Ort bewertet! +30 Punkte zu deinem Pass hinzugefügt'
+            : '⭐ ¡Lugar valorado! +30 puntos sumados a tu Pasaporte',
+          '🎉',
+        );
+      } else {
+        showToast(
+          lang === 'EUS'
+            ? '✓ Balorazioa eguneratu da'
+            : lang === 'PT'
+            ? '✓ Avaliação atualizada'
+            : '✓ Valoración actualizada',
+          '✨',
+        );
+      }
+
+      onClose();
+    } catch {
       showToast(
         lang === 'EUS'
-          ? '⭐ Lekua baloratuta! +30 puntu zure Pasaporterako'
-          : lang === 'PT'
-          ? '⭐ Local avaliado! +30 pontos para o teu Passaporte'
-          : lang === 'EN'
-          ? '⭐ Place rated! +30 points added to your Passport'
-          : lang === 'FR'
-          ? '⭐ Lieu évalué ! +30 points ajoutés à votre Passeport'
-          : lang === 'IT'
-          ? '⭐ Luogo valutato! +30 punti aggiunti al tuo Passaporto'
-          : lang === 'DE'
-          ? '⭐ Ort bewertet! +30 Punkte zu deinem Pass hinzugefügt'
-          : '⭐ ¡Lugar valorado! +30 puntos sumados a tu Pasaporte',
-        '🎉',
+          ? 'Errorea balorazioa gordetzean. Egiaztatu zure saioa.'
+          : 'Error al guardar en la nube. Comprueba tu sesión e inténtalo de nuevo.',
+        '⚠️',
       );
-    } else {
-      showToast(
-        lang === 'EUS'
-          ? '✓ Balorazioa eguneratu da'
-          : lang === 'PT'
-          ? '✓ Avaliação atualizada'
-          : '✓ Valoración actualizada',
-        '✨',
-      );
+    } finally {
+      setSaving(false);
     }
-
-    onClose();
   };
 
   return (
     <div className="fixed inset-0 z-[99999] grid place-items-center p-4 animate-fadeIn">
-      <div className="absolute inset-0 bg-black/75 backdrop-blur-sm" onClick={onClose} />
+      <div className="absolute inset-0 bg-black/75 backdrop-blur-sm" onClick={() => !saving && onClose()} />
 
       <div className="relative w-full max-w-md bg-white dark:bg-slate2-900 rounded-3xl shadow-2xl border border-forest-100 dark:border-slate2-800 overflow-hidden animate-popIn">
-        {/* Cabecera */}
         <div className="flex items-center justify-between p-4 sm:p-5 border-b border-forest-100/80 dark:border-slate2-800/80 bg-forest-50/50 dark:bg-slate2-850/50">
           <div className="flex items-center gap-2 min-w-0 pr-4">
             <span className={`inline-flex items-center justify-center p-1.5 rounded-xl ${cc.bg} ${cc.text} ring-1 ${cc.ring}`}>
@@ -120,19 +126,19 @@ export function QuickRateModal({ spot, onClose }: QuickRateModalProps) {
                 {displayName}
               </h2>
               <p className="text-[11px] text-forest-700/60 dark:text-sand-300/60">
-  {spot.province ? geoLabel(spot.province, lang) : spot.country}
-</p>
+                {spot.province ? geoLabel(spot.province, lang) : spot.country}
+              </p>
             </div>
           </div>
           <button
             onClick={onClose}
+            disabled={saving}
             className="grid place-items-center w-8 h-8 rounded-full bg-slate-200/60 dark:bg-slate2-800 text-slate-600 dark:text-sand-200 hover:bg-slate-300 transition-colors shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        {/* CONTENIDO 1: Pregunta de re-valoración si ya había votado */}
         {!isEditing && existingReview ? (
           <div className="p-6 text-center space-y-4">
             <div className="w-14 h-14 rounded-full bg-amber-500/15 text-amber-500 border border-amber-500/30 grid place-items-center mx-auto shadow-sm">
@@ -147,9 +153,9 @@ export function QuickRateModal({ spot, onClose }: QuickRateModalProps) {
                 const current100 = existingReview.weightedScore ?? Math.round(
                   computeWeightedVote(
                     existingReview.overall,
-                    existingReview.photogenic ?? existingOverride?.userVote?.photogenic ?? existingReview.overall,
-                    existingReview.tranquility ?? existingOverride?.userVote?.tranquility ?? existingReview.overall,
-                    existingReview.accessibility ?? existingOverride?.userVote?.accessibility ?? existingReview.overall,
+                    existingReview.photogenic ?? existingReview.overall,
+                    existingReview.tranquility ?? existingReview.overall,
+                    existingReview.accessibility ?? existingReview.overall,
                   ) * 20,
                 );
                 return (
@@ -186,9 +192,7 @@ export function QuickRateModal({ spot, onClose }: QuickRateModalProps) {
             </div>
           </div>
         ) : (
-          /* CONTENIDO 2: El formulario 1 + 3 rápido */
           <div className="p-5 space-y-5">
-            {/* 1. Valoración General (Obligatoria) */}
             <div className="text-center p-4 rounded-2xl bg-forest-50/60 dark:bg-slate2-850 border border-forest-100 dark:border-slate2-800">
               <label className="text-xs font-700 uppercase tracking-wider text-forest-700 dark:text-sand-300 block mb-2">
                 ⭐ {t('overallRating')}
@@ -223,13 +227,12 @@ export function QuickRateModal({ spot, onClose }: QuickRateModalProps) {
               </p>
             </div>
 
-            {/* 2. Los 3 criterios específicos */}
             <div className="space-y-3 px-1">
               <p className="text-[11px] font-700 uppercase tracking-wider text-forest-700/60 dark:text-sand-300/60">
                 {lang === 'EUS' ? 'Irizpide gehigarriak' : lang === 'PT' ? 'Critérios adicionais' : 'Criterios adicionales'}
               </p>
 
-             {([0, 1, 2] as CriterionIndex[]).map((idx) => {
+              {([0, 1, 2] as CriterionIndex[]).map((idx) => {
                 const key = (['photogenic', 'tranquility', 'accessibility'] as const)[idx];
                 const value = subRatings[key];
                 const tip = criterionTooltip(spot.category, idx, lang);
@@ -280,7 +283,6 @@ export function QuickRateModal({ spot, onClose }: QuickRateModalProps) {
               })}
             </div>
 
-            {/* Botón de Guardar */}
             <button
               type="button"
               disabled={overall < 1 || saving}
