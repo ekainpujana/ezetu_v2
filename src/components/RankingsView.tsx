@@ -83,6 +83,7 @@ export function RankingsView({ refreshKey }: { refreshKey?: number }) {
   const [categoryFilter, setCategoryFilter] = useState<'all' | Category>('all');
   const [visibleCount, setVisibleCount] = useState(15);
   const [ratingSpot, setRatingSpot] = useState<Spot | null>(null);
+  const [loadingPhotosId, setLoadingPhotosId] = useState<string | null>(null);
   const listTopRef = useRef<HTMLDivElement>(null);
 
   const visitedIds = visitedSpotIds;
