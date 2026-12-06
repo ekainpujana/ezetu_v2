@@ -264,15 +264,8 @@ export function PassportView({ refreshKey }: { refreshKey?: number }) {
     })
     .sort((a, b) => b.date.localeCompare(a.date)), [userReviews, validTips, spots, lang, filterByActiveSpots, activeSpotIds]);
 
-  const xp = computeXp({
-    visits: visitedSpots.length,
-    reviews: reviewedSpots.length,
-    photos: ownPhotos.length,
-    tips: validTips.length,
-    photoLikes: totalLikes,
-    pioneerSpots: pioneerCount,
-  });
-  const progress = levelProgress(xp);
+  const xp = ctxXp;
+  const progress = ctxProgress;
 
   const retoValues: Record<RetoId, number> = {
     alma: villagesVisited,
