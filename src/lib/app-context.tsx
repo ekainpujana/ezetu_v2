@@ -339,6 +339,21 @@ const [sharedPhotoFile, setSharedPhotoFile] = useState<File | null>(null);
     return () => { alive = false; };
   }, [user?.id, lang, spotsRefreshKey]);
 
+  // Refresco automático en vivo al volver a la app o encender el móvil
+  useEffect(() => {
+    const onFocusOrVisible = () => {
+      if (document.visibilityState === 'visible' && user?.id) {
+        bumpSpotsRefresh();
+      }
+    };
+    window.addEventListener('visibilitychange', onFocusOrVisible);
+    window.addEventListener('focus', onFocusOrVisible);
+    return () => {
+      window.removeEventListener('visibilitychange', onFocusOrVisible);
+      window.removeEventListener('focus', onFocusOrVisible);
+    };
+  }, [user?.id, bumpSpotsRefresh]);
+
   const t = useMemo(() => makeT(lang), [lang]);
   const bumpSpotsRefresh = useCallback(() => setSpotsRefreshKey((k) => k + 1), []);
 
