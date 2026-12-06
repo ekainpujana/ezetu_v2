@@ -29,10 +29,17 @@ export interface SpotDetailProps {
   inline?: boolean;
 }
 
+type SpotWithAvgs = Spot & {
+  photogenic_avg?: number | null;
+  tranquility_avg?: number | null;
+  accessibility_avg?: number | null;
+};
+
 export function SpotDrawer({ spot, allSpots, onClose, onVisitedChange, onWishlistChange, inline = false }: SpotDetailProps) {
   const {
     t, lang, setTab, openLightbox, visitedSpotIds, toggleVisited, isSaved, toggleSaved: toggleSavedCtx, setFocusedSpotId,
-    deletedTipIds, deletedPhotoIds, bannedUsers, saveUserReview, addUserTip, bumpSpotsRefresh, isAuthenticated, setAuthOpen, isAdmin, user,
+    deletedTipIds, deletedPhotoIds, bannedUsers, saveUserReview, addUserTip, bumpSpotsRefresh,
+    isAuthenticated, setAuthOpen, isAdmin, user, showToast,
   } = useApp();
   const [adminEditOpen, setAdminEditOpen] = useState(false);
   const [photos, setPhotos] = useState<Photo[]>([]);
@@ -42,7 +49,7 @@ export function SpotDrawer({ spot, allSpots, onClose, onVisitedChange, onWishlis
   const [overallRating, setOverallRating] = useState(0);
   const [hoverOverall, setHoverOverall] = useState(0);
   const [savedRatings, setSavedRatings] = useState<{ photogenic: number; tranquility: number; accessibility: number; overall: number } | null>(null);
-  const [override, setOverride] = useState<SpotRatingOverride | null>(null);
+  const [savingRatings, setSavingRatings] = useState(false);
   const [submittingTip, setSubmittingTip] = useState(false);
   const [open, setOpen] = useState(false);
   const [reportTipId, setReportTipId] = useState<string | null>(null);
@@ -50,35 +57,28 @@ export function SpotDrawer({ spot, allSpots, onClose, onVisitedChange, onWishlis
 
   useEffect(() => {
     if (!inline) setOpen(true);
+    let alive = true;
     (async () => {
       try {
-        const storedOverride = getOverride(spot.id);
-        if (storedOverride) {
-          setOverride(storedOverride);
-          setSavedRatings({
-            photogenic: storedOverride.userVote.photogenic,
-            tranquility: storedOverride.userVote.tranquility,
-            accessibility: storedOverride.userVote.accessibility,
-            overall: storedOverride.userVote.overall,
-          });
-          setRatings({
-            photogenic: storedOverride.userVote.photogenic,
-            tranquility: storedOverride.userVote.tranquility,
-            accessibility: storedOverride.userVote.accessibility,
-          });
-          setOverallRating(storedOverride.userVote.overall);
-        }
         const [p, ts, r] = await Promise.all([
           fetchPhotosForSpot(spot.id), fetchTips(spot.id), fetchMyRating(spot.id),
         ]);
-        setPhotos(p); setTips(ts);
-        if (r && !storedOverride) {
+        if (!alive) return;
+        setPhotos(p);
+        setTips(ts);
+        if (r) {
+          const ov = r.overall ?? 0;
           setRatings({ photogenic: r.photogenic, tranquility: r.tranquility, accessibility: r.accessibility });
-          setOverallRating(r.overall ?? 0);
-          setSavedRatings({ photogenic: r.photogenic, tranquility: r.tranquility, accessibility: r.accessibility, overall: r.overall ?? 0 });
+          setOverallRating(ov);
+          setSavedRatings({ photogenic: r.photogenic, tranquility: r.tranquility, accessibility: r.accessibility, overall: ov });
+        } else {
+          setRatings({ photogenic: 0, tranquility: 0, accessibility: 0 });
+          setOverallRating(0);
+          setSavedRatings(null);
         }
       } catch { /* supabase not configured or error — leave empty */ }
     })();
+    return () => { alive = false; };
   }, [spot.id, inline]);
 
   const isEus = lang === 'EUS' && spot.euskal_herria;
@@ -100,26 +100,33 @@ export function SpotDrawer({ spot, allSpots, onClose, onVisitedChange, onWishlis
 
   const saveRatings = async () => {
     if (!isAuthenticated) { setAuthOpen(true); return; }
-    if (ratings.photogenic < 1 || ratings.tranquility < 1 || ratings.accessibility < 1 || overallRating < 1) return;
-    const wasNew = savedRatings === null && override === null;
-    await upsertRating(spot.id, ratings.photogenic, ratings.tranquility, ratings.accessibility, overallRating);
-    setSavedRatings({ ...ratings, overall: overallRating });
-    const weightedScore = Math.round(
-      computeWeightedVote(overallRating, ratings.photogenic, ratings.tranquility, ratings.accessibility) * 20,
-    );
-    saveUserReview({
-      spotId: spot.id,
-      spotName: localizedSpotName(spot, lang),
-      province: spot.province ?? getLocalizedCountry(spot, lang).name,
-      image: photos[0]?.image_url,
-      overall: overallRating,
-      photogenic: ratings.photogenic,
-      tranquility: ratings.tranquility,
-      accessibility: ratings.accessibility,
-      weightedScore,
-      date: new Date().toISOString(),
-    });
-    bumpSpotsRefresh();
+    if (ratings.photogenic < 1 || ratings.tranquility < 1 || ratings.accessibility < 1 || overallRating < 1 || savingRatings) return;
+    setSavingRatings(true);
+    try {
+      await upsertRating(spot.id, ratings.photogenic, ratings.tranquility, ratings.accessibility, overallRating);
+      setSavedRatings({ ...ratings, overall: overallRating });
+      const weightedScore = Math.round(
+        computeWeightedVote(overallRating, ratings.photogenic, ratings.tranquility, ratings.accessibility) * 20,
+      );
+      saveUserReview({
+        spotId: spot.id,
+        spotName: localizedSpotName(spot, lang),
+        province: spot.province ?? getLocalizedCountry(spot, lang).name,
+        image: photos[0]?.image_url,
+        overall: overallRating,
+        photogenic: ratings.photogenic,
+        tranquility: ratings.tranquility,
+        accessibility: ratings.accessibility,
+        weightedScore,
+        date: new Date().toISOString(),
+      });
+      bumpSpotsRefresh();
+      showToast(lang === 'EUS' ? '✓ Balorazioa gorde da' : '✓ Valoración guardada', '⭐');
+    } catch {
+      showToast(lang === 'EUS' ? 'Errorea balorazioa gordetzean' : 'Error al guardar la valoración. Revisa tu sesión.', '⚠️');
+    } finally {
+      setSavingRatings(false);
+    }
   };
 
   const nearbySpots = useMemo(() => pickNearbySpots(spot, allSpots), [spot, allSpots]);
@@ -150,12 +157,13 @@ export function SpotDrawer({ spot, allSpots, onClose, onVisitedChange, onWishlis
     onWishlistChange(spot.id, next);
   };
 
+  const spotAvgs = spot as SpotWithAvgs;
   const communityAvg = spot.bayesian_rating;
   const communityCount = spot.ratings_count;
   const ezetuScore = calculateEzetuScore(communityAvg, communityCount);
-  const communityPhotogenic = spot.bayesian_rating;
-  const communityTranquility = spot.bayesian_rating;
-  const communityAccessibility = spot.bayesian_rating;
+  const communityPhotogenic = spotAvgs.photogenic_avg ?? spot.bayesian_rating;
+  const communityTranquility = spotAvgs.tranquility_avg ?? spot.bayesian_rating;
+  const communityAccessibility = spotAvgs.accessibility_avg ?? spot.bayesian_rating;
 
   const close = () => {
     if (inline) { onClose(); return; }
@@ -165,7 +173,6 @@ export function SpotDrawer({ spot, allSpots, onClose, onVisitedChange, onWishlis
 
   const body = (
     <>
-      {/* Hero */}
       <div className="relative h-52 sm:h-64 bg-forest-900 shrink-0">
         {photos[0] && !deletedPhotoIds.includes(photos[0].id) && <img src={photos[0].image_url} alt={spot.name} className="w-full h-full object-cover" />}
         <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-black/10" />
@@ -222,7 +229,6 @@ export function SpotDrawer({ spot, allSpots, onClose, onVisitedChange, onWishlis
           </section>
         )}
 
-        {/* Action buttons */}
         <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-2.5 sm:gap-3">
           <button
             onClick={handleToggleVisited}
@@ -272,7 +278,6 @@ export function SpotDrawer({ spot, allSpots, onClose, onVisitedChange, onWishlis
           </button>
         </div>
 
-        {/* Integrated Ratings Block */}
         <section className="rounded-2xl bg-white dark:bg-slate2-850 border border-forest-100 dark:border-slate2-800 p-4 sm:p-5">
           <div className="flex items-baseline gap-3 mb-1">
             <div className="flex items-baseline gap-1">
@@ -285,7 +290,7 @@ export function SpotDrawer({ spot, allSpots, onClose, onVisitedChange, onWishlis
             <span className="text-xs font-600 text-forest-700/70 dark:text-sand-300/70">{t('communityScore')}</span>
           </div>
           <p className="text-xs text-forest-700/50 dark:text-sand-300/50 mb-4">
-            ({effectiveCount} {t('reviewsCount')}) · {generalQuestion(spot.category, lang)}
+            ({communityCount} {t('reviewsCount')}) · {generalQuestion(spot.category, lang)}
           </p>
 
           <div>
@@ -310,11 +315,11 @@ export function SpotDrawer({ spot, allSpots, onClose, onVisitedChange, onWishlis
                       {userVote > 0 && (
                         <span className="text-[10px] font-600 text-terracotta-600 dark:text-terracotta-400">{t('yourVote')}: {userVote}</span>
                       )}
-                      <span className="font-600 text-forest-800 dark:text-sand-100">{communityScore.toFixed(1)} / 5.0</span>
+                      <span className="font-600 text-forest-800 dark:text-sand-100">{Number(communityScore || 0).toFixed(1)} / 5.0</span>
                     </div>
                   </div>
                   <div className="h-2 w-full bg-slate-100 dark:bg-slate2-800 rounded-full overflow-hidden mb-3">
-                    <div className="h-full bg-emerald-500 rounded-full transition-all duration-500" style={{ width: `${(communityScore / 5) * 100}%` }} />
+                    <div className="h-full bg-emerald-500 rounded-full transition-all duration-500" style={{ width: `${(Number(communityScore || 0) / 5) * 100}%` }} />
                   </div>
                 </div>
               );
@@ -371,10 +376,10 @@ export function SpotDrawer({ spot, allSpots, onClose, onVisitedChange, onWishlis
             </div>
             <button
               onClick={saveRatings}
-              disabled={overallRating < 1 || ratings.photogenic < 1 || ratings.tranquility < 1 || ratings.accessibility < 1 || (savedRatings !== null && savedRatings.photogenic === ratings.photogenic && savedRatings.tranquility === ratings.tranquility && savedRatings.accessibility === ratings.accessibility && savedRatings.overall === overallRating)}
+              disabled={savingRatings || overallRating < 1 || ratings.photogenic < 1 || ratings.tranquility < 1 || ratings.accessibility < 1 || (savedRatings !== null && savedRatings.photogenic === ratings.photogenic && savedRatings.tranquility === ratings.tranquility && savedRatings.accessibility === ratings.accessibility && savedRatings.overall === overallRating)}
               className="mt-3 px-4 py-2 rounded-xl bg-forest-600 text-white text-sm font-600 disabled:opacity-40 hover:bg-forest-700 transition-colors"
             >
-              {t('saveRating')}
+              {savingRatings ? '...' : t('saveRating')}
             </button>
           </div>
         </section>
