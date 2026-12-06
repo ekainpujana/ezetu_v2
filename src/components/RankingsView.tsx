@@ -452,15 +452,36 @@ export function RankingsView({ refreshKey }: { refreshKey?: number }) {
 
                     {/* Fila superior: Foto + Información */}
                     <div className="flex gap-2.5 sm:gap-3">
-                      <div className={`relative w-[76px] h-[76px] sm:w-24 sm:h-24 shrink-0 rounded-xl overflow-hidden bg-forest-100 dark:bg-slate2-800 ${isLocked ? 'filter blur-[3px] opacity-50 select-none pointer-events-none' : ''}`}>
-                        {s.cover_photo ? (
-                          <ProtectedPhoto src={s.cover_photo.image_url} alt={s.name} loading="lazy" className="object-cover" />
-                        ) : (
-                          <div className="w-full h-full grid place-items-center text-forest-300">
-                            <MapPin className="w-6 h-6" />
-                          </div>
-                        )}
-                      </div>
+                      {s.cover_photo && !isLocked ? (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            openSpotPhotos(s);
+                          }}
+                          title={lang === 'EUS' ? 'Ikusi tokiko argazkiak' : lang === 'EN' ? 'View place photos' : lang === 'PT' ? 'Ver fotos do local' : 'Ver fotos del lugar'}
+                          className="group/thumb relative w-[76px] h-[76px] sm:w-24 sm:h-24 shrink-0 rounded-xl overflow-hidden bg-forest-100 dark:bg-slate2-800 cursor-pointer focus:outline-none focus:ring-2 focus:ring-forest-500"
+                        >
+                          <ProtectedPhoto src={s.cover_photo.image_url} alt={s.name} loading="lazy" className="object-cover transition-transform duration-300 group-hover/thumb:scale-110" />
+                          <span className="absolute bottom-1 right-1 z-10 grid place-items-center w-5 h-5 rounded-md bg-black/55 backdrop-blur-sm text-white/95 opacity-85 group-hover/thumb:opacity-100 group-hover/thumb:bg-forest-600 transition-all">
+                            {loadingPhotosId === s.id ? (
+                              <span className="w-2.5 h-2.5 rounded-full border border-white/40 border-t-white animate-spin" />
+                            ) : (
+                              <Camera className="w-3 h-3" />
+                            )}
+                          </span>
+                        </button>
+                      ) : (
+                        <div className={`relative w-[76px] h-[76px] sm:w-24 sm:h-24 shrink-0 rounded-xl overflow-hidden bg-forest-100 dark:bg-slate2-800 ${isLocked ? 'filter blur-[3px] opacity-50 select-none pointer-events-none' : ''}`}>
+                          {s.cover_photo ? (
+                            <ProtectedPhoto src={s.cover_photo.image_url} alt={s.name} loading="lazy" className="object-cover" />
+                          ) : (
+                            <div className="w-full h-full grid place-items-center text-forest-300">
+                              <MapPin className="w-6 h-6" />
+                            </div>
+                          )}
+                        </div>
+                      )}
 
                       <div className={`flex-1 min-w-0 flex flex-col justify-between ${isLocked ? 'filter blur-[3px] opacity-50 select-none pointer-events-none' : ''}`}>
                         <div>
