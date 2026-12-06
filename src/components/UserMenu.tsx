@@ -1,15 +1,14 @@
-import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { ChevronDown, Globe, Sun, Moon, Monitor, Mail, Lock, Eye, EyeOff, CircleHelp as HelpCircle, FileText, LogOut, LogIn, X, Award, ChevronRight, Check, Camera, Shield, User, LifeBuoy } from 'lucide-react';
 import { WishlistIcon } from './WishlistBadge';
 import { useApp } from '@/lib/app-context';
-import { fetchPhotosByAuthor, updateAuthorNameInSupabase } from '@/lib/data';
-import { computeXp, levelProgress } from '@/lib/passport-progress';
+import { updateAuthorNameInSupabase } from '@/lib/data';
 import { toPassportLang } from '@/lib/passport-strings';
-import { loadPioneerSpotIds } from '@/lib/pioneer-spots';
 import { LANGS } from '@/lib/i18n';
-import type { LangCode, Photo } from '@/lib/types';
+import type { LangCode } from '@/lib/types';
 import { avatarText } from '@/lib/translations';
 import { useUserAvatar, saveUserAvatar, removeUserAvatar, downscaleAvatarFile } from '@/lib/user-avatar';
+import { supabase, hasSupabase } from '@/lib/supabase';
 import { FlagIcon } from './FlagIcon';
 import { modStrings } from '@/lib/moderation';
 import { HelpSupportModal } from './HelpSupportModal';
@@ -17,10 +16,12 @@ import { TermsPrivacyModal } from './TermsPrivacyModal';
 import { ContactAdminModal } from './ContactAdminModal';
 
 export function UserMenu() {
-  const { t, lang, setLang, themeMode, setThemeMode, setTab, setWishlistOpen, savedSpotIds,
-    visitedSpotIds, userReviews, userPhotos,
-    isAdmin, setModerationOpen, pendingReportCount, user, isAuthenticated, setAuthOpen, logout, updateUserName, showToast } = useApp();
-  const [fetchedPhotos, setFetchedPhotos] = useState<Photo[]>([]);
+  const {
+    t, lang, setLang, themeMode, setThemeMode, setTab, setWishlistOpen, savedSpotIds,
+    xpProgress, isAdmin, setModerationOpen, pendingReportCount, user, isAuthenticated,
+    setAuthOpen, logout, updateUserName, showToast,
+  } = useApp();
+
   const [open, setOpen] = useState(false);
   const [langOpen, setLangOpen] = useState(false);
   const [nameOpen, setNameOpen] = useState(false);
@@ -29,6 +30,7 @@ export function UserMenu() {
   const [passwordOpen, setPasswordOpen] = useState(false);
   const [pw1, setPw1] = useState('');
   const [pw2, setPw2] = useState('');
+  const [savingPw, setSavingPw] = useState(false);
   const [showPw, setShowPw] = useState(false);
   const [avatarError, setAvatarError] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
@@ -49,34 +51,9 @@ export function UserMenu() {
     return () => document.removeEventListener('mousedown', onClick);
   }, []);
 
-  useEffect(() => {
-    if (!isAuthenticated) { setFetchedPhotos([]); return; }
-    const authorName = user?.name?.trim() || user?.email?.split('@')[0];
-    if (!authorName) { setFetchedPhotos([]); return; }
-    let cancelled = false;
-    fetchPhotosByAuthor(authorName)
-      .then((photos) => { if (!cancelled) setFetchedPhotos(photos); })
-      .catch(() => {});
-    return () => { cancelled = true; };
-  }, [isAuthenticated, user?.name, user?.email]);
-
-  const progress = useMemo(() => {
-    const seen = new Set(userPhotos.map((p) => p.id));
-    const allOwnPhotos = [...userPhotos, ...fetchedPhotos.filter((p) => !seen.has(p.id))];
-    const totalLikes = allOwnPhotos.reduce((sum, p) => sum + (p.likes || 0), 0);
-    const xp = computeXp({
-      visits: visitedSpotIds.size,
-      reviews: Object.keys(userReviews).length,
-      photos: allOwnPhotos.length,
-      photoLikes: totalLikes,
-      pioneerSpots: loadPioneerSpotIds().length,
-    });
-    return levelProgress(xp);
-  }, [visitedSpotIds.size, userReviews, userPhotos, fetchedPhotos]);
-
   const passLang = toPassportLang(lang);
-  const level = progress.level.level;
-  const levelLabel = progress.level.names[passLang];
+  const level = xpProgress.level.level;
+  const levelLabel = xpProgress.level.names[passLang];
 
   const userName = user?.name?.trim() || user?.email?.split('@')[0] || t('guest');
   const userEmail = user?.email || 'explorer@ezetu.world';
@@ -117,11 +94,22 @@ export function UserMenu() {
     }
   };
 
-  const handlePasswordUpdate = () => {
-    if (pw1 && pw1 === pw2) {
+  const handlePasswordUpdate = async () => {
+    if (!pw1 || pw1.length < 6 || pw1 !== pw2 || savingPw) return;
+    setSavingPw(true);
+    try {
+      if (hasSupabase) {
+        const { error } = await supabase.auth.updateUser({ password: pw1 });
+        if (error) throw error;
+      }
       setPasswordOpen(false);
       setPw1('');
       setPw2('');
+      showToast(lang === 'EUS' ? 'Pasahitza eguneratu da' : lang === 'EN' ? 'Password updated' : 'Contraseña actualizada', '🔒');
+    } catch (e) {
+      showToast((e as Error).message || 'Error al cambiar la contraseña', '⚠️');
+    } finally {
+      setSavingPw(false);
     }
   };
 
@@ -135,7 +123,6 @@ export function UserMenu() {
   if (!isAuthenticated) {
     return (
       <div className="flex items-center gap-2">
-        {/* Selector de idioma visible para visitantes */}
         <div className="relative">
           <button
             onClick={() => setLangOpen((v) => !v)}
@@ -172,7 +159,6 @@ export function UserMenu() {
           )}
         </div>
 
-        {/* Botón de Iniciar sesión */}
         <button
           onClick={() => setAuthOpen(true)}
           className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-forest-600 hover:bg-forest-700 text-white text-sm font-600 shadow-soft transition-colors whitespace-nowrap"
@@ -186,7 +172,6 @@ export function UserMenu() {
 
   return (
     <div ref={ref} className="relative">
-      {/* Avatar trigger */}
       <button
         onClick={() => setOpen((v) => !v)}
         className="relative flex items-center gap-1.5 pl-1 pr-2.5 py-1 rounded-full border border-forest-100 dark:border-slate2-800 bg-white dark:bg-slate2-900 hover:border-forest-300 dark:hover:border-slate2-700 transition-colors"
@@ -206,10 +191,8 @@ export function UserMenu() {
         </span>
       </button>
 
-      {/* Dropdown panel */}
       {open && (
         <div className="fixed left-3 right-3 top-16 ml-auto max-w-[380px] max-h-[calc(100dvh-5.5rem)] sm:absolute sm:left-auto sm:top-auto sm:right-0 sm:mt-2 sm:w-[340px] sm:max-w-none sm:max-h-[80vh] overflow-y-auto rounded-2xl border border-forest-100 dark:border-slate2-800 bg-white dark:bg-slate-900 shadow-lift z-[2100] animate-popIn origin-top-right no-scrollbar">
-          {/* HEADER: user info */}
           <div className="relative bg-gradient-to-br from-forest-600 to-forest-800 dark:from-slate2-800 dark:to-slate2-950 text-white px-4 pt-4 pb-3 rounded-t-2xl">
             <button
               onClick={() => setOpen(false)}
@@ -278,11 +261,9 @@ export function UserMenu() {
             </div>
           </div>
 
-          {/* PREFERENCES */}
           <div className="px-4 py-3">
             <p className="text-[10px] uppercase tracking-wider font-700 text-forest-600/60 dark:text-sand-400/60 mb-2.5">{t('preferences')}</p>
 
-            {/* Language */}
             <div className="mb-3">
               <label className="text-xs font-600 text-forest-700/80 dark:text-sand-300/80 flex items-center gap-1.5 mb-1.5">
                 <Globe className="w-3.5 h-3.5" />
@@ -325,7 +306,6 @@ export function UserMenu() {
               </div>
             </div>
 
-            {/* Theme mode */}
             <div>
               <label className="text-xs font-600 text-forest-700/80 dark:text-sand-300/80 flex items-center gap-1.5 mb-1.5">
                 <Sun className="w-3.5 h-3.5" />
@@ -352,11 +332,9 @@ export function UserMenu() {
             </div>
           </div>
 
-          {/* SECURITY */}
           <div className="px-4 py-3 border-t border-forest-100/60 dark:border-slate2-800/60">
             <p className="text-[10px] uppercase tracking-wider font-700 text-forest-600/60 dark:text-sand-400/60 mb-2.5">{t('security')}</p>
 
-            {/* Email display */}
             <div className="flex items-center gap-2.5 mb-2.5">
               <div className="grid place-items-center w-8 h-8 rounded-lg bg-forest-50 dark:bg-slate2-800 text-forest-600 dark:text-sand-300 shrink-0">
                 <Mail className="w-4 h-4" />
@@ -367,7 +345,6 @@ export function UserMenu() {
               </div>
             </div>
 
-            {/* Change username */}
             <button
               onClick={() => { setNewName(userName); setNameOpen((v) => !v); }}
               className="w-full flex items-center gap-2.5 px-2 py-2 rounded-lg hover:bg-forest-50/60 dark:hover:bg-slate2-800/60 transition-colors"
@@ -399,7 +376,6 @@ export function UserMenu() {
               </div>
             )}
 
-            {/* Change password */}
             <button
               onClick={() => setPasswordOpen((v) => !v)}
               className="w-full flex items-center gap-2.5 px-2 py-2 rounded-lg hover:bg-forest-50/60 dark:hover:bg-slate2-800/60 transition-colors"
@@ -417,7 +393,7 @@ export function UserMenu() {
                     type={showPw ? 'text' : 'password'}
                     value={pw1}
                     onChange={(e) => setPw1(e.target.value)}
-                    placeholder={t('newPassword')}
+                    placeholder={`${t('newPassword')} (mín. 6)`}
                     className="w-full px-3 py-2 pr-9 rounded-lg border border-forest-100 dark:border-slate2-800 bg-forest-50/50 dark:bg-slate2-900/60 text-sm text-forest-800 dark:text-sand-100 placeholder:text-forest-700/40 dark:placeholder:text-sand-400/40 focus:outline-none focus:border-forest-400 dark:focus:border-slate2-600"
                   />
                   <button
@@ -436,16 +412,15 @@ export function UserMenu() {
                 />
                 <button
                   onClick={handlePasswordUpdate}
-                  disabled={!pw1 || pw1 !== pw2}
+                  disabled={savingPw || pw1.length < 6 || pw1 !== pw2}
                   className="w-full py-2 rounded-lg bg-forest-600 text-white text-sm font-600 hover:bg-forest-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                 >
-                  {t('update')}
+                  {savingPw ? '...' : t('update')}
                 </button>
               </div>
             )}
           </div>
 
-          {/* MODERATION PANEL (solo administrador autorizado) */}
           {isAdmin && (
             <div className="px-4 py-3 border-t border-forest-100/60 dark:border-slate2-800/60">
               <button
@@ -461,7 +436,6 @@ export function UserMenu() {
             </div>
           )}
 
-          {/* FOOTER */}
           <div className="px-4 py-3 border-t border-forest-100/60 dark:border-slate2-800/60">
             <button
               type="button"
