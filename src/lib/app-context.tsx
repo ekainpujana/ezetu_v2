@@ -582,6 +582,15 @@ const [sharedPhotoFile, setSharedPhotoFile] = useState<File | null>(null);
       localStorage.removeItem(USER_KEY);
       localStorage.removeItem('supabase.auth.token');
       localStorage.removeItem(ROLE_KEY);
+      localStorage.removeItem(VISITED_KEY);
+      localStorage.removeItem(SAVED_KEY);
+      localStorage.removeItem(LIKED_PHOTOS_KEY);
+      localStorage.removeItem(USER_REVIEWS_KEY);
+      localStorage.removeItem(USER_PHOTOS_KEY);
+      localStorage.removeItem('ezetu_pioneer_spots');
+      localStorage.removeItem('ezetu_passport_tiers');
+      localStorage.removeItem('ezetu_followed_users');
+      localStorage.removeItem('ezetu_spot_ratings_overrides');
     } catch { /* ignore */ }
     setVisitedSpotIds(new Set());
     setSavedSpotIds([]);
