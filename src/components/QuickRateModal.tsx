@@ -5,7 +5,7 @@ import { upsertRating } from '@/lib/data';
 import type { Spot } from '@/lib/types';
 import { categoryColor, localizedSpotName } from '@/lib/utils';
 import { geoLabel } from '@/lib/geo';
-import { getOverride, saveRatingOverride, computeWeightedVote } from '@/lib/rating-overrides';
+import { computeWeightedVote } from '@/lib/rating-overrides';
 import { criterionName, criterionTooltip, type CriterionIndex } from '@/lib/ratings-i18n';
 import { CategoryIcon } from './CategoryIcon';
 
