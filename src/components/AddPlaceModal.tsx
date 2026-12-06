@@ -4,7 +4,6 @@ import { useApp } from '@/lib/app-context';
 import { searchAutocomplete, searchBroadRegions, searchPlacesWorldwide, insertSpot, insertSpotWithPhoto, type AutocompletePlace, type BroadRegion } from '@/lib/data';
 import { compressAndUploadPhoto } from '@/lib/image-upload';
 import { getLocalizedCountry } from '@/lib/utils';
-import { addPioneerSpotId } from '@/lib/pioneer-spots';
 import { saveRatingOverride, computeWeightedVote } from '@/lib/rating-overrides';
 import { FlagIcon } from './FlagIcon';
 import { CategoryIcon } from './CategoryIcon';
