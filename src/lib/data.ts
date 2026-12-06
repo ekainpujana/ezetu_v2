@@ -972,6 +972,22 @@ export async function fetchFollowerCount(author: string): Promise<number> {
 
 export async function setAuthorFollowed(author: string, follow: boolean): Promise<void> {
   if (!hasSupabase) return;
+  const uid = await getAuthUserId();
+  if (uid) {
+    if (follow) {
+      const { error } = await supabase
+        .from('photographer_follows')
+        .upsert({ user_id: uid, device_id: getDeviceId(), author }, { onConflict: 'user_id,author' });
+      if (!error) return;
+    } else {
+      const { error } = await supabase
+        .from('photographer_follows')
+        .delete()
+        .eq('user_id', uid)
+        .eq('author', author);
+      if (!error) return;
+    }
+  }
   const { error } = await supabase.rpc('set_photographer_follow', {
     p_device_id: getDeviceId(),
     p_author: author,
