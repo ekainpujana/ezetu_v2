@@ -1,5 +1,4 @@
 import type { Spot } from './types';
-import { getOverride } from './rating-overrides';
 
 // Calibrado para comunidad en crecimiento: exige al menos ~5 votos para acercarse al 100
 export const BAYESIAN_MIN_VOTES = 5;
