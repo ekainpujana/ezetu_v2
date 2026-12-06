@@ -103,21 +103,6 @@ export function SpotDrawer({ spot, allSpots, onClose, onVisitedChange, onWishlis
     if (ratings.photogenic < 1 || ratings.tranquility < 1 || ratings.accessibility < 1 || overallRating < 1) return;
     const wasNew = savedRatings === null && override === null;
     await upsertRating(spot.id, ratings.photogenic, ratings.tranquility, ratings.accessibility, overallRating);
-    const result = saveRatingOverride({
-      spotId: spot.id,
-      baseRating: spot.bayesian_rating || 0,
-      baseCount: spot.ratings_count,
-      basePhotogenic: spot.bayesian_rating || 0,
-      baseTranquility: spot.bayesian_rating || 0,
-      baseAccessibility: spot.bayesian_rating || 0,
-      overall: overallRating,
-      photogenic: ratings.photogenic,
-      tranquility: ratings.tranquility,
-      accessibility: ratings.accessibility,
-      isFirstVote: wasNew,
-      previousVote: savedRatings,
-    });
-    setOverride(result);
     setSavedRatings({ ...ratings, overall: overallRating });
     const weightedScore = Math.round(
       computeWeightedVote(overallRating, ratings.photogenic, ratings.tranquility, ratings.accessibility) * 20,
