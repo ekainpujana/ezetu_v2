@@ -50,9 +50,9 @@ export function calculateEzetuScore(
 export function getSpotScore(
   spot: Spot & { cover_photo?: { likes?: number } },
 ): EzetuScore {
-  const ov = getOverride(spot.id);
-  const avg = ov?.rating ?? spot.bayesian_rating;
-  const count = ov?.reviewsCount ?? spot.ratings_count;
+  // Lee directamente los datos reales recalculados en Supabase
+  const avg = spot.bayesian_rating;
+  const count = spot.ratings_count;
   const likes = spot.cover_photo?.likes ?? 0;
   return calculateEzetuScore(avg, count, likes);
 }
