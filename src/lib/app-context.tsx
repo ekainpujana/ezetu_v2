@@ -14,13 +14,15 @@ export interface UserReview {
   tip?: string;
   date: string;
 }
+
 import { makeT } from './i18n';
-import { computeWeightedVote } from './rating-overrides';
+import { computeXp, levelProgress, type LevelProgress } from './passport-progress';
 import {
   fetchVisits, markVisited, unmarkVisited,
   fetchWishlist, toggleWishlist,
   fetchLikedPhotoIds, togglePhotoLike,
   fetchMyRatings, fetchFollowedAuthors,
+  fetchMyPhotos, fetchMyPioneerSpotIds, fetchMyTips,
 } from './data';
 import { replaceFollowedUsers, toUserProfile } from './followed-users';
 import { geoLabel } from './geo';
@@ -81,8 +83,8 @@ interface AppCtx {
   setPrefilledComarca: (v: string | null) => void;
   prefilledPlaceQuery: string | null;
   setPrefilledPlaceQuery: (q: string | null) => void;
-sharedPhotoFile: File | null;
-setSharedPhotoFile: (f: File | null) => void;
+  sharedPhotoFile: File | null;
+  setSharedPhotoFile: (f: File | null) => void;
   wishlistOpen: boolean;
   setWishlistOpen: (v: boolean) => void;
   focusedSpotId: string | null;
@@ -132,6 +134,10 @@ setSharedPhotoFile: (f: File | null) => void;
   addUserPhoto: (photo: Photo) => void;
   userTips: Tip[];
   addUserTip: (tip: Tip) => void;
+  pioneerSpotIds: string[];
+  addPioneerSpotId: (spotId: string) => void;
+  xp: number;
+  xpProgress: LevelProgress;
   user: AuthUser | null;
   isAuthenticated: boolean;
   authOpen: boolean;
@@ -145,15 +151,28 @@ const Ctx = createContext<AppCtx | null>(null);
 
 const LANG_KEY = 'ezetu.lang';
 const THEME_KEY = 'ezetu.theme';
-const VISITED_KEY = 'ezetu.visited';
-const SAVED_KEY = 'ezetu_saved_spots';
 const ROLE_KEY = 'ezetu.test_role';
 const DELETED_PHOTOS_KEY = 'ezetu_deleted_photos';
 const DELETED_TIPS_KEY = 'ezetu_deleted_tips';
-const LIKED_PHOTOS_KEY = 'ezetu_liked_photos';
-const USER_REVIEWS_KEY = 'ezetu_user_reviews';
-const USER_PHOTOS_KEY = 'ezetu_user_photos';
 const USER_KEY = 'ezetu_user';
+
+const LEGACY_PROGRESS_KEYS = [
+  'ezetu.visited',
+  'ezetu_saved_spots',
+  'ezetu_liked_photos',
+  'ezetu_user_reviews',
+  'ezetu_user_photos',
+  'ezetu_pioneer_spots',
+  'ezetu_passport_tiers',
+  'ezetu_followed_users',
+  'ezetu_spot_ratings_overrides',
+];
+
+function clearLegacyProgressStorage() {
+  try {
+    for (const k of LEGACY_PROGRESS_KEYS) localStorage.removeItem(k);
+  } catch { /* ignore */ }
+}
 
 function resolveTheme(mode: ThemeMode): ResolvedTheme {
   if (mode === 'auto') return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
@@ -169,32 +188,6 @@ const EMPTY_REVIEWS: Record<string, UserReview> = {};
 const EMPTY_PHOTOS: Photo[] = [];
 const EMPTY_TIPS: Tip[] = [];
 const RETURN_FALSE = () => false;
-
-function loadVisited(): Set<string> {
-  try {
-    const raw = localStorage.getItem(VISITED_KEY);
-    if (raw === null) return new Set();
-    const arr = JSON.parse(raw) as string[];
-    return Array.isArray(arr) ? new Set(arr) : new Set();
-  } catch { return new Set(); }
-}
-
-function saveVisited(ids: Set<string>) {
-  try { localStorage.setItem(VISITED_KEY, JSON.stringify([...ids])); } catch { /* ignore */ }
-}
-
-function loadSaved(): string[] {
-  try {
-    const raw = localStorage.getItem(SAVED_KEY);
-    if (!raw) return [];
-    const arr = JSON.parse(raw);
-    return Array.isArray(arr) ? arr : [];
-  } catch { return []; }
-}
-
-function persistSaved(ids: string[]) {
-  try { localStorage.setItem(SAVED_KEY, JSON.stringify(ids)); } catch { /* ignore */ }
-}
 
 export function AppProvider({ children }: { children: ReactNode }) {
   const [themeMode, setThemeModeState] = useState<ThemeMode>(() => {
@@ -219,7 +212,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [contributeOpen, setContributeOpen] = useState(false);
   const [prefilledComarca, setPrefilledComarca] = useState<string | null>(null);
   const [prefilledPlaceQuery, setPrefilledPlaceQuery] = useState<string | null>(null);
-const [sharedPhotoFile, setSharedPhotoFile] = useState<File | null>(null);
+  const [sharedPhotoFile, setSharedPhotoFile] = useState<File | null>(null);
   const [wishlistOpen, setWishlistOpen] = useState(false);
   const [focusedSpotId, setFocusedSpotId] = useState<string | null>(null);
   const [focusedAreaBounds, setFocusedAreaBounds] = useState<[[number, number], [number, number]] | null>(null);
@@ -230,8 +223,16 @@ const [sharedPhotoFile, setSharedPhotoFile] = useState<File | null>(null);
   const [lightboxPhotoSpots, setLightboxPhotoSpots] = useState<Record<string, Spot> | null>(null);
   const [lightboxViewSpot, setLightboxViewSpot] = useState<((spot: Spot) => void) | null>(null);
   const [lightboxAwardLabels, setLightboxAwardLabels] = useState<Record<string, string> | null>(null);
-  const [visitedSpotIds, setVisitedSpotIds] = useState<Set<string>>(() => loadVisited());
-  const [savedSpotIds, setSavedSpotIds] = useState<string[]>(() => loadSaved());
+
+  const [visitedSpotIds, setVisitedSpotIds] = useState<Set<string>>(() => new Set());
+  const [savedSpotIds, setSavedSpotIds] = useState<string[]>([]);
+  const [likedPhotoIds, setLikedPhotoIds] = useState<string[]>([]);
+  const [userReviews, setUserReviews] = useState<Record<string, UserReview>>({});
+  const [userPhotos, setUserPhotos] = useState<Photo[]>([]);
+  const [userTips, setUserTips] = useState<Tip[]>([]);
+  const [pioneerSpotIds, setPioneerSpotIds] = useState<string[]>([]);
+  const [activeSpotIds, setActiveSpotIds] = useState<Set<string> | null>(null);
+
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [rankingsFilter, setRankingsFilter] = useState<RankingsFilter | null>(null);
   const [userRole, setUserRoleState] = useState<'user' | 'admin'>(() => (localStorage.getItem(ROLE_KEY) === 'admin' ? 'admin' : 'user'));
@@ -244,16 +245,6 @@ const [sharedPhotoFile, setSharedPhotoFile] = useState<File | null>(null);
   const [deletedTipIds, setDeletedTipIds] = useState<string[]>(() => {
     try { return JSON.parse(localStorage.getItem(DELETED_TIPS_KEY) ?? '[]'); } catch { return []; }
   });
-  const [likedPhotoIds, setLikedPhotoIds] = useState<string[]>(() => {
-    try { return JSON.parse(localStorage.getItem(LIKED_PHOTOS_KEY) ?? '[]'); } catch { return []; }
-  });
-  const [userReviews, setUserReviews] = useState<Record<string, UserReview>>(() => {
-    try { return JSON.parse(localStorage.getItem(USER_REVIEWS_KEY) ?? '{}'); } catch { return {}; }
-  });
-  const [userPhotos, setUserPhotos] = useState<Photo[]>(() => {
-    try { return JSON.parse(localStorage.getItem(USER_PHOTOS_KEY) ?? '[]'); } catch { return []; }
-  });
-  const [userTips, setUserTips] = useState<Tip[]>([]);
   const [user, setUser] = useState<AuthUser | null>(() => {
     try { return JSON.parse(localStorage.getItem(USER_KEY) ?? 'null'); } catch { return null; }
   });
@@ -262,82 +253,119 @@ const [sharedPhotoFile, setSharedPhotoFile] = useState<File | null>(null);
   const t = useMemo(() => makeT(lang), [lang]);
   const bumpSpotsRefresh = useCallback(() => setSpotsRefreshKey((k) => k + 1), []);
 
-  // Hidratar datos del usuario desde Supabase al iniciar sesión
+  // Limpiar restos viejos de progreso en localStorage al arrancar si hay Supabase
+  useEffect(() => {
+    if (hasSupabase) clearLegacyProgressStorage();
+  }, []);
+
+  // Hidratar 100% de los datos del usuario desde Supabase
   useEffect(() => {
     if (!hasSupabase || !user?.id) return;
     let alive = true;
 
-    fetchVisits()
-      .then((rows) => {
-        if (!alive) return;
-        const next = new Set(rows.map((r) => r.spot_id));
-        setVisitedSpotIds(next);
-        saveVisited(next);
-      })
-      .catch(() => {});
+    (async () => {
+      try {
+        const { data: authData } = await supabase.auth.getSession();
+        if (!alive || !authData.session?.user?.id) return;
+      } catch {
+        return;
+      }
 
-    fetchWishlist()
-      .then((rows) => {
-        if (!alive) return;
-        const next = rows.map((r) => r.spot_id);
-        setSavedSpotIds(next);
-        persistSaved(next);
-      })
-      .catch(() => {});
+      supabase
+        .from('spots')
+        .select('id')
+        .then(({ data, error }) => {
+          if (!alive || error) return;
+          setActiveSpotIds(new Set((data ?? []).map((s: { id: string }) => s.id)));
+        })
+        .catch(() => {});
 
-    fetchLikedPhotoIds()
-      .then((ids) => {
-        if (!alive) return;
-        setLikedPhotoIds(ids);
-        try { localStorage.setItem(LIKED_PHOTOS_KEY, JSON.stringify(ids)); } catch { /* ignore */ }
-      })
-      .catch(() => {});
+      fetchVisits()
+        .then((rows) => {
+          if (!alive) return;
+          setVisitedSpotIds(new Set(rows.map((r) => r.spot_id)));
+        })
+        .catch(() => {});
 
-    fetchMyRatings()
-      .then((rows) => {
-        if (!alive) return;
-        if (rows.length === 0) return;
-        const next: Record<string, UserReview> = {};
-        for (const r of rows) {
-          const sp = r.spot;
-          const cp = sp?.cover_photo;
-          const cover = Array.isArray(cp)
-            ? [...cp].sort((a, b) => b.likes - a.likes)[0]
-            : cp ?? undefined;
-          const overallVal = r.overall ?? Math.round((r.photogenic + r.tranquility + r.accessibility) / 3);
-          next[r.spot_id] = {
-            spotId: r.spot_id,
-            spotName: sp ? localizedSpotName(sp, lang) : r.spot_id,
-            province: sp ? (sp.province ? geoLabel(sp.province, lang) : getLocalizedCountry(sp, lang).name) : '',
-            image: cover?.image_url,
-            overall: overallVal,
-            photogenic: r.photogenic,
-            tranquility: r.tranquility,
-            accessibility: r.accessibility,
-            date: r.created_at ?? new Date().toISOString(),
-          };
-        }
-        setUserReviews((prev) => {
-          const merged: Record<string, UserReview> = { ...next };
-          const now = Date.now();
-          for (const [id, rev] of Object.entries(prev)) {
-            const ageMs = now - Date.parse(rev.date || '');
-            if (Number.isFinite(ageMs) && ageMs < 30000) {
-              merged[id] = rev;
-            }
+      fetchWishlist()
+        .then((rows) => {
+          if (!alive) return;
+          setSavedSpotIds(rows.map((r) => r.spot_id));
+        })
+        .catch(() => {});
+
+      fetchLikedPhotoIds()
+        .then((ids) => {
+          if (!alive) return;
+          setLikedPhotoIds(ids);
+        })
+        .catch(() => {});
+
+      fetchMyPhotos()
+        .then((rows) => {
+          if (!alive) return;
+          setUserPhotos(rows);
+        })
+        .catch(() => {});
+
+      fetchMyTips()
+        .then((rows) => {
+          if (!alive) return;
+          setUserTips(rows);
+        })
+        .catch(() => {});
+
+      fetchMyPioneerSpotIds()
+        .then((ids) => {
+          if (!alive) return;
+          setPioneerSpotIds(ids);
+        })
+        .catch(() => {});
+
+      fetchMyRatings()
+        .then((rows) => {
+          if (!alive) return;
+          const next: Record<string, UserReview> = {};
+          for (const r of rows) {
+            const sp = r.spot;
+            const cp = sp?.cover_photo;
+            const cover = Array.isArray(cp)
+              ? [...cp].sort((a, b) => b.likes - a.likes)[0]
+              : cp ?? undefined;
+            const overallVal = r.overall ?? Math.round((r.photogenic + r.tranquility + r.accessibility) / 3);
+            next[r.spot_id] = {
+              spotId: r.spot_id,
+              spotName: sp ? localizedSpotName(sp, lang) : r.spot_id,
+              province: sp ? (sp.province ? geoLabel(sp.province, lang) : getLocalizedCountry(sp, lang).name) : '',
+              image: cover?.image_url,
+              overall: overallVal,
+              photogenic: r.photogenic,
+              tranquility: r.tranquility,
+              accessibility: r.accessibility,
+              date: r.created_at ?? new Date().toISOString(),
+            };
           }
-          try { localStorage.setItem(USER_REVIEWS_KEY, JSON.stringify(merged)); } catch { /* ignore */ }
-          return merged;
-        });
-      })
-      .catch(() => {});
+          setUserReviews((prev) => {
+            const merged: Record<string, UserReview> = { ...next };
+            const now = Date.now();
+            for (const [id, rev] of Object.entries(prev)) {
+              const ageMs = now - Date.parse(rev.date || '');
+              if (Number.isFinite(ageMs) && ageMs < 30000) {
+                merged[id] = rev;
+              }
+            }
+            return merged;
+          });
+        })
+        .catch(() => {});
 
-    fetchFollowedAuthors()
-      .then((authors) => {
-        if (!alive) return;
-        replaceFollowedUsers(authors.map((a) => toUserProfile(a)));
-      })
-      .catch(() => {});
+      fetchFollowedAuthors()
+        .then((authors) => {
+          if (!alive) return;
+          replaceFollowedUsers(authors.map((a) => toUserProfile(a)));
+        })
+        .catch(() => {});
+    })();
 
     return () => { alive = false; };
   }, [user?.id, lang, spotsRefreshKey]);
@@ -450,7 +478,6 @@ const [sharedPhotoFile, setSharedPhotoFile] = useState<File | null>(null);
         next.add(spotId);
         markVisited(spotId).catch(() => {});
       }
-      saveVisited(next);
       return next;
     });
     bumpSpotsRefresh();
@@ -466,7 +493,6 @@ const [sharedPhotoFile, setSharedPhotoFile] = useState<File | null>(null);
       if (prev.has(spotId)) return prev;
       const next = new Set(prev);
       next.add(spotId);
-      saveVisited(next);
       return next;
     });
     markVisited(spotId).catch(() => {});
@@ -477,7 +503,6 @@ const [sharedPhotoFile, setSharedPhotoFile] = useState<File | null>(null);
     setSavedSpotIds((prev) => {
       const has = prev.includes(spotId);
       const next = has ? prev.filter((id) => id !== spotId) : [...prev, spotId];
-      persistSaved(next);
       if (!has) showToast(lang === 'EUS' ? 'Zure zerrenda gordetara gehitu da!' : lang === 'PT' ? 'Adicionado aos teus locais guardados!' : lang === 'EN' ? 'Added to your saved places!' : '¡Añadido a tus lugares guardados!', '🔖');
       return next;
     });
@@ -493,33 +518,30 @@ const [sharedPhotoFile, setSharedPhotoFile] = useState<File | null>(null);
       return;
     }
     const wasLiked = likedPhotoIds.includes(photoId);
-    setLikedPhotoIds((prev) => {
-      const next = prev.includes(photoId) ? prev.filter((id) => id !== photoId) : [...prev, photoId];
-      try { localStorage.setItem(LIKED_PHOTOS_KEY, JSON.stringify(next)); } catch { /* ignore */ }
-      return next;
-    });
+    setLikedPhotoIds((prev) => (prev.includes(photoId) ? prev.filter((id) => id !== photoId) : [...prev, photoId]));
     togglePhotoLike(photoId, wasLiked).catch(() => {});
   }, [user, likedPhotoIds, setAuthOpen]);
 
   const saveUserReview = useCallback((review: UserReview) => {
-    setUserReviews((prev) => {
-      const next = { ...prev, [review.spotId]: review };
-      try { localStorage.setItem(USER_REVIEWS_KEY, JSON.stringify(next)); } catch { /* ignore */ }
-      return next;
-    });
+    setUserReviews((prev) => ({ ...prev, [review.spotId]: review }));
   }, []);
 
   const addUserPhoto = useCallback((photo: Photo) => {
-    setUserPhotos((prev) => {
-      if (prev.some((p) => p.id === photo.id)) return prev;
-      const next = [photo, ...prev];
-      try { localStorage.setItem(USER_PHOTOS_KEY, JSON.stringify(next)); } catch { /* ignore */ }
-      return next;
-    });
+    setUserPhotos((prev) => (prev.some((p) => p.id === photo.id) ? prev : [photo, ...prev]));
   }, []);
 
   const addUserTip = useCallback((tip: Tip) => {
     setUserTips((prev) => (prev.some((tp) => tp.id === tip.id) ? prev : [tip, ...prev]));
+  }, []);
+
+  const addPioneerSpotId = useCallback((spotId: string) => {
+    setPioneerSpotIds((prev) => (prev.includes(spotId) ? prev : [...prev, spotId]));
+    setActiveSpotIds((prev) => {
+      if (!prev) return prev;
+      const next = new Set(prev);
+      next.add(spotId);
+      return next;
+    });
   }, []);
 
   const login = useCallback((u: AuthUser) => {
@@ -528,27 +550,14 @@ const [sharedPhotoFile, setSharedPhotoFile] = useState<File | null>(null);
       const isLegacyOwner = ADMIN_EMAILS.includes((u.email ?? '').trim().toLowerCase());
       if (prevUid !== u.id && !(prevUid === null && isLegacyOwner)) {
         setVisitedSpotIds(new Set());
-        saveVisited(new Set());
         setSavedSpotIds([]);
-        persistSaved([]);
         setLikedPhotoIds([]);
-        localStorage.removeItem(LIKED_PHOTOS_KEY);
         setUserReviews({});
-        localStorage.removeItem(USER_REVIEWS_KEY);
         setUserPhotos([]);
-        localStorage.removeItem(USER_PHOTOS_KEY);
         setUserTips([]);
-        localStorage.removeItem('ezetu_pioneer_spots');
-        localStorage.removeItem('ezetu_passport_tiers');
-        localStorage.removeItem('ezetu_followed_users');
-        localStorage.removeItem('ezetu_spot_ratings_overrides');
+        setPioneerSpotIds([]);
+        clearLegacyProgressStorage();
         removeUserAvatar();
-      } else {
-        setVisitedSpotIds(loadVisited());
-        setSavedSpotIds(loadSaved());
-        try { setLikedPhotoIds(JSON.parse(localStorage.getItem(LIKED_PHOTOS_KEY) ?? '[]')); } catch { setLikedPhotoIds([]); }
-        try { setUserReviews(JSON.parse(localStorage.getItem(USER_REVIEWS_KEY) ?? '{}')); } catch { setUserReviews({}); }
-        try { setUserPhotos(JSON.parse(localStorage.getItem(USER_PHOTOS_KEY) ?? '[]')); } catch { setUserPhotos([]); }
       }
       localStorage.setItem(LAST_UID_KEY, u.id);
       localStorage.setItem(USER_KEY, JSON.stringify(u));
@@ -565,11 +574,7 @@ const [sharedPhotoFile, setSharedPhotoFile] = useState<File | null>(null);
       try { localStorage.setItem(USER_KEY, JSON.stringify(next)); } catch { /* ignore */ }
       return next;
     });
-    setUserPhotos((prev) => {
-      const next = prev.map((p) => ({ ...p, author: clean }));
-      try { localStorage.setItem(USER_PHOTOS_KEY, JSON.stringify(next)); } catch { /* ignore */ }
-      return next;
-    });
+    setUserPhotos((prev) => prev.map((p) => ({ ...p, author: clean })));
     setUserTips((prev) => prev.map((tp) => ({ ...tp, author: clean })));
     bumpSpotsRefresh();
   }, [bumpSpotsRefresh]);
@@ -582,22 +587,16 @@ const [sharedPhotoFile, setSharedPhotoFile] = useState<File | null>(null);
       localStorage.removeItem(USER_KEY);
       localStorage.removeItem('supabase.auth.token');
       localStorage.removeItem(ROLE_KEY);
-      localStorage.removeItem(VISITED_KEY);
-      localStorage.removeItem(SAVED_KEY);
-      localStorage.removeItem(LIKED_PHOTOS_KEY);
-      localStorage.removeItem(USER_REVIEWS_KEY);
-      localStorage.removeItem(USER_PHOTOS_KEY);
-      localStorage.removeItem('ezetu_pioneer_spots');
-      localStorage.removeItem('ezetu_passport_tiers');
-      localStorage.removeItem('ezetu_followed_users');
-      localStorage.removeItem('ezetu_spot_ratings_overrides');
+      clearLegacyProgressStorage();
     } catch { /* ignore */ }
+    replaceFollowedUsers([]);
     setVisitedSpotIds(new Set());
     setSavedSpotIds([]);
     setLikedPhotoIds([]);
     setUserReviews({});
     setUserPhotos([]);
     setUserTips([]);
+    setPioneerSpotIds([]);
     setUserRoleState('user');
     setUser(null);
     setAuthOpen(false);
@@ -659,6 +658,39 @@ const [sharedPhotoFile, setSharedPhotoFile] = useState<File | null>(null);
 
   const isAdmin = !!user?.email && ADMIN_EMAILS.includes(user.email.trim().toLowerCase());
 
+  // Cálculo ÚNICO centralizado de XP y Nivel (compartido por UserMenu y PassportView)
+  const { xp, xpProgress } = useMemo(() => {
+    if (!user) return { xp: 0, xpProgress: levelProgress(0) };
+    const hasFilter = activeSpotIds !== null;
+    const validVisits = hasFilter
+      ? [...visitedSpotIds].filter((id) => activeSpotIds.has(id)).length
+      : visitedSpotIds.size;
+    const validReviews = hasFilter
+      ? Object.keys(userReviews).filter((id) => activeSpotIds.has(id)).length
+      : Object.keys(userReviews).length;
+    const deletedPhotos = new Set(deletedPhotoIds);
+    const validPhotos = userPhotos.filter(
+      (p) => !deletedPhotos.has(p.id) && (!hasFilter || activeSpotIds.has(p.spot_id)),
+    );
+    const totalLikes = validPhotos.reduce((sum, p) => sum + (Number(p.likes) || 0), 0);
+    const deletedTips = new Set(deletedTipIds);
+    const validTips = userTips.filter(
+      (tp) => !deletedTips.has(tp.id) && (!hasFilter || activeSpotIds.has(tp.spot_id)),
+    );
+    const validPioneers = hasFilter
+      ? pioneerSpotIds.filter((id) => activeSpotIds.has(id)).length
+      : pioneerSpotIds.length;
+    const total = computeXp({
+      visits: validVisits,
+      reviews: validReviews,
+      photos: validPhotos.length,
+      tips: validTips.length,
+      photoLikes: totalLikes,
+      pioneerSpots: validPioneers,
+    });
+    return { xp: total, xpProgress: levelProgress(total) };
+  }, [user, activeSpotIds, visitedSpotIds, userReviews, userPhotos, deletedPhotoIds, userTips, deletedTipIds, pioneerSpotIds]);
+
   const value: AppCtx = {
     mapLayer, setMapLayer,
     photographerOpen, setPhotographerOpen,
@@ -687,6 +719,10 @@ const [sharedPhotoFile, setSharedPhotoFile] = useState<File | null>(null);
     addUserPhoto,
     userTips: user ? userTips : EMPTY_TIPS,
     addUserTip,
+    pioneerSpotIds: user ? pioneerSpotIds : EMPTY_STRINGS,
+    addPioneerSpotId,
+    xp,
+    xpProgress,
     user,
     isAuthenticated: !!user,
     authOpen, setAuthOpen,
@@ -713,7 +749,7 @@ export function useApp(): AppCtx {
     contributeOpen: false, setContributeOpen: noop as AppCtx['setContributeOpen'],
     prefilledComarca: null, setPrefilledComarca: noop as AppCtx['setPrefilledComarca'],
     prefilledPlaceQuery: null, setPrefilledPlaceQuery: noop as AppCtx['setPrefilledPlaceQuery'],
-sharedPhotoFile: null, setSharedPhotoFile: noop as AppCtx['setSharedPhotoFile'],
+    sharedPhotoFile: null, setSharedPhotoFile: noop as AppCtx['setSharedPhotoFile'],
     wishlistOpen: false, setWishlistOpen: noop as AppCtx['setWishlistOpen'],
     focusedSpotId: null, setFocusedSpotId: noop as AppCtx['setFocusedSpotId'],
     focusedAreaBounds: null, setFocusedAreaBounds: noop as AppCtx['setFocusedAreaBounds'],
@@ -740,6 +776,8 @@ sharedPhotoFile: null, setSharedPhotoFile: noop as AppCtx['setSharedPhotoFile'],
     userReviews: {}, saveUserReview: noop as AppCtx['saveUserReview'],
     userPhotos: [], addUserPhoto: noop as AppCtx['addUserPhoto'],
     userTips: [], addUserTip: noop as AppCtx['addUserTip'],
+    pioneerSpotIds: [], addPioneerSpotId: noop as AppCtx['addPioneerSpotId'],
+    xp: 0, xpProgress: levelProgress(0),
     user: null, isAuthenticated: false, authOpen: false, setAuthOpen: noop as AppCtx['setAuthOpen'],
     login: noop as AppCtx['login'], updateUserName: noop as AppCtx['updateUserName'], logout: noop as AppCtx['logout'],
   };
