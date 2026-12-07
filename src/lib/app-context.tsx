@@ -142,6 +142,8 @@ interface AppCtx {
   isAuthenticated: boolean;
   authOpen: boolean;
   setAuthOpen: (v: boolean) => void;
+  passwordRecovery: boolean;
+  setPasswordRecovery: (v: boolean) => void;
   login: (user: AuthUser) => void;
   updateUserName: (name: string) => void;
   logout: () => Promise<void>;
