@@ -258,7 +258,7 @@ export function PassportView({ refreshKey }: { refreshKey?: number }) {
       return {
         ...r,
         spotName: sp ? localizedSpotName(sp, lang) : r.spotName,
-        province: sp?.province ? geoLabel(sp.province, lang) : geoLabel(r.province, lang),
+        province: sp?.province ? geoLabel(sp.province, lang, sp?.translations) : geoLabel(r.province, lang),
         tip: writtenTip ?? r.tip,
       };
     })
