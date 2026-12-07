@@ -1582,6 +1582,64 @@ export async function deleteSupportMessage(id: string): Promise<void> {
   if (error) throw error;
 }
 
+export interface CustomPlaceRow {
+  id: string;
+  name: string;
+  country: string;
+  country_code: string;
+  region: string;
+  euskal_herria: string | null;
+  latitude: number;
+  longitude: number;
+  category_hint: Category;
+  created_at: string;
+}
+
+export async function fetchCustomPlaces(): Promise<CustomPlaceRow[]> {
+  if (!hasSupabase) return [];
+  const { data, error } = await supabase
+    .from('custom_places')
+    .select('*')
+    .order('created_at', { ascending: false });
+  if (error) throw error;
+  return (data ?? []) as CustomPlaceRow[];
+}
+
+export async function insertCustomPlace(input: {
+  name: string;
+  country: string;
+  country_code: string;
+  region: string;
+  euskal_herria?: string | null;
+  latitude: number;
+  longitude: number;
+  category_hint: Category;
+}): Promise<CustomPlaceRow> {
+  if (!hasSupabase) throw new Error('Supabase is not configured');
+  const { data, error } = await supabase
+    .from('custom_places')
+    .insert({
+      name: input.name.trim(),
+      country: input.country.trim(),
+      country_code: input.country_code.trim().toUpperCase(),
+      region: canonicalProvince(input.region.trim()),
+      euskal_herria: input.euskal_herria?.trim() || null,
+      latitude: input.latitude,
+      longitude: input.longitude,
+      category_hint: input.category_hint,
+    })
+    .select('*')
+    .single();
+  if (error) throw error;
+  return data as CustomPlaceRow;
+}
+
+export async function deleteCustomPlace(id: string): Promise<void> {
+  if (!hasSupabase) return;
+  const { error } = await supabase.from('custom_places').delete().eq('id', id);
+  if (error) throw error;
+}
+
 export function computeStats(visits: Visit[], spotsById: Map<string, Spot>): Stats {
   let cities = 0, villages = 0, nature = 0;
   const countries = new Set<string>();
