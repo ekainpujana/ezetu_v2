@@ -643,8 +643,8 @@ export async function insertSpotWithPhoto(
   if (!hasSupabase) throw new Error('Supabase is not configured');
   const uid = await requireLiveAuthUid();
   const bayesian = +(ratings.overall ?? (ratings.photogenic + ratings.tranquility + ratings.accessibility) / 3).toFixed(1);
-  const { canonicalName, translations } = await resolveSpotTranslations(place, place.name, activeLang);
-  const prov = canonicalProvince(place.euskal_herria ?? place.region);
+  const { canonicalName, canonicalRegion, translations } = await resolveSpotTranslations(place, place.name, activeLang);
+  const prov = canonicalProvince(place.euskal_herria ?? canonicalRegion);
 
   const { data: spotData, error: spotErr } = await supabase
     .from('spots')
