@@ -103,17 +103,28 @@ export function canonicalProvince(raw: string): string {
   return entry ? entry.canonical : raw.trim();
 }
 
-export function geoLabel(key: string, lang: LangCode | string): string {
+export function geoLabel(
+  key: string,
+  lang: LangCode | string,
+  translations?: Record<string, string> | null,
+): string {
   const entry = ENTRY_BY_KEY.get(normGeo(key));
-  if (!entry) return key;
   const k = String(lang).toUpperCase();
-  if (k === 'EUS' || k === 'EU') return entry.eu;
-  if (k === 'ES') return entry.es;
-  if (k === 'FR') return entry.fr;
-  if (k === 'IT') return entry.it;
-  if (k === 'DE') return entry.de;
-  if (k === 'PT') return entry.pt;
-  return entry.en;
+  if (entry) {
+    if (k === 'EUS' || k === 'EU') return entry.eu;
+    if (k === 'ES') return entry.es;
+    if (k === 'FR') return entry.fr;
+    if (k === 'IT') return entry.it;
+    if (k === 'DE') return entry.de;
+    if (k === 'PT') return entry.pt;
+    return entry.en;
+  }
+  if (translations) {
+    const short = k === 'EUS' || k === 'EU' ? 'eu' : k.toLowerCase().slice(0, 2);
+    const tr = translations[`region_${short}`] || translations.region_es || translations.region_en;
+    if (tr && tr.trim()) return tr.trim();
+  }
+  return key;
 }
 
 export function getDistanceKm(lat1: number, lon1: number, lat2: number, lon2: number): number {
