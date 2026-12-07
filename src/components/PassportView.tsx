@@ -92,7 +92,13 @@ export function PassportView({ refreshKey }: { refreshKey?: number }) {
   const { spots, loading: spotsLoading } = useSpots(effectiveRefresh);
   const passLang = toPassportLang(lang);
   const t = useMemo(() => createPassportT(passLang), [passLang]);
-  const actLang: ActivityLang = lang === 'EUS' ? 'eu' : lang === 'EN' ? 'en' : lang === 'PT' ? 'pt' : 'es';
+  const actLang: ActivityLang =
+    lang === 'EUS' ? 'eu' :
+    lang === 'EN' ? 'en' :
+    lang === 'PT' ? 'pt' :
+    lang === 'FR' ? 'fr' :
+    lang === 'DE' ? 'de' :
+    lang === 'IT' ? 'it' : 'es';
 
   const [fetchedPhotos, setFetchedPhotos] = useState<OwnedPhoto[]>([]);
   const [fetchedLoaded, setFetchedLoaded] = useState(false);
