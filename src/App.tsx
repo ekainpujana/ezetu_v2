@@ -98,18 +98,11 @@ useEffect(() => {
         {tab === 'passport' && <PassportView refreshKey={spotsRefreshKey} />}
       </main>
 
-      {contributeOpen && <ContributeModal onClose={() => setContributeOpen(false)} />}
       {uploadOpen && <UploadModal onClose={() => setUploadOpen(false)} onUploaded={() => {}} />}
-      {addPlaceOpen && (
-        <AddPlaceModal
-          onClose={() => { setAddPlaceOpen(false); setPrefilledComarca(null); }}
-          onCreated={() => { bumpSpotsRefresh(); }}
-        />
-      )}
-      {addPlaceWithPhotoOpen && (
+      {(addPlaceOpen || addPlaceWithPhotoOpen) && (
         <AddPlaceModal
           withPhoto
-          onClose={() => { setAddPlaceWithPhotoOpen(false); setPrefilledComarca(null); }}
+          onClose={() => { setAddPlaceOpen(false); setAddPlaceWithPhotoOpen(false); setPrefilledComarca(null); }}
           onCreated={() => { bumpSpotsRefresh(); }}
         />
       )}
