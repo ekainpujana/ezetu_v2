@@ -192,34 +192,71 @@ function detectEuskalProvince(item: GeoapifyItem): string | null {
   return null;
 }
 
+async function searchCustomPlacesInSupabase(query: string): Promise<AutocompletePlace[]> {
+  if (!hasSupabase) return [];
+  const qNorm = stripAccents(query.trim());
+  if (!qNorm) return [];
+  try {
+    const { data, error } = await supabase
+      .from('custom_places')
+      .select('*')
+      .order('created_at', { ascending: false })
+      .limit(200);
+    if (error || !data) return [];
+    return (data as CustomPlaceRow[])
+      .filter((row) => stripAccents(row.name).includes(qNorm) || stripAccents(row.region).includes(qNorm))
+      .slice(0, 5)
+      .map((row) => ({
+        name: row.name,
+        country: row.country,
+        country_code: row.country_code,
+        region: row.region,
+        euskal_herria: row.euskal_herria,
+        latitude: row.latitude,
+        longitude: row.longitude,
+        category_hint: row.category_hint,
+      }));
+  } catch {
+    return [];
+  }
+}
+
 export async function searchPlacesWorldwide(
   query: string,
   lang: string,
   signal?: AbortSignal,
 ): Promise<{ places: AutocompletePlace[]; blockedBroadArea: boolean; blockedUrban: { name: string; city: string } | null }> {
   const q = query.trim();
-  if (q.length < 3) return { places: searchAutocomplete(q), blockedBroadArea: false, blockedUrban: null }
-;
+  if (q.length < 3) return { places: searchAutocomplete(q), blockedBroadArea: false, blockedUrban: null };
+
+  const customPromise = searchCustomPlacesInSupabase(q);
 
   if (!GEOAPIFY_KEY || GEOAPIFY_KEY.startsWith('PON_AQUI')) {
-    return { places: searchAutocomplete(q), blockedBroadArea: false, blockedUrban: null }
-;
+    const customMatches = await customPromise;
+    return { places: [...customMatches, ...searchAutocomplete(q)].slice(0, 8), blockedBroadArea: false, blockedUrban: null };
   }
 
   const apiLang = lang === 'EUS' ? 'eu' : lang.toLowerCase();
   const url = `https://api.geoapify.com/v1/geocode/autocomplete?text=${encodeURIComponent(q)}&limit=10&lang=${apiLang}&format=json&apiKey=${GEOAPIFY_KEY}`;
 
-  const res = await fetch(url, { signal });
-  if (!res.ok) return { places: searchAutocomplete(q), blockedBroadArea: false, blockedUrban: null }
-;
+  const [customMatches, res] = await Promise.all([
+    customPromise,
+    fetch(url, { signal }).catch(() => null),
+  ]);
+
+  if (!res || !res.ok) {
+    return { places: [...customMatches, ...searchAutocomplete(q)].slice(0, 8), blockedBroadArea: false, blockedUrban: null };
+  }
 
   const data = (await res.json()) as { results?: GeoapifyItem[] };
   const raw = data.results ?? [];
 
   let blockedBroad = false;
   let firstBlockedUrban: { name: string; city: string } | null = null;
-  const places: AutocompletePlace[] = [];
-  const seen = new Set<string>();
+  const places: AutocompletePlace[] = [...customMatches];
+  const seen = new Set<string>(
+    customMatches.map((p) => `${stripAccents(p.name)}-${p.country_code.toUpperCase()}`),
+  );
 
   for (const item of raw) {
     if (typeof item.lat !== 'number' || typeof item.lon !== 'number') continue;
