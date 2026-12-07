@@ -76,6 +76,11 @@ const GEO_ENTRIES: GeoEntry[] = [
   { canonical: 'Valais', eu: 'Valais', es: 'Valais', en: 'Valais', fr: 'Valais', it: 'Vallese', de: 'Wallis', pt: 'Valais', aliases: ['Wallis', 'Vallese'] },
   { canonical: 'Bernese Oberland', eu: 'Bernako Oberland', es: 'Oberland Bernés', en: 'Bernese Oberland', fr: 'Oberland bernois', it: 'Oberland Bernese', de: 'Berner Oberland', pt: 'Oberland Bernês' },
   { canonical: 'Patagonia', eu: 'Patagonia', es: 'Patagonia', en: 'Patagonia', fr: 'Patagonie', it: 'Patagonia', de: 'Patagonien', pt: 'Patagónia' },
+
+  // Europa (regiones ya subidas)
+  { canonical: 'Chequia', eu: 'Txekia', es: 'Chequia', en: 'Czechia', fr: 'Tchéquie', it: 'Cechia', de: 'Tschechien', pt: 'Chéquia', aliases: ['Txekia', 'Czechia', 'Czech Republic', 'República Checa', 'Tchéquie', 'Cechia', 'Tschechien', 'Chéquia', 'Tchequia'] },
+  { canonical: 'Jutlandia Septentrional', eu: 'Ipar Jutlandia', es: 'Jutlandia Septentrional', en: 'North Jutland', fr: 'Jutland du Nord', it: 'Jutland Settentrionale', de: 'Nordjütland', pt: 'Jutlândia do Norte', aliases: ['Ipar Jutlandia', 'Nordjylland', 'North Denmark Region', 'North Jutland', 'Region Nordjylland', 'Jutland du Nord', 'Jutland Settentrionale', 'Nordjütland', 'Jutlândia do Norte'] },
+];
 ];
 
 function normGeo(s: string): string {
