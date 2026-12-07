@@ -99,7 +99,7 @@ export function QuickRateModal({ spot, onClose }: QuickRateModalProps) {
       }
 
       onClose();
-    } catch {
+    } catch (err) { console.error('[QuickRateModal]', err);
       showToast(
         lang === 'EUS'
           ? 'Errorea balorazioa gordetzean. Egiaztatu zure saioa.'
