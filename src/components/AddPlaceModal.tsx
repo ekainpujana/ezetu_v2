@@ -101,7 +101,7 @@ export function AddPlaceModal({ onClose, onCreated, withPhoto = false }: { onClo
   } = useApp();
   const [step, setStep] = useState<1 | 2 | 3 | 4 | 5>(1);
   const initialQuery = prefilledPlaceQuery?.trim() ?? '';
-const [query, setQuery] = useState(initialQuery);
+const [query, setQuery] = useState(() => prefilledPlaceQuery ?? '');
 const [results, setResults] = useState<AutocompletePlace[]>(() =>
   initialQuery.length > 0 && initialQuery.length < 3 ? searchAutocomplete(initialQuery) : [],
 );
