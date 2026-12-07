@@ -1073,8 +1073,7 @@ export async function fetchMyRatings(): Promise<MyRatingWithSpot[]> {
 
 export async function upsertRating(spotId: string, photogenic: number, tranquility: number, accessibility: number, overall: number | null): Promise<void> {
   if (!hasSupabase) return;
-  const uid = await getAuthUserId();
-  if (!uid) return;
+  const uid = await requireLiveAuthUid();
   const { error } = await supabase
     .from('ratings')
     .upsert(
