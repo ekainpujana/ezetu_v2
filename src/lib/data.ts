@@ -296,48 +296,96 @@ export async function searchPlacesWorldwide(
   };
 }
 
+async function fetchRegionInLang(lat: number, lon: number, lk: string): Promise<string | null> {
+  if (!GEOAPIFY_KEY || GEOAPIFY_KEY.startsWith('PON_AQUI')) return null;
+  try {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 2500);
+    const url = `https://api.geoapify.com/v1/geocode/reverse?lat=${lat}&lon=${lon}&lang=${lk}&format=json&apiKey=${GEOAPIFY_KEY}`;
+    const res = await fetch(url, { signal: ctrl.signal });
+    clearTimeout(timer);
+    if (!res.ok) return null;
+    const data = (await res.json()) as { results?: GeoapifyItem[] };
+    const item = data.results?.[0];
+    if (!item) return null;
+    const reg = (item.county || item.state || item.country || '').trim();
+    return reg ? canonicalProvince(reg) : null;
+  } catch {
+    return null;
+  }
+}
+
 async function resolveSpotTranslations(
   place: AutocompletePlace,
   confirmedName: string,
   activeLang?: string,
-): Promise<{ canonicalName: string; translations: Record<string, string> }> {
+): Promise<{ canonicalName: string; canonicalRegion: string; translations: Record<string, string> }> {
   const translations: Record<string, string> = {};
   const shortLang = activeLang === 'EUS' ? 'eu' : activeLang ? activeLang.toLowerCase().slice(0, 2) : '';
-  if (shortLang) translations[`name_${shortLang}`] = confirmedName;
+  if (shortLang) {
+    translations[`name_${shortLang}`] = confirmedName;
+    if (place.region) translations[`region_${shortLang}`] = canonicalProvince(place.region);
+  }
 
-  if (place.place_id && GEOAPIFY_KEY && !GEOAPIFY_KEY.startsWith('PON_AQUI')) {
-    try {
-      const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 2800);
-      const url = `https://api.geoapify.com/v2/place-details?id=${encodeURIComponent(place.place_id)}&lang=es&apiKey=${GEOAPIFY_KEY}`;
-      const res = await fetch(url, { signal: ctrl.signal });
-      clearTimeout(timer);
-      if (res.ok) {
-        const json = await res.json() as {
-          features?: Array<{
-            properties?: {
-              name?: string;
-              datasource?: { raw?: Record<string, unknown> };
+  if (GEOAPIFY_KEY && !GEOAPIFY_KEY.startsWith('PON_AQUI')) {
+    // 1) Nombres del lugar + primera tanda de regiones (respetando límite 5 req/s de Geoapify)
+    const firstLangs = ['es', 'eu', 'en', 'pt'].filter((l) => l !== shortLang);
+    const detailsPromise = place.place_id
+      ? (async () => {
+          try {
+            const ctrl = new AbortController();
+            const timer = setTimeout(() => ctrl.abort(), 2800);
+            const url = `https://api.geoapify.com/v2/place-details?id=${encodeURIComponent(place.place_id!)}&lang=es&apiKey=${GEOAPIFY_KEY}`;
+            const res = await fetch(url, { signal: ctrl.signal });
+            clearTimeout(timer);
+            if (!res.ok) return;
+            const json = await res.json() as {
+              features?: Array<{
+                properties?: {
+                  name?: string;
+                  datasource?: { raw?: Record<string, unknown> };
+                };
+              }>;
             };
-          }>;
-        };
-        const props = json.features?.[0]?.properties;
-        const raw = props?.datasource?.raw;
-        for (const lk of ['es', 'eu', 'en', 'fr', 'it', 'de', 'pt']) {
-          const tagVal = raw?.[`name:${lk}`];
-          if (typeof tagVal === 'string' && tagVal.trim() && !translations[`name_${lk}`]) {
-            translations[`name_${lk}`] = tagVal.trim();
-          }
-        }
-        if (typeof props?.name === 'string' && props.name.trim() && !translations.name_es) {
-          translations.name_es = props.name.trim();
-        }
-      }
-    } catch { /* fallback to confirmedName */ }
+            const props = json.features?.[0]?.properties;
+            const raw = props?.datasource?.raw;
+            for (const lk of ['es', 'eu', 'en', 'fr', 'it', 'de', 'pt']) {
+              const tagVal = raw?.[`name:${lk}`];
+              if (typeof tagVal === 'string' && tagVal.trim() && !translations[`name_${lk}`]) {
+                translations[`name_${lk}`] = tagVal.trim();
+              }
+            }
+            if (typeof props?.name === 'string' && props.name.trim() && !translations.name_es) {
+              translations.name_es = props.name.trim();
+            }
+          } catch { /* fallback */ }
+        })()
+      : Promise.resolve();
+
+    await Promise.all([
+      detailsPromise,
+      ...firstLangs.map(async (lk) => {
+        const reg = await fetchRegionInLang(place.latitude, place.longitude, lk);
+        if (reg) translations[`region_${lk}`] = reg;
+      }),
+    ]);
+
+    // 2) Segunda tanda de regiones tras breve pausa
+    const secondLangs = ['fr', 'it', 'de'].filter((l) => l !== shortLang);
+    if (secondLangs.length > 0) {
+      await new Promise((r) => setTimeout(r, 350));
+      await Promise.all(
+        secondLangs.map(async (lk) => {
+          const reg = await fetchRegionInLang(place.latitude, place.longitude, lk);
+          if (reg) translations[`region_${lk}`] = reg;
+        }),
+      );
+    }
   }
 
   const canonicalName = translations.name_es || confirmedName;
-  return { canonicalName, translations };
+  const canonicalRegion = translations.region_es || place.region;
+  return { canonicalName, canonicalRegion, translations };
 }
 
 export interface BroadSubSpot {
