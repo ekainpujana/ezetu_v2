@@ -126,7 +126,7 @@ export function QuickRateModal({ spot, onClose }: QuickRateModalProps) {
                 {displayName}
               </h2>
               <p className="text-[11px] text-forest-700/60 dark:text-sand-300/60">
-                {spot.province ? geoLabel(spot.province, lang) : spot.country}
+                {spot.province ? geoLabel(spot.province, lang, spot.translations): spot.country}
               </p>
             </div>
           </div>
