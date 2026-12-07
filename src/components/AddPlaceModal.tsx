@@ -255,6 +255,13 @@ const [imageUrl, setImageUrl] = useState('');
     readExif(file);
   };
 
+  useEffect(() => {
+    if (sharedPhotoFile) {
+      onFile(sharedPhotoFile);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const submit = async () => {
     if (!selected || !canSubmit) return;
     setSubmitting(true);
