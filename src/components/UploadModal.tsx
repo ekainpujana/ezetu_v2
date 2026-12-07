@@ -15,6 +15,106 @@ function norm(s: string): string {
   return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 }
 
+interface UploadUiStrings {
+  onlyImages: string;
+  published: string;
+  dragHint: string;
+  nearGps: string;
+  choose: string;
+  registerBtn: string;
+  contactAdmin: string;
+  notInEzetu: string;
+  unlockSpot: (name: string) => string;
+  notListed: (name: string) => string;
+}
+
+const UI_TEXT: Record<string, UploadUiStrings> = {
+  ES: {
+    onlyImages: 'Solo archivos de imagen',
+    published: '¡Foto publicada!',
+    dragHint: 'Drag & drop o clic para subir',
+    nearGps: 'Cerca del GPS de tu foto',
+    choose: 'Elegir',
+    registerBtn: '+ Registrar',
+    contactAdmin: '¿No encuentras el lugar o falla al subir? Avísanos',
+    notInEzetu: '¿No está en Ezetu? Regístralo como lugar nuevo (+100 pts)',
+    unlockSpot: (n) => `¿Estrenar «${n}» (+100 pts)?`,
+    notListed: (n) => `¿No aparece? Registrar «${n}» como nuevo rincón (+100 pts)`,
+  },
+  EUS: {
+    onlyImages: 'Irudi-fitxategiak bakarrik',
+    published: 'Argazkia argitaratuta!',
+    dragHint: 'Arrastatu edo egin klik igotzeko',
+    nearGps: 'Zure argazkiaren GPS kokapenetik gertu',
+    choose: 'Hemen da',
+    registerBtn: '+ Erregistratu',
+    contactAdmin: 'Ez duzu lekua aurkitzen edo arazorik dago? Abisatu administratzaileari',
+    notInEzetu: 'Ez dago Ezetun? Erregistratu leku berria (+100 pts)',
+    unlockSpot: (n) => `«${n}» estreinatu?`,
+    notListed: (n) => `Ez da agertzen? Erregistratu «${n}» leku berri gisa (+100 pts)`,
+  },
+  EN: {
+    onlyImages: 'Only image files',
+    published: 'Photo published!',
+    dragHint: 'Drag & drop or click to upload',
+    nearGps: 'Near your photo’s GPS',
+    choose: 'Select',
+    registerBtn: '+ Register',
+    contactAdmin: "Can't find the place or upload issue? Contact admin",
+    notInEzetu: 'Not on Ezetu yet? Register it as a new spot (+100 pts)',
+    unlockSpot: (n) => `Be first to add «${n}» (+100 pts)?`,
+    notListed: (n) => `Not listed? Register «${n}» as a new spot (+100 pts)`,
+  },
+  PT: {
+    onlyImages: 'Apenas ficheiros de imagem',
+    published: 'Foto publicada!',
+    dragHint: 'Arrasta ou clica para carregar',
+    nearGps: 'Perto do GPS da tua foto',
+    choose: 'Escolher',
+    registerBtn: '+ Registar',
+    contactAdmin: 'Não encontras o local ou há algum erro? Avisa-nos',
+    notInEzetu: 'Não está no Ezetu? Regista-o como novo local (+100 pts)',
+    unlockSpot: (n) => `Estrear «${n}» (+100 pts)?`,
+    notListed: (n) => `Não aparece? Registar «${n}» como novo recanto (+100 pts)`,
+  },
+  FR: {
+    onlyImages: 'Fichiers image uniquement',
+    published: 'Photo publiée !',
+    dragHint: 'Glisse ou clique pour téléverser',
+    nearGps: 'Près du GPS de ta photo',
+    choose: 'Choisir',
+    registerBtn: '+ Ajouter',
+    contactAdmin: 'Lieu introuvable ou problème d’envoi ? Contacte-nous',
+    notInEzetu: 'Absent d’Ezetu ? Enregistre-le comme nouveau lieu (+100 pts)',
+    unlockSpot: (n) => `Inaugurer «${n}» (+100 pts) ?`,
+    notListed: (n) => `Introuvable ? Enregistrer «${n}» comme nouveau lieu (+100 pts)`,
+  },
+  DE: {
+    onlyImages: 'Nur Bilddateien',
+    published: 'Foto veröffentlicht!',
+    dragHint: 'Ziehen & ablegen oder klicken',
+    nearGps: 'In der Nähe des Foto-GPS',
+    choose: 'Wählen',
+    registerBtn: '+ Registrieren',
+    contactAdmin: 'Ort nicht gefunden oder Upload-Problem? Kontaktiere uns',
+    notInEzetu: 'Nicht auf Ezetu? Als neuen Ort registrieren (+100 pts)',
+    unlockSpot: (n) => `«${n}» als Erster hinzufügen (+100 pts)?`,
+    notListed: (n) => `Nicht gefunden? «${n}» als neuen Ort registrieren (+100 pts)`,
+  },
+  IT: {
+    onlyImages: 'Solo file immagine',
+    published: 'Foto pubblicata!',
+    dragHint: 'Trascina o clicca per caricare',
+    nearGps: 'Vicino al GPS della tua foto',
+    choose: 'Scegli',
+    registerBtn: '+ Registra',
+    contactAdmin: 'Non trovi il luogo o hai problemi? Contattaci',
+    notInEzetu: 'Non è su Ezetu? Registralo come nuovo luogo (+100 pts)',
+    unlockSpot: (n) => `Inaugurare «${n}» (+100 pts)?`,
+    notListed: (n) => `Non trovato? Registra «${n}» come nuovo luogo (+100 pts)`,
+  },
+};
+
 export function UploadModal({ onClose, onUploaded }: { onClose: () => void; onUploaded: () => void }) {
   const {
     t, lang, user, spotsRefreshKey, bumpSpotsRefresh,
@@ -22,6 +122,7 @@ export function UploadModal({ onClose, onUploaded }: { onClose: () => void; onUp
     setSharedPhotoFile, setPrefilledPlaceQuery, setAddPlaceWithPhotoOpen,
   } = useApp();
   const { spots } = useSpots(spotsRefreshKey);
+  const ui = UI_TEXT[lang] ?? UI_TEXT.ES;
 
   const [query, setQuery] = useState('');
   const [selected, setSelected] = useState<SpotWithRelations | null>(null);
@@ -90,7 +191,7 @@ export function UploadModal({ onClose, onUploaded }: { onClose: () => void; onUp
 
   const onFile = (file: File) => {
     if (!file.type.startsWith('image/')) {
-      setError(lang === 'EUS' ? 'Irudi-fitxategiak bakarrik' : lang === 'PT' ? 'Apenas ficheiros de imagem' : lang === 'ES' ? 'Solo archivos de imagen' : 'Only image files');
+      setError(ui.onlyImages);
       return;
     }
     setError(null);
@@ -182,10 +283,7 @@ export function UploadModal({ onClose, onUploaded }: { onClose: () => void; onUp
       ensureVisited(selected.id);
       bumpSpotsRefresh();
       setDone(true);
-      showToast(
-        lang === 'EUS' ? 'Argazkia argitaratuta!' : lang === 'EN' ? 'Photo published!' : lang === 'PT' ? 'Foto publicada!' : '¡Foto publicada!',
-        '📸',
-      );
+      showToast(ui.published, '📸');
       setTimeout(() => { onUploaded(); onClose(); }, 1000);
     } catch (e) {
       setError((e as Error).message);
@@ -260,14 +358,12 @@ export function UploadModal({ onClose, onUploaded }: { onClose: () => void; onUp
                 >
                   <Upload className="w-7 h-7" />
                   <span className="text-sm font-600">{t('upload')}</span>
-                  <span className="text-[11px] text-forest-700/40 dark:text-sand-300/40">
-                    {lang === 'EUS' ? 'Arrastatu edo egin klik igotzeko' : lang === 'PT' ? 'Arrasta ou clica para carregar' : lang === 'EN' ? 'Drag & drop or click to upload' : 'Drag & drop o clic para subir'}
-                  </span>
+                  <span className="text-[11px] text-forest-700/40 dark:text-sand-300/40">{ui.dragHint}</span>
                 </div>
               )}
             </div>
 
-            {/* 2. Lugar (sugerencias GPS + buscador único + opción de crear si no existe) */}
+            {/* 2. Lugar */}
             <div className="space-y-2.5">
               <label className="text-xs font-600 text-forest-700/70 dark:text-sand-300/70 uppercase tracking-wider">{t('searchPlace')}</label>
 
@@ -285,7 +381,7 @@ export function UploadModal({ onClose, onUploaded }: { onClose: () => void; onUp
                   {nearbySpots.length > 0 && (
                     <div className="space-y-1.5">
                       <p className="text-[10px] font-700 uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
-                        📍 {lang === 'EUS' ? 'Zure argazkiaren GPS kokapenetik gertu' : 'Cerca del GPS de tu foto'}
+                        📍 {ui.nearGps}
                       </p>
                       {nearbySpots.map(({ spot, km }) => (
                         <button
@@ -302,7 +398,7 @@ export function UploadModal({ onClose, onUploaded }: { onClose: () => void; onUp
                             </div>
                           </div>
                           <span className="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-700 shrink-0">
-                            {lang === 'EUS' ? 'Hemen da' : 'Elegir'}
+                            {ui.choose}
                           </span>
                         </button>
                       ))}
@@ -319,14 +415,14 @@ export function UploadModal({ onClose, onUploaded }: { onClose: () => void; onUp
                         <Sparkles className="w-4 h-4 text-[#0284C7] dark:text-sky-300 shrink-0" />
                         <div className="min-w-0">
                           <p className="text-xs font-700 text-forest-800 dark:text-sand-100 truncate">
-                            {lang === 'EUS' ? `«${reversePlace.name}» estreinatu?` : `¿Estrenar «${reversePlace.name}» (+100 pts)?`}
+                            {ui.unlockSpot(reversePlace.name)}
                           </p>
                           <p className="text-[11px] text-forest-700/60 dark:text-sand-300/60 truncate">
                             {reversePlace.region}, {reversePlace.country}
                           </p>
                         </div>
                       </div>
-                      <span className="px-2.5 py-1 rounded-lg bg-[#0284C7] text-white text-xs font-700 shrink-0">+ Registrar</span>
+                      <span className="px-2.5 py-1 rounded-lg bg-[#0284C7] text-white text-xs font-700 shrink-0">{ui.registerBtn}</span>
                     </button>
                   )}
 
@@ -368,11 +464,7 @@ export function UploadModal({ onClose, onUploaded }: { onClose: () => void; onUp
                       >
                         <MapPinPlus className="w-4 h-4 text-terracotta-600 dark:text-terracotta-300 shrink-0" />
                         <span className="text-xs font-700 text-terracotta-700 dark:text-terracotta-300">
-                          {lang === 'EUS'
-                            ? `Ez da agertzen? Erregistratu «${query.trim()}» leku berri gisa (+100 pts)`
-                            : lang === 'EN'
-                            ? `Not listed? Register «${query.trim()}» as a new spot (+100 pts)`
-                            : `¿No aparece? Registrar «${query.trim()}» como nuevo rincón (+100 pts)`}
+                          {ui.notListed(query.trim())}
                         </span>
                       </button>
                     </div>
@@ -385,7 +477,7 @@ export function UploadModal({ onClose, onUploaded }: { onClose: () => void; onUp
                       className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl border border-dashed border-terracotta-300 dark:border-terracotta-700/60 text-terracotta-600 dark:text-terracotta-300 text-xs font-700 hover:bg-terracotta-50 dark:hover:bg-terracotta-950/20 transition-colors"
                     >
                       <MapPinPlus className="w-4 h-4" />
-                      <span>{lang === 'EUS' ? 'Ez dago Ezetun? Erregistratu leku berria (+100 pts)' : '¿No está en Ezetu? Regístralo como lugar nuevo (+100 pts)'}</span>
+                      <span>{ui.notInEzetu}</span>
                     </button>
                   )}
 
@@ -395,13 +487,7 @@ export function UploadModal({ onClose, onUploaded }: { onClose: () => void; onUp
                     className="inline-flex items-center gap-1.5 text-[11px] font-600 text-[#0284C7] dark:text-sky-400 hover:underline"
                   >
                     <LifeBuoy className="w-3.5 h-3.5 shrink-0" />
-                    <span>
-                      {lang === 'EUS'
-                        ? 'Ez duzu lekua aurkitzen edo arazorik dago? Abisatu administratzaileari'
-                        : lang === 'EN'
-                          ? "Can't find the place or upload issue? Contact admin"
-                          : '¿No encuentras el lugar o falla al subir? Avísanos'}
-                    </span>
+                    <span>{ui.contactAdmin}</span>
                   </button>
                 </>
               )}
