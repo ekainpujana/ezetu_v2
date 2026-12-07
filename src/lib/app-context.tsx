@@ -647,7 +647,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
     document.documentElement.lang = l.toLowerCase();
   }, []);
 
-  useEffect(() => { document.documentElement.lang = lang.toLowerCase(); }, [lang]);
+  useEffect(() => {
+    document.documentElement.lang = lang.toLowerCase();
+    document.title = `Ezetu · ${t('tagline')}`;
+  }, [lang, t]);
 
   const toggleTheme = useCallback(() => setThemeMode(themeMode === 'dark' ? 'light' : 'dark'), [themeMode, setThemeMode]);
 
