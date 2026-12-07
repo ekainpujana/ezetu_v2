@@ -9,7 +9,6 @@ import { RankingsView } from '@/components/RankingsView';
 import { MapView } from '@/components/MapView';
 import { PassportView } from '@/components/PassportView';
 import { UploadModal } from '@/components/UploadModal';
-import { ContributeModal } from '@/components/ContributeModal';
 import { AddPlaceModal } from '@/components/AddPlaceModal';
 import { WishlistDrawer } from '@/components/WishlistDrawer';
 import { PhotographerModal } from '@/components/PhotographerModal';
