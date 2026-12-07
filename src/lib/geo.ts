@@ -81,7 +81,6 @@ const GEO_ENTRIES: GeoEntry[] = [
   { canonical: 'Chequia', eu: 'Txekia', es: 'Chequia', en: 'Czechia', fr: 'Tchéquie', it: 'Cechia', de: 'Tschechien', pt: 'Chéquia', aliases: ['Txekia', 'Czechia', 'Czech Republic', 'República Checa', 'Tchéquie', 'Cechia', 'Tschechien', 'Chéquia', 'Tchequia'] },
   { canonical: 'Jutlandia Septentrional', eu: 'Ipar Jutlandia', es: 'Jutlandia Septentrional', en: 'North Jutland', fr: 'Jutland du Nord', it: 'Jutland Settentrionale', de: 'Nordjütland', pt: 'Jutlândia do Norte', aliases: ['Ipar Jutlandia', 'Nordjylland', 'North Denmark Region', 'North Jutland', 'Region Nordjylland', 'Jutland du Nord', 'Jutland Settentrionale', 'Nordjütland', 'Jutlândia do Norte'] },
 ];
-];
 
 function normGeo(s: string): string {
   return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
