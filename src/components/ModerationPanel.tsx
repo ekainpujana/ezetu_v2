@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
-import { X, MapPin, Pencil, Trash2, LifeBuoy } from 'lucide-react';
+import { X, MapPin, Pencil, Trash2, LifeBuoy, Plus, Mail, Sparkles } from 'lucide-react';
 import { useApp } from '@/lib/app-context';
 import { REASON_LABELS, modStrings } from '@/lib/moderation';
 import type { ModerationReport } from '@/lib/moderation';
 import type { Category, LangCode } from '@/lib/types';
 import {
-  fetchSpotReports, fetchPhotoReports, fetchTipReports, fetchSupportMessages, deleteSupportMessage, useSpots,
+  fetchSpotReports, fetchPhotoReports, fetchTipReports, fetchSupportMessages, deleteSupportMessage,
+  fetchCustomPlaces, insertCustomPlace, deleteCustomPlace, reverseGeocodePlace, useSpots,
   updateSpotAsAdmin, deleteSpotAsAdmin, deletePhotoAsAdmin, deleteTipAsAdmin, deleteRemoteReport,
-  type SpotReportRow, type PhotoReportRow, type TipReportRow, type SupportMessageRow,
+  type SpotReportRow, type PhotoReportRow, type TipReportRow, type SupportMessageRow, type CustomPlaceRow,
 } from '@/lib/data';
 import { basqueName } from '@/lib/utils';
 import { ReportOctagonIcon } from './ReportModal';
@@ -23,6 +24,17 @@ function loadResolvedRemoteIds(): Set<string> {
   }
 }
 
+function parseCoords(raw: string): { lat: number; lng: number } | null {
+  const m = raw.trim().match(/^(-?\d+(?:\.\d+)?)\s*[,;\s]\s*(-?\d+(?:\.\d+)?)$/);
+  if (!m) return null;
+  const lat = Number(m[1]);
+  const lng = Number(m[2]);
+  if (!Number.isFinite(lat) || !Number.isFinite(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) {
+    return null;
+  }
+  return { lat, lng };
+}
+
 export function ModerationPanel() {
   const {
     lang, moderationReports, deleteReportedItem, dismissReport, banUser,
@@ -33,6 +45,7 @@ export function ModerationPanel() {
   const [remoteTipReports, setRemoteTipReports] = useState<TipReportRow[]>([]);
   const [remoteSpotReports, setRemoteSpotReports] = useState<SpotReportRow[]>([]);
   const [supportMessages, setSupportMessages] = useState<SupportMessageRow[]>([]);
+  const [customPlaces, setCustomPlaces] = useState<CustomPlaceRow[]>([]);
   const [resolvedRemoteIds, setResolvedRemoteIds] = useState<Set<string>>(() => loadResolvedRemoteIds());
   const [editingReportId, setEditingReportId] = useState<string | null>(null);
   const [editForm, setEditForm] = useState<{ name: string; category: Category; latitude: string; longitude: string }>({
@@ -44,16 +57,40 @@ export function ModerationPanel() {
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
 
+  const [customOpen, setCustomOpen] = useState(false);
+  const [customDetecting, setCustomDetecting] = useState(false);
+  const [customSaving, setCustomSaving] = useState(false);
+  const [customForm, setCustomForm] = useState<{
+    name: string;
+    coords: string;
+    country: string;
+    country_code: string;
+    region: string;
+    euskal_herria: string;
+    category_hint: Category;
+  }>({
+    name: '',
+    coords: '',
+    country: '',
+    country_code: '',
+    region: '',
+    euskal_herria: '',
+    category_hint: 'nature',
+  });
+
   const { spots, refresh: refreshSpots } = useSpots();
 
   useEffect(() => {
     let alive = true;
-    Promise.allSettled([fetchPhotoReports(), fetchTipReports(), fetchSpotReports(), fetchSupportMessages()]).then(([ph, tp, sp, sup]) => {
+    Promise.allSettled([
+      fetchPhotoReports(), fetchTipReports(), fetchSpotReports(), fetchSupportMessages(), fetchCustomPlaces(),
+    ]).then(([ph, tp, sp, sup, cp]) => {
       if (!alive) return;
       if (ph.status === 'fulfilled') setRemotePhotoReports(ph.value);
       if (tp.status === 'fulfilled') setRemoteTipReports(tp.value);
       if (sp.status === 'fulfilled') setRemoteSpotReports(sp.value);
       if (sup.status === 'fulfilled') setSupportMessages(sup.value);
+      if (cp.status === 'fulfilled') setCustomPlaces(cp.value);
     });
     return () => { alive = false; };
   }, []);
@@ -176,19 +213,19 @@ export function ModerationPanel() {
   };
 
   const handleDelete = async (r: ModerationReport) => {
-  if (r.type === 'spot') return;
-  setBusyId(r.id);
-  try {
-    if (r.type === 'photo') await deletePhotoAsAdmin(r.targetId);
-    else await deleteTipAsAdmin(r.targetId);
-  } catch { /* fallback local */ }
-  deleteReportedItem(r.id, r.type, r.targetId);
-  await removeReportEverywhere(r);
-  await refreshSpots();
-  bumpSpotsRefresh();
-  setBusyId(null);
-  showToast(s.deletedToast, '🗑️');
-};
+    if (r.type === 'spot') return;
+    setBusyId(r.id);
+    try {
+      if (r.type === 'photo') await deletePhotoAsAdmin(r.targetId);
+      else await deleteTipAsAdmin(r.targetId);
+    } catch { /* fallback local */ }
+    deleteReportedItem(r.id, r.type, r.targetId);
+    await removeReportEverywhere(r);
+    await refreshSpots();
+    bumpSpotsRefresh();
+    setBusyId(null);
+    showToast(s.deletedToast, '🗑️');
+  };
 
   const handleBan = async (r: ModerationReport) => {
     banUser(r.author, r.id);
@@ -215,6 +252,81 @@ export function ModerationPanel() {
       showToast(s.dismissedToast, '✓');
     } catch {
       showToast('Error: inicia sesión con tu cuenta admin para resolver', '⚠️');
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const openCustomFromSupport = (placeName?: string | null) => {
+    setCustomForm({
+      name: placeName?.trim() ?? '',
+      coords: '',
+      country: '',
+      country_code: '',
+      region: '',
+      euskal_herria: '',
+      category_hint: 'nature',
+    });
+    setCustomOpen(true);
+  };
+
+  const autoFillFromCoords = async (coordsInput: string) => {
+    const parsed = parseCoords(coordsInput);
+    if (!parsed) return;
+    setCustomDetecting(true);
+    try {
+      const info = await reverseGeocodePlace(parsed.lat, parsed.lng, 'ES');
+      if (info) {
+        setCustomForm((f) => ({
+          ...f,
+          name: f.name || info.name,
+          country: info.country,
+          country_code: info.country_code,
+          region: info.region,
+          euskal_herria: info.euskal_herria ?? '',
+        }));
+      }
+    } finally {
+      setCustomDetecting(false);
+    }
+  };
+
+  const handleSaveCustomPlace = async () => {
+    const parsed = parseCoords(customForm.coords);
+    if (!customForm.name.trim() || !parsed || !customForm.country.trim() || !customForm.country_code.trim() || !customForm.region.trim()) {
+      showToast('Completa nombre, coordenadas válidas, país, código y región', '⚠️');
+      return;
+    }
+    setCustomSaving(true);
+    try {
+      const created = await insertCustomPlace({
+        name: customForm.name,
+        country: customForm.country,
+        country_code: customForm.country_code,
+        region: customForm.region,
+        euskal_herria: customForm.euskal_herria || null,
+        latitude: parsed.lat,
+        longitude: parsed.lng,
+        category_hint: customForm.category_hint,
+      });
+      setCustomPlaces((prev) => [created, ...prev]);
+      setCustomOpen(false);
+      showToast(`«${created.name}» ya aparece en el buscador`, '📍');
+    } catch {
+      showToast('Error al guardar: asegúrate de estar conectado como admin', '⚠️');
+    } finally {
+      setCustomSaving(false);
+    }
+  };
+
+  const handleDeleteCustomPlace = async (id: string) => {
+    setBusyId(id);
+    try {
+      await deleteCustomPlace(id);
+      setCustomPlaces((prev) => prev.filter((c) => c.id !== id));
+      showToast('Eliminado del buscador', '🗑️');
+    } catch {
+      showToast('Error al eliminar', '⚠️');
     } finally {
       setBusyId(null);
     }
@@ -340,46 +452,218 @@ export function ModerationPanel() {
         {/* Cards */}
         <div className="flex-1 overflow-y-auto p-4 space-y-3">
           {tab === 'support' ? (
-            supportMessages.length === 0 ? (
-              <div className="py-16 text-center">
-                <p className="text-2xl mb-3">✓</p>
-                <p className="text-sm font-600 text-forest-700/70 dark:text-sand-300/70">{s.empty}</p>
+            <div className="space-y-4">
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <p className="text-xs text-forest-700/70 dark:text-sand-300/70">
+                  Habilita un lugar en el buscador para que el usuario pueda estrenarlo (+100 pts) sin publicarlo tú antes.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => (customOpen ? setCustomOpen(false) : openCustomFromSupport(''))}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0284C7] text-white text-xs font-700 hover:bg-sky-700 transition-colors shrink-0"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  Habilitar lugar en buscador
+                </button>
               </div>
-            ) : (
-              supportMessages.map((m) => (
-                <div key={m.id} className="rounded-2xl border border-forest-100 dark:border-slate2-800 bg-sand-50/60 dark:bg-slate2-850/60 p-3.5 space-y-2.5">
-                  <div className="flex items-start justify-between gap-2 flex-wrap">
-                    <span className="px-2.5 py-0.5 rounded-full bg-sky-500/15 text-[#0284C7] dark:text-sky-300 text-[11px] font-700">
-                      {m.topic === 'missing_place' ? 'Lugar no encontrado' : m.topic === 'upload_issue' ? 'Problema de subida' : m.topic === 'bug' ? 'Fallo / Bug' : 'Sugerencia / Otro'}
-                    </span>
-                    <span className="text-[10px] text-forest-700/50 dark:text-sand-300/50">
-                      {new Date(m.created_at).toLocaleString()}
-                    </span>
+
+              {customOpen && (
+                <div className="rounded-2xl border-2 border-[#0284C7]/40 bg-sky-50/70 dark:bg-sky-950/25 p-4 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-xs font-700 uppercase tracking-wider text-[#0284C7] dark:text-sky-300 flex items-center gap-1.5">
+                      <Sparkles className="w-3.5 h-3.5" /> Nuevo lugar solo en el buscador
+                    </h3>
+                    <button type="button" onClick={() => setCustomOpen(false)} className="text-xs font-600 text-slate-500 hover:text-slate-700">
+                      Cerrar
+                    </button>
                   </div>
-                  {m.place_query && (
-                    <p className="text-xs font-700 text-forest-800 dark:text-sand-100">
-                      Lugar buscado: {m.place_query}
-                    </p>
-                  )}
-                  <p className="text-sm text-forest-800 dark:text-sand-100 bg-white dark:bg-slate2-900 rounded-xl p-3 border border-forest-100/70 dark:border-slate2-800">
-                    {m.message}
-                  </p>
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-forest-700/60 dark:text-sand-300/60">
-                    <span>
-                      {[m.user_name, m.user_email, m.context_info].filter(Boolean).join(' · ') || m.device_id.slice(0, 12)}
-                    </span>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div>
+                      <label className="block text-[10px] font-700 uppercase text-forest-700/70 dark:text-sand-300/70 mb-1">Nombre del lugar</label>
+                      <input
+                        value={customForm.name}
+                        onChange={(e) => setCustomForm((f) => ({ ...f, name: e.target.value }))}
+                        placeholder="Ej. Cala Macarelleta"
+                        className="w-full px-3 py-2 rounded-xl border border-forest-200 dark:border-slate2-700 bg-white dark:bg-slate2-900 text-xs text-forest-900 dark:text-sand-100 outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-700 uppercase text-forest-700/70 dark:text-sand-300/70 mb-1">
+                        Coordenadas Google Maps {customDetecting ? '(detectando...)' : ''}
+                      </label>
+                      <input
+                        value={customForm.coords}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setCustomForm((f) => ({ ...f, coords: val }));
+                          if (parseCoords(val)) autoFillFromCoords(val);
+                        }}
+                        placeholder="Ej. 39.9377, 3.9327"
+                        className="w-full px-3 py-2 rounded-xl border border-forest-200 dark:border-slate2-700 bg-white dark:bg-slate2-900 text-xs font-mono text-forest-900 dark:text-sand-100 outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-700 uppercase text-forest-700/70 dark:text-sand-300/70 mb-1">País</label>
+                      <input
+                        value={customForm.country}
+                        onChange={(e) => setCustomForm((f) => ({ ...f, country: e.target.value }))}
+                        placeholder="Ej. Spain"
+                        className="w-full px-3 py-2 rounded-xl border border-forest-200 dark:border-slate2-700 bg-white dark:bg-slate2-900 text-xs text-forest-900 dark:text-sand-100 outline-none"
+                      />
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
+                      <div>
+                        <label className="block text-[10px] font-700 uppercase text-forest-700/70 dark:text-sand-300/70 mb-1">Código (ISO)</label>
+                        <input
+                          value={customForm.country_code}
+                          onChange={(e) => setCustomForm((f) => ({ ...f, country_code: e.target.value.toUpperCase() }))}
+                          placeholder="ES"
+                          maxLength={2}
+                          className="w-full px-3 py-2 rounded-xl border border-forest-200 dark:border-slate2-700 bg-white dark:bg-slate2-900 text-xs uppercase text-forest-900 dark:text-sand-100 outline-none"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[10px] font-700 uppercase text-forest-700/70 dark:text-sand-300/70 mb-1">Categoría</label>
+                        <select
+                          value={customForm.category_hint}
+                          onChange={(e) => setCustomForm((f) => ({ ...f, category_hint: e.target.value as Category }))}
+                          className="w-full px-2 py-2 rounded-xl border border-forest-200 dark:border-slate2-700 bg-white dark:bg-slate2-900 text-xs text-forest-900 dark:text-sand-100 outline-none"
+                        >
+                          <option value="nature">Naturaleza</option>
+                          <option value="village">Pueblo</option>
+                          <option value="city">Ciudad</option>
+                          <option value="heritage">Patrimonio</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-700 uppercase text-forest-700/70 dark:text-sand-300/70 mb-1">Provincia / Región</label>
+                      <input
+                        value={customForm.region}
+                        onChange={(e) => setCustomForm((f) => ({ ...f, region: e.target.value }))}
+                        placeholder="Ej. Islas Baleares"
+                        className="w-full px-3 py-2 rounded-xl border border-forest-200 dark:border-slate2-700 bg-white dark:bg-slate2-900 text-xs text-forest-900 dark:text-sand-100 outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-700 uppercase text-forest-700/70 dark:text-sand-300/70 mb-1">Euskal Herria (opcional)</label>
+                      <input
+                        value={customForm.euskal_herria}
+                        onChange={(e) => setCustomForm((f) => ({ ...f, euskal_herria: e.target.value }))}
+                        placeholder="Bizkaia / Gipuzkoa / ..."
+                        className="w-full px-3 py-2 rounded-xl border border-forest-200 dark:border-slate2-700 bg-white dark:bg-slate2-900 text-xs text-forest-900 dark:text-sand-100 outline-none"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="flex justify-end gap-2 pt-1">
                     <button
                       type="button"
-                      disabled={busyId === m.id}
-                      onClick={() => handleResolveSupport(m.id)}
-                      className="px-3 py-1.5 rounded-xl bg-forest-600 text-white text-xs font-700 hover:bg-forest-700 disabled:opacity-50 transition-colors"
+                      onClick={() => setCustomOpen(false)}
+                      className="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate2-700 text-xs font-600 text-slate-600 dark:text-sand-300"
                     >
-                      ✓ {s.dismissBtn}
+                      Cancelar
+                    </button>
+                    <button
+                      type="button"
+                      disabled={customSaving}
+                      onClick={handleSaveCustomPlace}
+                      className="px-4 py-1.5 rounded-xl bg-[#0284C7] text-white text-xs font-700 hover:bg-sky-700 disabled:opacity-50"
+                    >
+                      {customSaving ? 'Guardando...' : 'Guardar en el buscador'}
                     </button>
                   </div>
                 </div>
-              ))
-            )
+              )}
+
+              {supportMessages.length === 0 ? (
+                <div className="py-10 text-center">
+                  <p className="text-2xl mb-2">✓</p>
+                  <p className="text-sm font-600 text-forest-700/70 dark:text-sand-300/70">{s.empty}</p>
+                </div>
+              ) : (
+                supportMessages.map((m) => (
+                  <div key={m.id} className="rounded-2xl border border-forest-100 dark:border-slate2-800 bg-sand-50/60 dark:bg-slate2-850/60 p-3.5 space-y-2.5">
+                    <div className="flex items-start justify-between gap-2 flex-wrap">
+                      <span className="px-2.5 py-0.5 rounded-full bg-sky-500/15 text-[#0284C7] dark:text-sky-300 text-[11px] font-700">
+                        {m.topic === 'missing_place' ? 'Lugar no encontrado' : m.topic === 'upload_issue' ? 'Problema de subida' : m.topic === 'bug' ? 'Fallo / Bug' : 'Sugerencia / Otro'}
+                      </span>
+                      <span className="text-[10px] text-forest-700/50 dark:text-sand-300/50">
+                        {new Date(m.created_at).toLocaleString()}
+                      </span>
+                    </div>
+                    {m.place_query && (
+                      <p className="text-xs font-700 text-forest-800 dark:text-sand-100">
+                        Lugar buscado: {m.place_query}
+                      </p>
+                    )}
+                    <p className="text-sm text-forest-800 dark:text-sand-100 bg-white dark:bg-slate2-900 rounded-xl p-3 border border-forest-100/70 dark:border-slate2-800">
+                      {m.message}
+                    </p>
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-forest-700/60 dark:text-sand-300/60">
+                      <span>
+                        {[m.user_name, m.user_email, m.context_info].filter(Boolean).join(' · ') || m.device_id.slice(0, 12)}
+                      </span>
+                      <div className="flex flex-wrap gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => openCustomFromSupport(m.place_query)}
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-sky-500/15 text-[#0284C7] dark:text-sky-300 text-xs font-700 hover:bg-sky-500/25 transition-colors"
+                        >
+                          <Plus className="w-3.5 h-3.5" />
+                          Habilitar en buscador
+                        </button>
+                        {m.user_email && (
+                          <a
+                            href={`mailto:${m.user_email}?subject=${encodeURIComponent(`Ezetu: ${m.place_query || 'Tu propuesta'}`)}&body=${encodeURIComponent(`¡Hola${m.user_name ? ` ${m.user_name}` : ''}!\n\nYa tienes habilitado «${m.place_query || 'el lugar'}» en el buscador de Ezetu para que puedas estrenarlo con tu foto y sumar +100 puntos de Pionero.\n\n¡Un saludo!`)}`}
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-amber-500/15 text-amber-700 dark:text-amber-300 text-xs font-700 hover:bg-amber-500/25 transition-colors"
+                          >
+                            <Mail className="w-3.5 h-3.5" />
+                            Responder email
+                          </a>
+                        )}
+                        <button
+                          type="button"
+                          disabled={busyId === m.id}
+                          onClick={() => handleResolveSupport(m.id)}
+                          className="px-3 py-1.5 rounded-xl bg-forest-600 text-white text-xs font-700 hover:bg-forest-700 disabled:opacity-50 transition-colors"
+                        >
+                          ✓ {s.dismissBtn}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ))
+              )}
+
+              {customPlaces.length > 0 && (
+                <div className="pt-2 border-t border-forest-100 dark:border-slate2-800 space-y-2">
+                  <p className="text-[11px] font-700 uppercase tracking-wider text-forest-700/60 dark:text-sand-300/60">
+                    Lugares habilitados en el buscador ({customPlaces.length})
+                  </p>
+                  <div className="space-y-1.5">
+                    {customPlaces.map((cp) => (
+                      <div key={cp.id} className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white dark:bg-slate2-900 border border-forest-100 dark:border-slate2-800 text-xs">
+                        <div className="min-w-0">
+                          <span className="font-700 text-forest-800 dark:text-sand-100">{cp.name}</span>
+                          <span className="text-forest-700/60 dark:text-sand-300/60"> · {cp.region} ({cp.country_code}) · {cp.category_hint}</span>
+                        </div>
+                        <button
+                          type="button"
+                          disabled={busyId === cp.id}
+                          onClick={() => handleDeleteCustomPlace(cp.id)}
+                          className="p-1.5 rounded-lg text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 shrink-0"
+                          title="Quitar del buscador"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
           ) : visible.length === 0 ? (
             <div className="py-16 text-center">
               <p className="text-2xl mb-3">✓</p>
