@@ -74,7 +74,7 @@ const STRINGS = {
   retoDesc_guia: { es: 'Lugares valorados', eu: 'Balorazioak', en: 'Places reviewed', pt: 'Lugares avaliados', fr: 'Lieux évalués', it: 'Luoghi valutati', de: 'Bewertete Orte' },
   tierBronze: { es: 'Bronce', eu: 'Brontzea', en: 'Bronze', pt: 'Bronze', fr: 'Bronze', it: 'Bronzo', de: 'Bronze' },
   tierSilver: { es: 'Plata', eu: 'Zilarra', en: 'Silver', pt: 'Prata', fr: 'Argent', it: 'Argento', de: 'Silber' },
-  tierGold: { es: 'Or'.replace('Or', 'Oro'), eu: 'Urrea', en: 'Gold', pt: 'Ouro', fr: 'Or', it: 'Oro', de: 'Gold' },
+  tierGold: { es: 'Oro'.replace('Or', 'Oro'), eu: 'Urrea', en: 'Gold', pt: 'Ouro', fr: 'Or', it: 'Oro', de: 'Gold' },
   tierPlatinum: { es: 'Platino', eu: 'Platinoa', en: 'Platinum', pt: 'Platina', fr: 'Platine', it: 'Platino', de: 'Platin' },
   tierLegend: { es: 'Leyenda', eu: 'Kondaira', en: 'Legend', pt: 'Lenda', fr: 'Légende', it: 'Leggenda', de: 'Legende' },
   nextTier: { es: '{value} / {total} para {tier}', eu: '{value} / {total} {tier} lortzeko', en: '{value} / {total} to {tier}', pt: '{value} / {total} para {tier}', fr: '{value} / {total} pour {tier}', it: '{value} / {total} per {tier}', de: '{value} / {total} bis {tier}' },
