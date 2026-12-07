@@ -565,7 +565,7 @@ export async function insertSpot(
       name: canonicalName,
       country: place.country,
       country_code: place.country_code,
-      region: canonicalProvince(place.region),
+      region: canonicalProvince(canonicalRegion),
       category,
       latitude: place.latitude,
       longitude: place.longitude,
