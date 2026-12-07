@@ -790,6 +790,7 @@ export function useApp(): AppCtx {
     pioneerSpotIds: [], addPioneerSpotId: noop as AppCtx['addPioneerSpotId'],
     xp: 0, xpProgress: levelProgress(0),
     user: null, isAuthenticated: false, authOpen: false, setAuthOpen: noop as AppCtx['setAuthOpen'],
+    passwordRecovery: false, setPasswordRecovery: noop as AppCtx['setPasswordRecovery'],
     login: noop as AppCtx['login'], updateUserName: noop as AppCtx['updateUserName'], logout: noop as AppCtx['logout'],
   };
 }
