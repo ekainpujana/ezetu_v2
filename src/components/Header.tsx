@@ -7,7 +7,7 @@ import { UniversalSearch } from './UniversalSearch';
 import { GalleryNavIcon, RankingNavIcon, MapNavIcon, PassportNavIcon } from './NavIcons';
 
 export function Header() {
-const { t, tab, setTab, setContributeOpen, isAuthenticated, setAuthOpen } = useApp();
+const { t, tab, setTab, setUploadOpen, isAuthenticated, setAuthOpen } = useApp();
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const tabs = [
