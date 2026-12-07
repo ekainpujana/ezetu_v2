@@ -224,6 +224,8 @@ export function MapView({ refreshKey }: { refreshKey?: number }) {
     return () => mq.removeEventListener('change', onChange);
   }, []);
 
+  const skipInitialMobileBoundsRef = useRef(Boolean(focusedSpotId || focusedAreaBounds || mapLayer !== 'all'));
+
   // Init Leaflet map
   useEffect(() => {
     if (!mapRef.current || map.current) return;
@@ -232,6 +234,7 @@ export function MapView({ refreshKey }: { refreshKey?: number }) {
       m = L.map(mapRef.current, {
         center: INITIAL_CENTER,
         zoom: INITIAL_ZOOM,
+        zoomSnap: 0.5,
         minZoom: 2,
         worldCopyJump: true,
         scrollWheelZoom: true,
@@ -251,6 +254,18 @@ export function MapView({ refreshKey }: { refreshKey?: number }) {
 
     requestAnimationFrame(() => {
       m.invalidateSize();
+      if (window.innerWidth < 768 && !skipInitialMobileBoundsRef.current) {
+        const size = m.getSize();
+        const sheetH = Math.round((size.y || window.innerHeight * 0.7) * (SNAP_PCT.half / 100));
+        m.fitBounds(
+          [[35.5, -10.5], [55.5, 22]],
+          {
+            animate: false,
+            paddingTopLeft: [8, 48],
+            paddingBottomRight: [8, sheetH + 12],
+          },
+        );
+      }
       boundsVersionRef.current++;
       setBoundsVersion(boundsVersionRef.current);
     });
