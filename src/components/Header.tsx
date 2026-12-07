@@ -77,7 +77,7 @@ const { t, tab, setTab, setUploadOpen, isAuthenticated, setAuthOpen } = useApp()
                 setAuthOpen(true);
                 return;
               }
-              setContributeOpen(true);
+              setUploadOpen(true);
             }}
             aria-label={t('contributePlace')}
             title={t('contributePlace')}
