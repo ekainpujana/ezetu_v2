@@ -341,8 +341,8 @@ const [imageUrl, setImageUrl] = useState('');
   };
 
   const close = () => {
-  setPrefilledPlaceQuery(null);
   setSharedPhotoFile(null);
+  setPrefilledPlaceQuery(null);
   if (step === 5) onCreated();
   onClose();
 };
