@@ -48,7 +48,6 @@ function Shell() {
   const {
     tab, uploadOpen, setUploadOpen,
     addPlaceOpen, setAddPlaceOpen, addPlaceWithPhotoOpen, setAddPlaceWithPhotoOpen, setPrefilledComarca,
-    contributeOpen, setContributeOpen,
     wishlistOpen, setWishlistOpen,
     setFocusedSpotId, setTab,
     spotsRefreshKey, bumpSpotsRefresh,
