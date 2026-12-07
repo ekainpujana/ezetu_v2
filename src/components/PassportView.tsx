@@ -24,9 +24,9 @@ type OwnedPhoto = Photo & { spot?: Spot };
 
 const ACTIVITY_I18N = {
   tabs: {
-    photos: { es: 'Mis Fotos', eu: 'Nire Argazkiak', en: 'My Photos', pt: 'As Minhas Fotos' },
-    likes: { es: 'Mis Likes', eu: 'Nire Gustukoak', en: 'My Likes', pt: 'Os Meus Gostos' },
-    reviews: { es: 'Mis Valoraciones', eu: 'Nire Balorazioak', en: 'My Reviews', pt: 'As Minhas Avaliações' },
+    photos: { es: 'Mis Fotos', eu: 'Nire Argazkiak', en: 'My Photos', pt: 'As Minhas Fotos', fr: 'Mes Photos', de: 'Meine Fotos', it: 'Le Mie Foto' },
+    likes: { es: 'Mis Likes', eu: 'Nire Gustukoak', en: 'My Likes', pt: 'Os Meus Gostos', fr: 'Mes Likes', de: 'Meine Likes', it: 'I Miei Like' },
+    reviews: { es: 'Mis Valoraciones', eu: 'Nire Balorazioak', en: 'My Reviews', pt: 'As Minhas Avaliações', fr: 'Mes Avis', de: 'Meine Bewertungen', it: 'Le Mie Valutazioni' },
   },
   empty: {
     photos: {
@@ -34,24 +34,34 @@ const ACTIVITY_I18N = {
       eu: 'Oraindik ez duzu argazkirik igo. Egin klik "+ Gehitu" botoian zure lehen argazkia partekatzeko.',
       en: "You haven't uploaded any photos yet. Click '+ Add' to share your first shot.",
       pt: 'Ainda não carregaste nenhuma foto. Clica em "+ Adicionar" para partilhar a tua primeira captura.',
+      fr: 'Tu n’as encore publié aucune photo. Appuie sur « + Ajouter » pour partager ta première prise.',
+      de: 'Du hast noch keine Fotos hochgeladen. Tippe auf „+ Hinzufügen“, um dein erstes Foto zu teilen.',
+      it: 'Non hai ancora caricato nessuna foto. Tocca "+ Aggiungi" per condividere il tuo primo scatto.',
     },
     likes: {
       es: 'Aún no has dado like a ninguna foto. Explora la galería y guarda tus favoritas pulsando en el corazón ❤️.',
       eu: 'Oraindik ez diozu like eman inongo argazkiri. Arakatu galeria eta gorde zure gogokoenak bihotzean klik eginez ❤️.',
       en: "You haven't liked any photos yet. Explore the gallery and save your favorites by clicking the heart ❤️.",
       pt: 'Ainda não deste gosto a nenhuma foto. Explora a galeria e guarda as tuas favoritas clicando no coração ❤️.',
+      fr: 'Tu n’as encore aimé aucune photo. Explore la galerie et enregistre tes favorites en cliquant sur le cœur ❤️.',
+      de: 'Dir gefällt noch kein Foto. Entdecke die Galerie und speichere deine Favoriten mit einem Klick auf das Herz ❤️.',
+      it: 'Non hai ancora messo mi piace a nessuna foto. Esplora la galleria e salva le tue preferite toccando il cuore ❤️.',
     },
     reviews: {
       es: 'Aún no has valorado ningún lugar. Explora el mapa para puntuar un rincón y dejar tu consejo.',
       eu: 'Oraindik ez duzu lekurik baloratu. Arakatu mapa toki bat baloratu eta zure aholkua uzteko.',
       en: "You haven't reviewed any spots yet. Explore the map to rate a place and leave your tip.",
       pt: 'Ainda não avaliaste nenhum local. Explora o mapa para avaliar um recanto e deixar a tua dica.',
+      fr: 'Tu n’as encore évalué aucun lieu. Explore la carte pour noter un endroit et laisser ton conseil.',
+      de: 'Du hast noch keinen Ort bewertet. Entdecke die Karte, um einen Ort zu bewerten und einen Tipp zu hinterlassen.',
+      it: 'Non hai ancora valutato nessun luogo. Esplora la mappa per dare un voto e lasciare un consiglio.',
     },
   },
-  viewOnMap: { es: 'Ver en el mapa', eu: 'Ikusi mapan', en: 'View on map', pt: 'Ver no mapa' },
-  rerate: { es: 'Revalorar', eu: 'Berriro baloratu', en: 'Re-rate', pt: 'Reavaliar' },
-  unlike: { es: 'Quitar me gusta', eu: 'Kendu gustukoa', en: 'Remove like', pt: 'Remover gosto' },
-  noTip: { es: 'Sin consejo escrito', eu: 'Aholkurik gabe', en: 'No tip written', pt: 'Sem dica escrita' },
+  viewOnMap: { es: 'Ver en el mapa', eu: 'Ikusi mapan', en: 'View on map', pt: 'Ver no mapa', fr: 'Voir sur la carte', de: 'Auf der Karte sehen', it: 'Vedi sulla mappa' },
+  rerate: { es: 'Revalorar', eu: 'Berriro baloratu', en: 'Re-rate', pt: 'Reavaliar', fr: 'Réévaluer', de: 'Neu bewerten', it: 'Rivaluta' },
+  unlike: { es: 'Quitar me gusta', eu: 'Kendu gustukoa', en: 'Remove like', pt: 'Remover gosto', fr: 'Retirer le j’aime', de: 'Gefällt mir entfernen', it: 'Rimuovi mi piace' },
+  noTip: { es: 'Sin consejo escrito', eu: 'Aholkurik gabe', en: 'No tip written', pt: 'Sem dica escrita', fr: 'Aucun conseil écrit', de: 'Kein Tipp geschrieben', it: 'Nessun consiglio scritto' },
+  viewPlacePhotos: { es: 'Ver fotos del lugar', eu: 'Ikusi tokiko argazkiak', en: 'View place photos', pt: 'Ver fotos do local', fr: 'Voir les photos du lieu', de: 'Fotos des Ortes ansehen', it: 'Vedi le foto del luogo' },
 } as const;
 
 type ActivityTab = 'photos' | 'likes' | 'reviews';
