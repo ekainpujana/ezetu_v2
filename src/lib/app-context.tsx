@@ -251,6 +251,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     try { return JSON.parse(localStorage.getItem(USER_KEY) ?? 'null'); } catch { return null; }
   });
   const [authOpen, setAuthOpen] = useState(false);
+  const [passwordRecovery, setPasswordRecovery] = useState(false);
 
   const t = useMemo(() => makeT(lang), [lang]);
   const bumpSpotsRefresh = useCallback(() => setSpotsRefreshKey((k) => k + 1), []);
