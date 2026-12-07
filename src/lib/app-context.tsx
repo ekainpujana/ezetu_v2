@@ -339,7 +339,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
             next[r.spot_id] = {
               spotId: r.spot_id,
               spotName: sp ? localizedSpotName(sp, lang) : r.spot_id,
-              province: sp ? (sp.province ? geoLabel(sp.province, lang) : getLocalizedCountry(sp, lang).name) : '',
+              province: sp ? (sp.province ? geoLabel(sp.province, lang, sp.translations) : getLocalizedCountry(sp, lang).name) : '',
               image: cover?.image_url,
               overall: overallVal,
               photogenic: r.photogenic,
