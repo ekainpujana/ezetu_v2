@@ -483,7 +483,7 @@ export function PassportView({ refreshKey }: { refreshKey?: number }) {
                           <button
                             type="button"
                             onClick={() => openSpotPhotos(r.spotId)}
-                            title={lang === 'EUS' ? 'Ikusi tokiko argazkiak' : lang === 'EN' ? 'View place photos' : lang === 'PT' ? 'Ver fotos do local' : 'Ver fotos del lugar'}
+                            title={ACTIVITY_I18N.viewPlacePhotos[actLang]}
                             className="group/thumb relative w-full sm:w-20 h-36 sm:h-20 rounded-xl overflow-hidden shrink-0 cursor-pointer focus:outline-none focus:ring-2 focus:ring-forest-500"
                           >
                             <img src={r.image} alt={r.spotName} className="w-full h-full object-cover transition-transform duration-300 group-hover/thumb:scale-110" loading="lazy" />
