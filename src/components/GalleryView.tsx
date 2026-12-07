@@ -317,9 +317,11 @@ export function GalleryView(_: { refreshKey?: number }) {
                   {heroSpot ? (heroIsEus ? basqueName(heroSpot.id, heroSpot.name) : heroSpot.name) : 'Ezetu'}
                 </h1>
                 {heroSpot && <PlaceBreadcrumb spot={heroSpot} tone="onDark" className="mt-1.5 sm:mt-3" />}
-                <p className="mt-1.5 sm:mt-2 text-white/90 text-xs sm:text-base max-w-2xl leading-snug sm:leading-relaxed">
-                  {heroDescription ?? t('tagline')}
-                </p>
+                {heroDescription && (
+                  <p className="mt-1.5 sm:mt-2 text-white/90 text-xs sm:text-base max-w-2xl leading-snug sm:leading-relaxed">
+                    {heroDescription}
+                  </p>
+                )}
 
                 {/* Photographer attribution */}
                 <button
