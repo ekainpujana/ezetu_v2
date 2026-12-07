@@ -736,6 +736,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     user,
     isAuthenticated: !!user,
     authOpen, setAuthOpen,
+    passwordRecovery, setPasswordRecovery,
     login, updateUserName, logout,
   };
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
