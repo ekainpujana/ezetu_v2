@@ -357,7 +357,7 @@ export function ShareTargetModal({ file, onClose }: { file: File; onClose: () =>
                           </div>
                           <div className="text-[11px] text-forest-700/50 dark:text-sand-300/50 truncate">
                             {getLocalizedCountry(s, lang).name}
-                            {s.province ? ` · ${geoLabel(s.province, lang)}` : ''}
+                            {s.province ? ` · ${geoLabel(s.province, lang, s.translations)}` : ''}
                           </div>
                         </div>
                         <MapPin className="w-4 h-4 text-forest-400 shrink-0" />
