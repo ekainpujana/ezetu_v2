@@ -328,8 +328,8 @@ export async function searchPlacesWorldwide(
 
   return {
     places: places.slice(0, 8),
-    blockedBroadArea: places.length === 0 && blockedBroad,
-    blockedUrban: places.length === 0 ? firstBlockedUrban : null,
+    blockedBroadArea: customMatches.length === 0 && places.length === 0 && blockedBroad,
+    blockedUrban: customMatches.length === 0 && places.length === 0 ? firstBlockedUrban : null,
   };
 }
 
