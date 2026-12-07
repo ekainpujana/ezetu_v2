@@ -92,7 +92,7 @@ export function PlaceBreadcrumb({ spot, tone = 'onLight', className = '' }: Prop
             className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full cursor-pointer underline-offset-2 transition-colors ${CHIP_TONE[tone]}`}
           >
             <RegionPinIcon tone={tone} />
-            {geoLabel(prov, lang)}
+            {geoLabel(prov, lang, spot.translations)}
           </button>
         </Fragment>
       ))}
