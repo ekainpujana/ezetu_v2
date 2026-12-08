@@ -97,22 +97,24 @@ const CATEGORY_HELP: Record<Category, { hint: Record<LangCode, string>; desc: Re
 };
 
 export function AddPlaceModal({ onClose, onCreated, withPhoto = false }: { onClose: () => void; onCreated: () => void; withPhoto?: boolean }) {
- const {
+  const {
     t, lang, prefilledComarca, sharedPhotoFile, setSharedPhotoFile, prefilledPlaceQuery, setPrefilledPlaceQuery,
+    prefilledPlace, setPrefilledPlace, setUploadOpen, spotsRefreshKey,
     saveUserReview, visitedSpotIds, toggleVisited, addUserPhoto, bumpSpotsRefresh, user,
   } = useApp();
-  const [step, setStep] = useState<1 | 2 | 3 | 4 | 5>(1);
+  const { spots } = useSpots(spotsRefreshKey);
+  const [step, setStep] = useState<1 | 2 | 3 | 4 | 5>(() => (prefilledPlace ? 2 : 1));
   const initialQuery = prefilledPlaceQuery?.trim() ?? '';
-const [query, setQuery] = useState(() => prefilledPlaceQuery ?? '');
-const [results, setResults] = useState<AutocompletePlace[]>(() =>
-  initialQuery.length > 0 && initialQuery.length < 3 ? searchAutocomplete(initialQuery) : [],
-);
-const [broadResults, setBroadResults] = useState<BroadRegion[]>(() =>
-  initialQuery ? searchBroadRegions(initialQuery) : [],
-);
-  const [selected, setSelected] = useState<AutocompletePlace | null>(null);
+  const [query, setQuery] = useState(() => prefilledPlaceQuery ?? '');
+  const [results, setResults] = useState<AutocompletePlace[]>(() =>
+    initialQuery.length > 0 && initialQuery.length < 3 ? searchAutocomplete(initialQuery) : [],
+  );
+  const [broadResults, setBroadResults] = useState<BroadRegion[]>(() =>
+    initialQuery ? searchBroadRegions(initialQuery) : [],
+  );
+  const [selected, setSelected] = useState<AutocompletePlace | null>(() => prefilledPlace ?? null);
   const [selectedBroad, setSelectedBroad] = useState<BroadRegion | null>(null);
-  const [category, setCategory] = useState<Category>('village');
+  const [category, setCategory] = useState<Category>(() => prefilledPlace?.category_hint ?? 'village');
   const [ratings, setRatings] = useState({ photogenic: 0, tranquility: 0, accessibility: 0 });
   const [overallRating, setOverallRating] = useState(0);
   const [hoverOverall, setHoverOverall] = useState(0);
