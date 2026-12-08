@@ -411,7 +411,18 @@ export function MapView({ refreshKey }: { refreshKey?: number }) {
       });
       const mk = L.marker(cluster.centroid, { icon }).addTo(group);
       mk.on('click', () => {
-        if (m) m.fitBounds(cluster.bounds.pad(0.35), { duration: 0.8 });
+        if (!m) return;
+        const isMob = window.innerWidth < 768;
+        const snap = sheetSnapRef.current;
+        const sheetH = isMob && snap !== 'full'
+          ? Math.round((m.getSize().y || window.innerHeight * 0.7) * (SNAP_PCT[snap] / 100))
+          : 0;
+        m.fitBounds(cluster.bounds.pad(0.12), {
+          duration: 0.7,
+          maxZoom: 15,
+          paddingTopLeft: isMob ? [16, 52] : [32, 56],
+          paddingBottomRight: isMob ? [16, sheetH + 18] : [32, 32],
+        });
       });
       numericClusterMarkersRef.current.push(mk);
     }
