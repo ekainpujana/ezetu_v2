@@ -163,7 +163,7 @@ function getPioneerCopy(lang: string, rawQuery: string) {
 export function UniversalSearch() {
   const {
     lang, setTab, setFocusedSpotId, setFocusedAreaBounds, setPhotographerOpen,
-    spotsRefreshKey, isAuthenticated, setAuthOpen, setAddPlaceOpen, setPrefilledPlaceQuery,
+    spotsRefreshKey, isAuthenticated, setAuthOpen, setUploadOpen, setPrefilledPlaceQuery,
   } = useApp();
   const { spots } = useSpots(spotsRefreshKey);
   const social = socialText(lang);
