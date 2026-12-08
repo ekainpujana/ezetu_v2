@@ -427,7 +427,7 @@ export function RankingsView({ refreshKey }: { refreshKey?: number }) {
                         type="button"
                         onClick={() => {
                           if (!isAuthenticated) { setAuthOpen(true); return; }
-                          setAddPlaceOpen(true);
+                          setUploadOpen(true);
                         }}
                         className="self-start sm:self-auto inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-terracotta-500 hover:bg-terracotta-600 text-white font-bold text-xs sm:text-sm shadow-soft transition-transform active:scale-95 whitespace-nowrap cursor-pointer"
                       >
