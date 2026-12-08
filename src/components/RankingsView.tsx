@@ -311,7 +311,7 @@ export function RankingsView({ refreshKey }: { refreshKey?: number }) {
                   : `${conqueredInList} de ${rankedSpots.length} lugares conquistados`}
               </span>
               <span className="text-[10px] sm:text-xs font-bold px-2 py-0.5 rounded-full bg-[#0284C7]/15 text-[#0284C7] dark:text-sky-300">
-                {progressPct}%
+                {isEus ? `% ${progressPct}` : `${progressPct}%`}
               </span>
             </div>
             {/* Barra visual de conquista */}
