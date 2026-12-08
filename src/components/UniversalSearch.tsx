@@ -269,7 +269,7 @@ export function UniversalSearch() {
       return;
     }
     setPrefilledPlaceQuery(cleanQuery || null);
-    setAddPlaceOpen(true);
+    setUploadOpen(true);
   };
 
   const onKeyDown = (e: React.KeyboardEvent) => {
