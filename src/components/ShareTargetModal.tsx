@@ -203,6 +203,7 @@ export function ShareTargetModal({ file, onClose }: { file: File; onClose: () =>
   const [submitting, setSubmitting] = useState(false);
   const [done, setDone] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [contactOpen, setContactOpen] = useState(false);
 
   useEffect(() => {
     const url = URL.createObjectURL(file);
