@@ -1364,8 +1364,7 @@ export async function fetchVisits(): Promise<Visit[]> {
 
 export async function markVisited(spotId: string): Promise<boolean> {
   if (!hasSupabase) return false;
-  const uid = await getAuthUserId();
-  if (!uid) return false;
+  const uid = await requireLiveAuthUid();
   const { error } = await supabase
     .from('visits').upsert({ spot_id: spotId, user_id: uid, device_id: getDeviceId() }, { onConflict: 'spot_id,user_id' });
   if (error) throw error;
@@ -1374,8 +1373,7 @@ export async function markVisited(spotId: string): Promise<boolean> {
 
 export async function unmarkVisited(spotId: string): Promise<void> {
   if (!hasSupabase) return;
-  const uid = await getAuthUserId();
-  if (!uid) return;
+  const uid = await requireLiveAuthUid();
   const { error } = await supabase
     .from('visits').delete().eq('spot_id', spotId).eq('user_id', uid);
   if (error) throw error;
@@ -1393,8 +1391,7 @@ export async function fetchWishlist(): Promise<WishlistRow[]> {
 
 export async function toggleWishlist(spotId: string, currentlySaved: boolean): Promise<boolean> {
   if (!hasSupabase) return false;
-  const uid = await getAuthUserId();
-  if (!uid) return false;
+  const uid = await requireLiveAuthUid();
   if (currentlySaved) {
     const { error } = await supabase.from('wishlists').delete()
       .eq('spot_id', spotId).eq('user_id', uid);
