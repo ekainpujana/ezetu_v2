@@ -579,6 +579,112 @@ export function getBroadRegion(id: string): BroadRegion | undefined {
   return BROAD_REGIONS.find((r) => r.id === id || r.name === id);
 }
 
+const GENERIC_GEO_WORDS = new Set([
+  'pantano', 'embalse', 'uharka', 'playa', 'hondartza', 'beach', 'cala', 'lago', 'lake', 'aintzira',
+  'monte', 'mendia', 'mount', 'pico', 'peak', 'mirador', 'begiratoki', 'viewpoint', 'castillo',
+  'gaztelu', 'castle', 'iglesia', 'eliza', 'ermita', 'basilica', 'catedral', 'monasterio', 'abadia',
+  'puente', 'zubia', 'bridge', 'faro', 'itsasargi', 'lighthouse', 'cabo', 'punta', 'valle', 'harana',
+  'valley', 'sierra', 'parque', 'parke', 'park', 'pueblo', 'herria', 'ciudad', 'hiria', 'city',
+  'isla', 'uhartea', 'island', 'cascada', 'urjauzia', 'waterfall', 'cueva', 'koba', 'cave',
+  'santa', 'santo', 'saint', 'san', 'sao',
+]);
+
+function distinctiveTokens(raw: string): string[] {
+  return stripAccents(raw)
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .split(/\s+/)
+    .filter((w) => w.length >= 4 && !GENERIC_GEO_WORDS.has(w));
+}
+
+function shareDistinctiveRoot(aNames: string[], bNames: string[]): boolean {
+  const tokensA = aNames.flatMap(distinctiveTokens);
+  const tokensB = bNames.flatMap(distinctiveTokens);
+  if (tokensA.length === 0 || tokensB.length === 0) return false;
+  for (const a of tokensA) {
+    for (const b of tokensB) {
+      if (a === b) return true;
+      if (a.length >= 5 && b.length >= 5 && (a.includes(b) || b.includes(a))) return true;
+    }
+  }
+  return false;
+}
+
+function allSpotNames(s: Spot): string[] {
+  const names = [s.name];
+  if (s.translations && typeof s.translations === 'object') {
+    for (const [k, v] of Object.entries(s.translations)) {
+      if (k.startsWith('name_') && typeof v === 'string' && v.trim()) names.push(v);
+    }
+  }
+  return names;
+}
+
+export interface DuplicateMatch {
+  spot: SpotWithRelations;
+  distanceMeters: number;
+  confidence: 'exact' | 'nearby';
+}
+
+export function findDuplicateSpot(
+  candidate: { name: string; country_code?: string; latitude: number; longitude: number; category_hint?: Category },
+  existingSpots: SpotWithRelations[],
+): DuplicateMatch | null {
+  if (!Number.isFinite(candidate.latitude) || !Number.isFinite(candidate.longitude)) return null;
+  const candNorm = stripAccents(candidate.name).trim();
+  const candCC = (candidate.country_code ?? '').toUpperCase();
+
+  let bestExact: DuplicateMatch | null = null;
+  let bestNearby: DuplicateMatch | null = null;
+
+  for (const s of existingSpots) {
+    if (!Number.isFinite(s.latitude) || !Number.isFinite(s.longitude)) continue;
+    const distM = getDistanceMeters(candidate.latitude, candidate.longitude, s.latitude, s.longitude);
+    const spotNames = allSpotNames(s);
+    const exactNameMatch = candNorm.length > 0 && spotNames.some((n) => stripAccents(n).trim() === candNorm);
+    const sameCountry = !candCC || !s.country_code || candCC === s.country_code.toUpperCase();
+    const isBothCity = s.category === 'city' && (!candidate.category_hint || candidate.category_hint === 'city');
+    const sharedRoot = shareDistinctiveRoot([candidate.name], spotNames);
+
+    const isExact =
+      distM <= 450 ||
+      (isBothCity && distM <= 4000) ||
+      (exactNameMatch && sameCountry && distM <= 30000) ||
+      (sharedRoot && distM <= 3500);
+
+    if (isExact) {
+      if (!bestExact || distM < bestExact.distanceMeters) {
+        bestExact = { spot: s, distanceMeters: distM, confidence: 'exact' };
+      }
+      continue;
+    }
+
+    if (distM <= 1800 && (!candidate.category_hint || candidate.category_hint === s.category || sharedRoot)) {
+      if (!bestNearby || distM < bestNearby.distanceMeters) {
+        bestNearby = { spot: s, distanceMeters: distM, confidence: 'nearby' };
+      }
+    }
+  }
+
+  return bestExact ?? bestNearby;
+}
+
+async function findLiveSpotDuplicate(place: AutocompletePlace): Promise<SpotWithRelations | null> {
+  try {
+    const { data } = await supabase
+      .from('spots')
+      .select('*, cover_photo:photos!photos_spot_id_fkey(*)')
+      .gte('latitude', place.latitude - 0.04)
+      .lte('latitude', place.latitude + 0.04)
+      .gte('longitude', place.longitude - 0.05)
+      .lte('longitude', place.longitude + 0.05);
+    const rows = (data ?? []) as SpotWithRelations[];
+    const dup = findDuplicateSpot(place, rows);
+    return dup?.confidence === 'exact' ? dup.spot : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function insertSpot(
   place: AutocompletePlace,
   category: Category,
