@@ -175,6 +175,14 @@ const [imageUrl, setImageUrl] = useState('');
   }, [query, lang, step]);
 
   const selectPlace = (p: AutocompletePlace) => {
+    const dup = findDuplicateSpot(p, spots);
+    if (dup?.confidence === 'exact') {
+      setPrefilledPlace(null);
+      setPrefilledPlaceQuery(localizedSpotName(dup.spot, lang));
+      setUploadOpen(true);
+      onClose();
+      return;
+    }
     setSelected(p);
     setSelectedBroad(null);
     setCategory(p.category_hint);
