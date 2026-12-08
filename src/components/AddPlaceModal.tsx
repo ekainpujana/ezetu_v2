@@ -353,11 +353,12 @@ const [imageUrl, setImageUrl] = useState('');
   };
 
   const close = () => {
-  setSharedPhotoFile(null);
-  setPrefilledPlaceQuery(null);
-  if (step === 5) onCreated();
-  onClose();
-};
+    setSharedPhotoFile(null);
+    setPrefilledPlaceQuery(null);
+    setPrefilledPlace(null);
+    if (step === 5) onCreated();
+    onClose();
+  };
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); };
