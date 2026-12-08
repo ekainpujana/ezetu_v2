@@ -695,6 +695,15 @@ export function ShareTargetModal({ file, onClose }: { file: File; onClose: () =>
           </div>
         )}
       </div>
+
+      {contactOpen && (
+        <ContactAdminModal
+          initialTopic={query.trim() && !selectedSpot ? 'missing_place' : 'upload_issue'}
+          initialPlaceQuery={query || selectedSpot?.name || ''}
+          contextInfo="ShareTargetModal"
+          onClose={() => setContactOpen(false)}
+        />
+      )}
     </div>,
     document.body,
   );
