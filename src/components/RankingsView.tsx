@@ -69,7 +69,7 @@ export function RankingsView({ refreshKey }: { refreshKey?: number }) {
     t, lang, setTab, setFocusedSpotId, setFocusedAreaBounds,
     rankingsFilter, clearRankingsFilter, isAuthenticated, setAuthOpen,
     spotsRefreshKey, visitedSpotIds, savedSpotIds, toggleVisited, toggleSaved,
-    userReviews, setAddPlaceOpen, openLightbox
+    userReviews, setUploadOpen, openLightbox
   } = useApp();
 
   const { spots, loading } = useSpots(refreshKey ?? spotsRefreshKey);
