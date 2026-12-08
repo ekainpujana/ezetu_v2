@@ -1432,13 +1432,13 @@ export async function togglePhotoLike(photoId: string, currentlyLiked: boolean):
   const uid = await getAuthUserId();
   if (!uid) return false;
   if (currentlyLiked) {
-    await supabase.from('photo_likes').delete().eq('photo_id', photoId).eq('user_id', uid);
-    try { await supabase.rpc('decrement_photo_likes', { p_photo_id: photoId }); } catch { /* ignore */ }
+    const { error } = await supabase.from('photo_likes').delete().eq('photo_id', photoId).eq('user_id', uid);
+    if (error) throw error;
     return false;
   }
-  await supabase.from('photo_likes')
+  const { error } = await supabase.from('photo_likes')
     .upsert({ photo_id: photoId, user_id: uid, device_id: getDeviceId() }, { onConflict: 'photo_id,user_id' });
-  try { await supabase.rpc('increment_photo_likes', { p_photo_id: photoId }); } catch { /* ignore */ }
+  if (error) throw error;
   return true;
 }
 
