@@ -125,7 +125,7 @@ export function WorldChecklistModal({ title, rows, t, onExplore, onClose }: Worl
               {contVisited} / {contTotal}
             </span>
             <span className="px-2 py-0.5 rounded-full bg-terracotta-500/15 text-terracotta-700 dark:text-terracotta-300 font-700 text-[11px]">
-              {contPct.toFixed(1)}%
+              {lang === 'EUS' ? `% ${contPct.toFixed(1)}` : `${contPct.toFixed(1)}%`}
             </span>
           </div>
         </div>
