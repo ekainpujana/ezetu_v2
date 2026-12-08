@@ -37,9 +37,11 @@ const SHARE_UI: Record<string, {
   newSpotTag: string;
   searching: string;
   noResults: string;
-  nearbyConfirmTitle: (d: string, n: string) => string;
-  nearbyUseExisting: (n: string) => string;
-  nearbyKeepNew: (n: string) => string;
+  contactAdmin: string;
+  missingQueryBtn: (n: string) => string;
+  nearbyConfirmTitle: (distText: string, existingName: string) => string;
+  nearbyUseExisting: (existingName: string) => string;
+  nearbyKeepNew: (newName: string) => string;
 }> = {
   ES: {
     title: '¿Dónde has sacado esta foto?',
@@ -53,7 +55,9 @@ const SHARE_UI: Record<string, {
     alreadyInEzetu: 'Ya en Ezetu · +30 pts',
     newSpotTag: 'Estrenar · +100 pts',
     searching: 'Buscando lugares...',
-    noResults: 'No encontramos ese lugar. Prueba con otro nombre.',
+    noResults: 'No encontramos ese lugar en el buscador.',
+    contactAdmin: '¿No encuentras el lugar? Escríbenos y lo añadimos',
+    missingQueryBtn: (n) => `¿No aparece «${n}»? Escríbenos y lo añadimos`,
     nearbyConfirmTitle: (d, n) => `A ${d} ya existe «${n}» en Ezetu. ¿Es el mismo lugar?`,
     nearbyUseExisting: (n) => `Sí, subir foto a «${n}» (+30 pts)`,
     nearbyKeepNew: (n) => `No, son distintos: estrenar «${n}» (+100 pts)`,
@@ -70,7 +74,9 @@ const SHARE_UI: Record<string, {
     alreadyInEzetu: 'Ezetun dago · +30 pts',
     newSpotTag: 'Estreinatu · +100 pts',
     searching: 'Lekuak bilatzen...',
-    noResults: 'Ez dugu leku hori aurkitu. Saiatu beste izen batekin.',
+    noResults: 'Ez dugu leku hori bilatzailean aurkitu.',
+    contactAdmin: 'Ez duzu lekua aurkitzen? Idatzi eta gehituko dugu',
+    missingQueryBtn: (n) => `Ez da «${n}» agertzen? Idatzi eta gehituko dugu`,
     nearbyConfirmTitle: (d, n) => `${d}-(e)ra «${n}» badago Ezetun. Leku bera da?`,
     nearbyUseExisting: (n) => `Bai, igo argazkia «${n}» lekuan (+30 pts)`,
     nearbyKeepNew: (n) => `Ez, desberdinak dira: estreinatu «${n}» (+100 pts)`,
@@ -87,7 +93,9 @@ const SHARE_UI: Record<string, {
     alreadyInEzetu: 'On Ezetu · +30 pts',
     newSpotTag: 'Unlock new · +100 pts',
     searching: 'Searching places...',
-    noResults: 'No matching place found. Try another name.',
+    noResults: 'We couldn’t find that place in the search.',
+    contactAdmin: "Can't find the place? Write to us and we'll add it",
+    missingQueryBtn: (n) => `“${n}” not listed? Write to us and we'll add it`,
     nearbyConfirmTitle: (d, n) => `«${n}» is already on Ezetu ${d} away. Is it the same place?`,
     nearbyUseExisting: (n) => `Yes, upload to «${n}» (+30 pts)`,
     nearbyKeepNew: (n) => `No, different place: register «${n}» (+100 pts)`,
@@ -104,7 +112,9 @@ const SHARE_UI: Record<string, {
     alreadyInEzetu: 'Já no Ezetu · +30 pts',
     newSpotTag: 'Estrear · +100 pts',
     searching: 'A pesquisar locais...',
-    noResults: 'Não encontrámos esse local. Tenta outro nome.',
+    noResults: 'Não encontrámos esse local na pesquisa.',
+    contactAdmin: 'Não encontras o local? Escreve-nos e nós adicionamos',
+    missingQueryBtn: (n) => `«${n}» não aparece? Escreve-nos e nós adicionamos`,
     nearbyConfirmTitle: (d, n) => `A ${d} já existe «${n}» no Ezetu. É o mesmo local?`,
     nearbyUseExisting: (n) => `Sim, carregar foto em «${n}» (+30 pts)`,
     nearbyKeepNew: (n) => `Não, são diferentes: estrear «${n}» (+100 pts)`,
@@ -121,7 +131,9 @@ const SHARE_UI: Record<string, {
     alreadyInEzetu: 'Déjà sur Ezetu · +30 pts',
     newSpotTag: 'Inaugurer · +100 pts',
     searching: 'Recherche de lieux...',
-    noResults: 'Aucun lieu trouvé. Essaie un autre nom.',
+    noResults: 'Nous n’avons pas trouvé ce lieu dans la recherche.',
+    contactAdmin: 'Lieu introuvable ? Écris-nous et nous l’ajouterons',
+    missingQueryBtn: (n) => `« ${n} » n’apparaît pas ? Écris-nous et nous l’ajouterons`,
     nearbyConfirmTitle: (d, n) => `«${n}» existe déjà sur Ezetu à ${d}. Est-ce le même lieu ?`,
     nearbyUseExisting: (n) => `Oui, publier dans «${n}» (+30 pts)`,
     nearbyKeepNew: (n) => `Non, différent : inaugurer «${n}» (+100 pts)`,
@@ -138,7 +150,9 @@ const SHARE_UI: Record<string, {
     alreadyInEzetu: 'Auf Ezetu · +30 pts',
     newSpotTag: 'Neu · +100 pts',
     searching: 'Orte werden gesucht...',
-    noResults: 'Kein Ort gefunden. Versuche einen anderen Namen.',
+    noResults: 'Wir konnten diesen Ort in der Suche nicht finden.',
+    contactAdmin: 'Ort nicht gefunden? Schreib uns, wir fügen ihn hinzu',
+    missingQueryBtn: (n) => `„${n}“ fehlt? Schreib uns, wir fügen ihn hinzu`,
     nearbyConfirmTitle: (d, n) => `„${n}“ gibt es schon ${d} entfernt auf Ezetu. Ist es derselbe Ort?`,
     nearbyUseExisting: (n) => `Ja, Foto bei „${n}“ hochladen (+30 pts)`,
     nearbyKeepNew: (n) => `Nein, anderer Ort: „${n}“ anlegen (+100 pts)`,
@@ -155,7 +169,9 @@ const SHARE_UI: Record<string, {
     alreadyInEzetu: 'Già su Ezetu · +30 pts',
     newSpotTag: 'Nuovo · +100 pts',
     searching: 'Ricerca luoghi...',
-    noResults: 'Nessun luogo trovato. Prova un altro nome.',
+    noResults: 'Non abbiamo trovato questo luogo nella ricerca.',
+    contactAdmin: 'Non trovi il luogo? Scrivici e lo aggiungiamo',
+    missingQueryBtn: (n) => `«${n}» non compare? Scrivici e lo aggiungiamo`,
     nearbyConfirmTitle: (d, n) => `A ${d} esiste già «${n}» su Ezetu. È lo stesso luogo?`,
     nearbyUseExisting: (n) => `Sì, carica la foto su «${n}» (+30 pts)`,
     nearbyKeepNew: (n) => `No, diverso: inaugura «${n}» (+100 pts)`,
