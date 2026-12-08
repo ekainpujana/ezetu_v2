@@ -665,12 +665,31 @@ export function ShareTargetModal({ file, onClose }: { file: File; onClose: () =>
                     )}
 
                     {!searchingWorld && unifiedResults.length === 0 && (
-                      <div className="px-3 py-3 text-xs text-forest-700/60 dark:text-sand-300/60">
-                        {ui.noResults}
+                      <div className="p-3 space-y-2 text-center">
+                        <p className="text-xs text-forest-700/65 dark:text-sand-300/65">
+                          {ui.noResults}
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => setContactOpen(true)}
+                          className="w-full flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-[#0284C7] dark:text-sky-300 text-xs font-700 transition-colors"
+                        >
+                          <LifeBuoy className="w-3.5 h-3.5 shrink-0" />
+                          <span>{ui.missingQueryBtn(query.trim())}</span>
+                        </button>
                       </div>
                     )}
                   </div>
                 )}
+
+                <button
+                  type="button"
+                  onClick={() => setContactOpen(true)}
+                  className="w-full flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl border border-dashed border-sky-300/80 dark:border-sky-700/60 bg-sky-50/60 dark:bg-sky-950/20 text-[#0284C7] dark:text-sky-300 text-xs font-600 hover:bg-sky-100/70 dark:hover:bg-sky-950/40 transition-colors"
+                >
+                  <LifeBuoy className="w-3.5 h-3.5 shrink-0" />
+                  <span>{ui.contactAdmin}</span>
+                </button>
               </div>
             )}
           </div>
