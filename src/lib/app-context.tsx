@@ -478,22 +478,33 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const wasVisited = visitedSpotIds.has(spotId);
     setVisitedSpotIds((prev) => {
       const next = new Set(prev);
-      if (next.has(spotId)) {
-        next.delete(spotId);
-        unmarkVisited(spotId).catch(() => {});
-      } else {
-        next.add(spotId);
-        markVisited(spotId).catch(() => {});
-      }
+      if (wasVisited) next.delete(spotId);
+      else next.add(spotId);
       return next;
     });
-    bumpSpotsRefresh();
+
+    const op = wasVisited ? unmarkVisited(spotId) : markVisited(spotId);
+    op.catch(() => {
+      setVisitedSpotIds((prev) => {
+        const next = new Set(prev);
+        if (wasVisited) next.add(spotId);
+        else next.delete(spotId);
+        return next;
+      });
+      showToast(
+        lang === 'EUS'
+          ? 'Errorea gordetzean. Egiaztatu zure saioa.'
+          : 'Error al guardar en la nube. Comprueba tu sesión.',
+        '⚠️',
+      );
+    });
+
     if (wasVisited) {
       showToast(lang === 'EUS' ? 'Lekua zure Pasaportetik kendu da' : t('visitedRemoved'));
     } else {
       showToast(lang === 'EUS' ? 'Lekua zure Pasaporteara gehitu da' : t('visitedToast'), '🎉');
     }
-  }, [visitedSpotIds, showToast, t, lang, bumpSpotsRefresh]);
+  }, [visitedSpotIds, showToast, t, lang]);
 
   const ensureVisited = useCallback((spotId: string) => {
     setVisitedSpotIds((prev) => {
@@ -507,15 +518,31 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const toggleSaved = useCallback((spotId: string) => {
     const exists = savedSpotIds.includes(spotId);
-    setSavedSpotIds((prev) => {
-      const has = prev.includes(spotId);
-      const next = has ? prev.filter((id) => id !== spotId) : [...prev, spotId];
-      if (!has) showToast(lang === 'EUS' ? 'Zure zerrenda gordetara gehitu da!' : lang === 'PT' ? 'Adicionado aos teus locais guardados!' : lang === 'EN' ? 'Added to your saved places!' : '¡Añadido a tus lugares guardados!', '🔖');
-      return next;
+    setSavedSpotIds((prev) => (exists ? prev.filter((id) => id !== spotId) : [...prev, spotId]));
+
+    if (!exists) {
+      showToast(
+        lang === 'EUS'
+          ? 'Zure zerrenda gordetara gehitu da!'
+          : lang === 'PT'
+          ? 'Adicionado aos teus locais guardados!'
+          : lang === 'EN'
+          ? 'Added to your saved places!'
+          : '¡Añadido a tus lugares guardados!',
+        '🔖',
+      );
+    }
+
+    toggleWishlist(spotId, exists).catch(() => {
+      setSavedSpotIds((prev) => (exists ? (prev.includes(spotId) ? prev : [...prev, spotId]) : prev.filter((id) => id !== spotId)));
+      showToast(
+        lang === 'EUS'
+          ? 'Errorea gordetzean. Egiaztatu zure saioa.'
+          : 'Error al guardar en la nube. Comprueba tu sesión.',
+        '⚠️',
+      );
     });
-    bumpSpotsRefresh();
-    toggleWishlist(spotId, exists).catch(() => {});
-  }, [savedSpotIds, showToast, lang, bumpSpotsRefresh]);
+  }, [savedSpotIds, showToast, lang]);
 
   const isSaved = useCallback((spotId: string) => savedSpotIds.includes(spotId), [savedSpotIds]);
 
