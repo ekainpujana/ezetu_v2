@@ -5,6 +5,7 @@ import { searchAutocomplete, searchBroadRegions, searchPlacesWorldwide, insertSp
 import { compressAndUploadPhoto } from '@/lib/image-upload';
 import { getLocalizedCountry } from '@/lib/utils';
 import { saveRatingOverride, computeWeightedVote } from '@/lib/rating-overrides';
+import { addPioneerSpotId } from '@/lib/pioneer-spots';
 import { FlagIcon } from './FlagIcon';
 import { CategoryIcon } from './CategoryIcon';
 import { ContactAdminModal } from './ContactAdminModal';
