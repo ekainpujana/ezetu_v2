@@ -121,7 +121,7 @@ export function ConquestBlock({ t, lang, snapshot, totalLikes, onExplore }: Conq
       )}
       {open === 'countries' && (
         <WorldChecklistModal
-          title={`${t('countriesModalTitle', { total: countriesTotal })} · ${worldPct}%`}
+          title={`${t('countriesModalTitle', { total: countriesTotal })} · ${lang === 'eu' ? `% ${worldPct}` : `${worldPct}%`}`}
           rows={snapshot.countries}
           t={t}
           onExplore={() => { setOpen(null); onExplore(); }}
