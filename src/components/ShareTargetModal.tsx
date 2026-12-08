@@ -13,6 +13,7 @@ import { localizedSpotName, getLocalizedCountry } from '@/lib/utils';
 import { supabase, hasSupabase } from '@/lib/supabase';
 import { FlagIcon } from './FlagIcon';
 import { CategoryIcon } from './CategoryIcon';
+import { ContactAdminModal } from './ContactAdminModal';
 import type { Photo } from '@/lib/types';
 
 function norm(s: string): string {
