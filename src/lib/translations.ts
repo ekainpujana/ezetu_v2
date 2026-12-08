@@ -33,7 +33,7 @@ export const SOCIAL_I18N = {
   },
   travelerBadge: {
     es: (percent: number, count: number) => `${percent}% del mundo explorado · ${count} rincones`,
-    eu: (percent: number, count: number) => `%${percent} mundua esploratua · ${count} leku`,
+    eu: (percent: number, count: number) => `% ${percent} mundua esploratua · ${count} leku`,
     en: (percent: number, count: number) => `${percent}% of world explored · ${count} spots`,
     fr: (percent: number, count: number) => `${percent}% du monde exploré · ${count} lieux`,
     de: (percent: number, count: number) => `${percent}% der Welt erkundet · ${count} Orte`,
