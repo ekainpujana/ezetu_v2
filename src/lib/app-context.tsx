@@ -23,6 +23,7 @@ import {
   fetchLikedPhotoIds, togglePhotoLike,
   fetchMyRatings, fetchFollowedAuthors,
   fetchMyPhotos, fetchMyPioneerSpotIds, fetchMyTips,
+  type AutocompletePlace,
 } from './data';
 import { replaceFollowedUsers, toUserProfile } from './followed-users';
 import { geoLabel } from './geo';
