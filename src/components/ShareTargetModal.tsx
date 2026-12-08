@@ -1,8 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { X, Search, MapPin, MapPinPlus, Sparkles, Camera, Check, Navigation, ArrowLeft } from 'lucide-react';
+import { X, Search, MapPin, MapPinPlus, Sparkles, Camera, Check, Navigation, ArrowLeft, AlertTriangle } from 'lucide-react';
 import { useApp } from '@/lib/app-context';
-import { useSpots, reverseGeocodePlace, deviceId, type AutocompletePlace, type SpotWithRelations } from '@/lib/data';
+import {
+  useSpots, reverseGeocodePlace, searchPlacesWorldwide, findDuplicateSpot,
+  deviceId, type AutocompletePlace, type SpotWithRelations,
+} from '@/lib/data';
 import { compressAndUploadPhoto } from '@/lib/image-upload';
 import { extractPhotoMeta, type ExtractedPhotoMeta } from '@/lib/share-target';
 import { getDistanceKm, geoLabel } from '@/lib/geo';
@@ -10,24 +13,174 @@ import { localizedSpotName, getLocalizedCountry } from '@/lib/utils';
 import { supabase, hasSupabase } from '@/lib/supabase';
 import { FlagIcon } from './FlagIcon';
 import { CategoryIcon } from './CategoryIcon';
-import type { Photo, Spot } from '@/lib/types';
+import type { Photo } from '@/lib/types';
 
 function norm(s: string): string {
   return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 }
 
+type UnifiedResult =
+  | { kind: 'existing'; spot: SpotWithRelations; aliasHint?: string }
+  | { kind: 'new'; place: AutocompletePlace; nearbySpot?: SpotWithRelations; nearbyMeters?: number };
+
+const SHARE_UI: Record<string, {
+  title: string;
+  gpsDetected: string;
+  nearGps: string;
+  choose: string;
+  registerBtn: string;
+  unlockSpot: (n: string) => string;
+  publishExisting: string;
+  publishedToast: string;
+  alreadyInEzetu: string;
+  newSpotTag: string;
+  searching: string;
+  noResults: string;
+  nearbyConfirmTitle: (d: string, n: string) => string;
+  nearbyUseExisting: (n: string) => string;
+  nearbyKeepNew: (n: string) => string;
+}> = {
+  ES: {
+    title: '¿Dónde has sacado esta foto?',
+    gpsDetected: 'GPS detectado',
+    nearGps: 'Cerca del GPS de tu foto',
+    choose: 'Elegir',
+    registerBtn: '+ Estrenar',
+    unlockSpot: (n) => `¿Estrenar «${n}» (+100 pts)?`,
+    publishExisting: 'Publicar foto en este lugar',
+    publishedToast: '¡Foto publicada! +30 puntos sumados a tu Pasaporte',
+    alreadyInEzetu: 'Ya en Ezetu · +30 pts',
+    newSpotTag: 'Estrenar · +100 pts',
+    searching: 'Buscando lugares...',
+    noResults: 'No encontramos ese lugar. Prueba con otro nombre.',
+    nearbyConfirmTitle: (d, n) => `A ${d} ya existe «${n}» en Ezetu. ¿Es el mismo lugar?`,
+    nearbyUseExisting: (n) => `Sí, subir foto a «${n}» (+30 pts)`,
+    nearbyKeepNew: (n) => `No, son distintos: estrenar «${n}» (+100 pts)`,
+  },
+  EUS: {
+    title: 'Non atera duzu argazki hau?',
+    gpsDetected: 'GPSa detektatuta',
+    nearGps: 'Zure argazkiaren GPS kokapenetik gertu',
+    choose: 'Hemen da',
+    registerBtn: '+ Estreinatu',
+    unlockSpot: (n) => `«${n}» estreinatu (+100 pts)?`,
+    publishExisting: 'Argazkia argitaratu (+30 pts)',
+    publishedToast: 'Argazkia argitaratuta! +30 puntu',
+    alreadyInEzetu: 'Ezetun dago · +30 pts',
+    newSpotTag: 'Estreinatu · +100 pts',
+    searching: 'Lekuak bilatzen...',
+    noResults: 'Ez dugu leku hori aurkitu. Saiatu beste izen batekin.',
+    nearbyConfirmTitle: (d, n) => `${d}-(e)ra «${n}» badago Ezetun. Leku bera da?`,
+    nearbyUseExisting: (n) => `Bai, igo argazkia «${n}» lekuan (+30 pts)`,
+    nearbyKeepNew: (n) => `Ez, desberdinak dira: estreinatu «${n}» (+100 pts)`,
+  },
+  EN: {
+    title: 'Where did you take this photo?',
+    gpsDetected: 'GPS detected',
+    nearGps: 'Near your photo’s GPS',
+    choose: 'Select',
+    registerBtn: '+ Unlock',
+    unlockSpot: (n) => `Be first to add «${n}» (+100 pts)?`,
+    publishExisting: 'Publish photo to this place',
+    publishedToast: 'Photo published! +30 points added to your Passport',
+    alreadyInEzetu: 'On Ezetu · +30 pts',
+    newSpotTag: 'Unlock new · +100 pts',
+    searching: 'Searching places...',
+    noResults: 'No matching place found. Try another name.',
+    nearbyConfirmTitle: (d, n) => `«${n}» is already on Ezetu ${d} away. Is it the same place?`,
+    nearbyUseExisting: (n) => `Yes, upload to «${n}» (+30 pts)`,
+    nearbyKeepNew: (n) => `No, different place: register «${n}» (+100 pts)`,
+  },
+  PT: {
+    title: 'Onde tiraste esta foto?',
+    gpsDetected: 'GPS detetado',
+    nearGps: 'Perto do GPS da tua foto',
+    choose: 'Escolher',
+    registerBtn: '+ Estrear',
+    unlockSpot: (n) => `Estrear «${n}» (+100 pts)?`,
+    publishExisting: 'Publicar foto neste local',
+    publishedToast: 'Foto publicada! +30 pontos adicionados ao teu Passaporte',
+    alreadyInEzetu: 'Já no Ezetu · +30 pts',
+    newSpotTag: 'Estrear · +100 pts',
+    searching: 'A pesquisar locais...',
+    noResults: 'Não encontrámos esse local. Tenta outro nome.',
+    nearbyConfirmTitle: (d, n) => `A ${d} já existe «${n}» no Ezetu. É o mesmo local?`,
+    nearbyUseExisting: (n) => `Sim, carregar foto em «${n}» (+30 pts)`,
+    nearbyKeepNew: (n) => `Não, são diferentes: estrear «${n}» (+100 pts)`,
+  },
+  FR: {
+    title: 'Où as-tu pris cette photo ?',
+    gpsDetected: 'GPS détecté',
+    nearGps: 'Près du GPS de ta photo',
+    choose: 'Choisir',
+    registerBtn: '+ Inaugurer',
+    unlockSpot: (n) => `Inaugurer «${n}» (+100 pts) ?`,
+    publishExisting: 'Publier la photo sur ce lieu',
+    publishedToast: 'Photo publiée ! +30 points ajoutés à ton Passeport',
+    alreadyInEzetu: 'Déjà sur Ezetu · +30 pts',
+    newSpotTag: 'Inaugurer · +100 pts',
+    searching: 'Recherche de lieux...',
+    noResults: 'Aucun lieu trouvé. Essaie un autre nom.',
+    nearbyConfirmTitle: (d, n) => `«${n}» existe déjà sur Ezetu à ${d}. Est-ce le même lieu ?`,
+    nearbyUseExisting: (n) => `Oui, publier dans «${n}» (+30 pts)`,
+    nearbyKeepNew: (n) => `Non, différent : inaugurer «${n}» (+100 pts)`,
+  },
+  DE: {
+    title: 'Wo hast du dieses Foto aufgenommen?',
+    gpsDetected: 'GPS erkannt',
+    nearGps: 'In der Nähe des Foto-GPS',
+    choose: 'Wählen',
+    registerBtn: '+ Freischalten',
+    unlockSpot: (n) => `„${n}“ als Erster hinzufügen (+100 pts)?`,
+    publishExisting: 'Foto an diesem Ort veröffentlichen',
+    publishedToast: 'Foto veröffentlicht! +30 Punkte für deinen Reisepass',
+    alreadyInEzetu: 'Auf Ezetu · +30 pts',
+    newSpotTag: 'Neu · +100 pts',
+    searching: 'Orte werden gesucht...',
+    noResults: 'Kein Ort gefunden. Versuche einen anderen Namen.',
+    nearbyConfirmTitle: (d, n) => `„${n}“ gibt es schon ${d} entfernt auf Ezetu. Ist es derselbe Ort?`,
+    nearbyUseExisting: (n) => `Ja, Foto bei „${n}“ hochladen (+30 pts)`,
+    nearbyKeepNew: (n) => `Nein, anderer Ort: „${n}“ anlegen (+100 pts)`,
+  },
+  IT: {
+    title: 'Dove hai scattato questa foto?',
+    gpsDetected: 'GPS rilevato',
+    nearGps: 'Vicino al GPS della tua foto',
+    choose: 'Scegli',
+    registerBtn: '+ Inaugura',
+    unlockSpot: (n) => `Inaugurare «${n}» (+100 pts)?`,
+    publishExisting: 'Pubblica foto in questo luogo',
+    publishedToast: 'Foto pubblicata! +30 punti aggiunti al tuo Passaporto',
+    alreadyInEzetu: 'Già su Ezetu · +30 pts',
+    newSpotTag: 'Nuovo · +100 pts',
+    searching: 'Ricerca luoghi...',
+    noResults: 'Nessun luogo trovato. Prova un altro nome.',
+    nearbyConfirmTitle: (d, n) => `A ${d} esiste già «${n}» su Ezetu. È lo stesso luogo?`,
+    nearbyUseExisting: (n) => `Sì, carica la foto su «${n}» (+30 pts)`,
+    nearbyKeepNew: (n) => `No, diverso: inaugura «${n}» (+100 pts)`,
+  },
+};
+
 export function ShareTargetModal({ file, onClose }: { file: File; onClose: () => void }) {
   const {
     t, lang, user, spotsRefreshKey, bumpSpotsRefresh,
     addUserPhoto, ensureVisited, showToast,
-    setSharedPhotoFile, setPrefilledPlaceQuery, setAddPlaceWithPhotoOpen,
+    setSharedPhotoFile, setPrefilledPlaceQuery, setPrefilledPlace, setAddPlaceWithPhotoOpen,
   } = useApp();
   const { spots } = useSpots(spotsRefreshKey);
+  const ui = SHARE_UI[lang] ?? SHARE_UI.ES;
 
   const [previewUrl, setPreviewUrl] = useState('');
   const [meta, setMeta] = useState<ExtractedPhotoMeta>({});
   const [reversePlace, setReversePlace] = useState<AutocompletePlace | null>(null);
   const [query, setQuery] = useState('');
+  const [worldResults, setWorldResults] = useState<AutocompletePlace[]>([]);
+  const [searchingWorld, setSearchingWorld] = useState(false);
+  const [pendingNearby, setPendingNearby] = useState<{
+    place: AutocompletePlace;
+    spot: SpotWithRelations;
+    meters: number;
+  } | null>(null);
   const [selectedSpot, setSelectedSpot] = useState<SpotWithRelations | null>(null);
   const [pledge, setPledge] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -56,29 +209,92 @@ export function ShareTargetModal({ file, onClose }: { file: File; onClose: () =>
     if (nearbySpots.some((n) => n.km <= 5)) return;
     let alive = true;
     reverseGeocodePlace(meta.lat, meta.lng, lang).then((place) => {
-      if (alive && place) setReversePlace(place);
+      if (!alive || !place) return;
+      const dup = findDuplicateSpot(place, spots);
+      if (dup?.confidence === 'exact') {
+        setReversePlace(null);
+      } else {
+        setReversePlace(place);
+      }
     });
     return () => { alive = false; };
-  }, [meta.lat, meta.lng, nearbySpots, lang]);
+  }, [meta.lat, meta.lng, nearbySpots, lang, spots]);
 
-  const searchResults = useMemo(() => {
+  useEffect(() => {
+    const q = query.trim();
+    if (selectedSpot || q.length < 3) {
+      setWorldResults([]);
+      setSearchingWorld(false);
+      return;
+    }
+    const ctrl = new AbortController();
+    setSearchingWorld(true);
+    const timer = setTimeout(async () => {
+      try {
+        const res = await searchPlacesWorldwide(q, lang, ctrl.signal);
+        if (!ctrl.signal.aborted) {
+          setWorldResults(res.places);
+          setSearchingWorld(false);
+        }
+      } catch {
+        if (!ctrl.signal.aborted) setSearchingWorld(false);
+      }
+    }, 350);
+    return () => {
+      clearTimeout(timer);
+      ctrl.abort();
+    };
+  }, [query, lang, selectedSpot]);
+
+  const unifiedResults = useMemo<UnifiedResult[]>(() => {
     const q = norm(query);
-    if (!q) return [];
-    return spots
-      .filter((s) => {
-        const dName = localizedSpotName(s, lang);
-        const esName = localizedSpotName(s, 'ES');
-        const euName = localizedSpotName(s, 'EUS');
-        return (
-          norm(dName).includes(q) ||
-          norm(s.name).includes(q) ||
-          norm(esName).includes(q) ||
-          norm(euName).includes(q) ||
-          (s.province ? norm(s.province).includes(q) : false)
-        );
-      })
-      .slice(0, 8);
-  }, [spots, query, lang]);
+    if (q.length < 2) return [];
+    const out: UnifiedResult[] = [];
+    const seenSpotIds = new Set<string>();
+
+    for (const s of spots) {
+      const dName = localizedSpotName(s, lang);
+      const esName = localizedSpotName(s, 'ES');
+      const euName = localizedSpotName(s, 'EUS');
+      if (
+        norm(dName).includes(q) ||
+        norm(s.name).includes(q) ||
+        norm(esName).includes(q) ||
+        norm(euName).includes(q) ||
+        (s.province ? norm(s.province).includes(q) : false)
+      ) {
+        seenSpotIds.add(s.id);
+        out.push({ kind: 'existing', spot: s });
+      }
+      if (out.length >= 6) break;
+    }
+
+    for (const wp of worldResults) {
+      const dup = findDuplicateSpot(wp, spots);
+      if (dup?.confidence === 'exact') {
+        if (!seenSpotIds.has(dup.spot.id)) {
+          seenSpotIds.add(dup.spot.id);
+          const display = localizedSpotName(dup.spot, lang);
+          out.push({
+            kind: 'existing',
+            spot: dup.spot,
+            aliasHint: norm(display) !== norm(wp.name) ? wp.name : undefined,
+          });
+        }
+      } else if (dup?.confidence === 'nearby') {
+        out.push({
+          kind: 'new',
+          place: wp,
+          nearbySpot: dup.spot,
+          nearbyMeters: dup.distanceMeters,
+        });
+      } else {
+        out.push({ kind: 'new', place: wp });
+      }
+    }
+
+    return out.slice(0, 10);
+  }, [spots, query, worldResults, lang]);
 
   const handlePublishExisting = async () => {
     if (!selectedSpot || !pledge) return;
@@ -146,10 +362,7 @@ export function ShareTargetModal({ file, onClose }: { file: File; onClose: () =>
       ensureVisited(selectedSpot.id);
       bumpSpotsRefresh();
       setDone(true);
-      showToast(
-        lang === 'EUS' ? 'Argazkia argitaratuta! +30 puntu' : '¡Foto publicada! +30 puntos sumados a tu Pasaporte',
-        '📸',
-      );
+      showToast(ui.publishedToast, '📸');
       setTimeout(onClose, 1000);
     } catch (e) {
       setError((e as Error).message || 'Error al subir la foto');
@@ -158,20 +371,27 @@ export function ShareTargetModal({ file, onClose }: { file: File; onClose: () =>
     }
   };
 
-  const handleRegisterNew = (initialName: string) => {
+  const proceedToCreateNew = (place: AutocompletePlace) => {
     setSharedPhotoFile(file);
-    setPrefilledPlaceQuery(initialName.trim() || null);
+    setPrefilledPlace(place);
+    setPrefilledPlaceQuery(null);
     setAddPlaceWithPhotoOpen(true);
     onClose();
   };
 
-  if (typeof document === 'undefined') return null;
+  const handlePickWorldPlace = (item: Extract<UnifiedResult, { kind: 'new' }>) => {
+    if (item.nearbySpot && item.nearbyMeters !== undefined) {
+      setPendingNearby({
+        place: item.place,
+        spot: item.nearbySpot,
+        meters: item.nearbyMeters,
+      });
+      return;
+    }
+    proceedToCreateNew(item.place);
+  };
 
-  const titleText =
-    lang === 'EUS' ? 'Non atera duzu argazki hau?' :
-    lang === 'EN' ? 'Where did you take this photo?' :
-    lang === 'PT' ? 'Onde tiraste esta foto?' :
-    '¿Dónde has sacado esta foto?';
+  if (typeof document === 'undefined') return null;
 
   return createPortal(
     <div className="fixed inset-0 z-[99999] grid place-items-center p-4 animate-fadeIn">
@@ -180,7 +400,7 @@ export function ShareTargetModal({ file, onClose }: { file: File; onClose: () =>
         <div className="sticky top-0 z-10 flex items-center justify-between p-5 border-b border-forest-100 dark:border-slate2-800 bg-sand-50 dark:bg-slate2-900">
           <h2 className="font-display text-lg sm:text-xl font-700 text-forest-800 dark:text-sand-100 flex items-center gap-2">
             <Camera className="w-5 h-5 text-terracotta-500" />
-            <span>{titleText}</span>
+            <span>{ui.title}</span>
           </h2>
           <button
             type="button"
@@ -201,7 +421,6 @@ export function ShareTargetModal({ file, onClose }: { file: File; onClose: () =>
           </div>
         ) : (
           <div className="p-5 space-y-4">
-            {/* Miniatura de la foto compartida + EXIF/GPS */}
             {previewUrl && (
               <div className="relative rounded-2xl overflow-hidden border border-forest-100 dark:border-slate2-800 bg-slate-900">
                 <img src={previewUrl} alt="Shared preview" className="w-full max-h-52 object-cover" />
@@ -213,7 +432,7 @@ export function ShareTargetModal({ file, onClose }: { file: File; onClose: () =>
                   )}
                   {meta.lat !== undefined && (
                     <span className="px-2 py-0.5 rounded-lg bg-emerald-600/85 text-white text-[10px] font-600 backdrop-blur-sm flex items-center gap-1">
-                      <Navigation className="w-3 h-3" /> GPS detectado
+                      <Navigation className="w-3 h-3" /> {ui.gpsDetected}
                     </span>
                   )}
                 </div>
@@ -265,16 +484,43 @@ export function ShareTargetModal({ file, onClose }: { file: File; onClose: () =>
                   onClick={handlePublishExisting}
                   className="w-full py-3 rounded-xl bg-terracotta-500 hover:bg-terracotta-600 disabled:opacity-40 text-white font-700 text-sm shadow-soft transition-colors"
                 >
-                  {submitting ? '...' : (lang === 'EUS' ? 'Argazkia argitaratu (+30 pts)' : 'Publicar foto en este lugar')}
+                  {submitting ? '...' : ui.publishExisting}
                 </button>
+              </div>
+            ) : pendingNearby ? (
+              <div className="p-4 rounded-2xl border-2 border-amber-300 dark:border-amber-700/70 bg-amber-50 dark:bg-amber-950/25 space-y-3">
+                <div className="flex items-start gap-2.5">
+                  <AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+                  <p className="text-xs font-700 text-forest-900 dark:text-sand-100 leading-snug">
+                    {ui.nearbyConfirmTitle(
+                      pendingNearby.meters < 1000 ? `${pendingNearby.meters} m` : `${(pendingNearby.meters / 1000).toFixed(1)} km`,
+                      localizedSpotName(pendingNearby.spot, lang),
+                    )}
+                  </p>
+                </div>
+                <div className="flex flex-col gap-2">
+                  <button
+                    type="button"
+                    onClick={() => { setSelectedSpot(pendingNearby.spot); setPendingNearby(null); setQuery(''); }}
+                    className="w-full py-2.5 px-3 rounded-xl bg-forest-600 hover:bg-forest-700 text-white text-xs font-700 text-center transition-colors"
+                  >
+                    {ui.nearbyUseExisting(localizedSpotName(pendingNearby.spot, lang))}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => { const p = pendingNearby.place; setPendingNearby(null); proceedToCreateNew(p); }}
+                    className="w-full py-2 px-3 rounded-xl border border-amber-300 dark:border-amber-700/70 text-amber-900 dark:text-amber-200 text-xs font-600 hover:bg-amber-100/60 dark:hover:bg-amber-900/20 transition-colors"
+                  >
+                    {ui.nearbyKeepNew(pendingNearby.place.name)}
+                  </button>
+                </div>
               </div>
             ) : (
               <div className="space-y-3">
-                {/* Sugerencia automática por GPS si hay lugares cercanos */}
                 {nearbySpots.length > 0 && (
                   <div className="space-y-1.5">
                     <p className="text-[10px] font-700 uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
-                      📍 {lang === 'EUS' ? 'Zure argazkiaren GPS kokapenetik gertu' : 'Cerca del GPS de tu foto'}
+                      📍 {ui.nearGps}
                     </p>
                     {nearbySpots.map(({ spot, km }) => (
                       <button
@@ -295,25 +541,24 @@ export function ShareTargetModal({ file, onClose }: { file: File; onClose: () =>
                           </div>
                         </div>
                         <span className="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-700 shrink-0">
-                          {lang === 'EUS' ? 'Hemen da' : 'Elegir'}
+                          {ui.choose}
                         </span>
                       </button>
                     ))}
                   </div>
                 )}
 
-                {/* Sugerencia GPS si no existe aún en Ezetu */}
                 {nearbySpots.length === 0 && reversePlace && (
                   <button
                     type="button"
-                    onClick={() => handleRegisterNew(reversePlace.name)}
+                    onClick={() => proceedToCreateNew(reversePlace)}
                     className="w-full flex items-center justify-between gap-2 p-3 rounded-2xl bg-sky-50 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-800/50 text-left hover:border-sky-400 transition-colors"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       <Sparkles className="w-4 h-4 text-[#0284C7] dark:text-sky-300 shrink-0" />
                       <div className="min-w-0">
                         <p className="text-xs font-700 text-forest-800 dark:text-sand-100 truncate">
-                          {lang === 'EUS' ? `«${reversePlace.name}» estreinatu?` : `¿Estrenar «${reversePlace.name}» (+100 pts)?`}
+                          {ui.unlockSpot(reversePlace.name)}
                         </p>
                         <p className="text-[11px] text-forest-700/60 dark:text-sand-300/60 truncate">
                           {reversePlace.region}, {reversePlace.country}
@@ -321,12 +566,11 @@ export function ShareTargetModal({ file, onClose }: { file: File; onClose: () =>
                       </div>
                     </div>
                     <span className="px-2.5 py-1 rounded-lg bg-[#0284C7] text-white text-xs font-700 shrink-0">
-                      + Registrar
+                      {ui.registerBtn}
                     </span>
                   </button>
                 )}
 
-                {/* Buscador unificado */}
                 <div>
                   <div className="flex items-center gap-2 px-3 py-2.5 rounded-2xl border border-forest-200 dark:border-slate2-700 bg-white dark:bg-slate2-850 focus-within:border-forest-500">
                     <Search className="w-4 h-4 text-forest-700/50 dark:text-sand-300/50 shrink-0" />
@@ -340,56 +584,74 @@ export function ShareTargetModal({ file, onClose }: { file: File; onClose: () =>
                   </div>
                 </div>
 
-                {/* Resultados existentes */}
-                {query.trim().length > 0 && (
+                {query.trim().length >= 2 && (
                   <div className="rounded-2xl border border-forest-100 dark:border-slate2-800 bg-white dark:bg-slate2-900 overflow-hidden max-h-60 overflow-y-auto">
-                    {searchResults.map((s) => (
-                      <button
-                        key={s.id}
-                        type="button"
-                        onClick={() => setSelectedSpot(s)}
-                        className="w-full flex items-center gap-2.5 px-3 py-2.5 text-left hover:bg-forest-50 dark:hover:bg-slate2-800 transition-colors border-b border-forest-50 dark:border-slate2-800/50 last:border-0"
-                      >
-                        <FlagIcon code={s.country_code} isEH={lang === 'EUS' && !!s.euskal_herria} className="w-5 h-3.5 shrink-0" />
-                        <div className="flex-1 min-w-0">
-                          <div className="text-sm font-600 text-forest-800 dark:text-sand-100 truncate">
-                            {localizedSpotName(s, lang)}
+                    {unifiedResults.map((item, idx) => {
+                      if (item.kind === 'existing') {
+                        const s = item.spot;
+                        return (
+                          <button
+                            key={`ex-${s.id}`}
+                            type="button"
+                            onClick={() => setSelectedSpot(s)}
+                            className="w-full flex items-center gap-2.5 px-3 py-2.5 text-left hover:bg-forest-50 dark:hover:bg-slate2-800 transition-colors border-b border-forest-50 dark:border-slate2-800/50 last:border-0"
+                          >
+                            <FlagIcon code={s.country_code} isEH={lang === 'EUS' && !!s.euskal_herria} className="w-5 h-3.5 shrink-0" />
+                            <div className="flex-1 min-w-0">
+                              <div className="text-sm font-600 text-forest-800 dark:text-sand-100 truncate">
+                                {localizedSpotName(s, lang)}
+                                {item.aliasHint && (
+                                  <span className="ml-1.5 text-[11px] font-500 text-forest-700/60 dark:text-sand-300/60">
+                                    ({item.aliasHint})
+                                  </span>
+                                )}
+                              </div>
+                              <div className="text-[11px] text-forest-700/50 dark:text-sand-300/50 truncate">
+                                {getLocalizedCountry(s, lang).name}
+                                {s.province ? ` · ${geoLabel(s.province, lang, s.translations)}` : ''}
+                              </div>
+                            </div>
+                            <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[10px] font-700 shrink-0">
+                              {ui.alreadyInEzetu}
+                            </span>
+                          </button>
+                        );
+                      }
+                      const p = item.place;
+                      return (
+                        <button
+                          key={`new-${idx}-${p.name}`}
+                          type="button"
+                          onClick={() => handlePickWorldPlace(item)}
+                          className="w-full flex items-center gap-2.5 px-3 py-2.5 text-left hover:bg-sky-50/70 dark:hover:bg-sky-950/25 transition-colors border-b border-forest-50 dark:border-slate2-800/50 last:border-0"
+                        >
+                          <FlagIcon code={p.country_code} isEH={getLocalizedCountry(p, lang).isEH} className="w-5 h-3.5 shrink-0" />
+                          <div className="flex-1 min-w-0">
+                            <div className="text-sm font-600 text-forest-800 dark:text-sand-100 truncate">{p.name}</div>
+                            <div className="text-[11px] text-forest-700/50 dark:text-sand-300/50 truncate">
+                              {getLocalizedCountry(p, lang).name}{p.region ? ` · ${p.region}` : ''}
+                            </div>
                           </div>
-                          <div className="text-[11px] text-forest-700/50 dark:text-sand-300/50 truncate">
-                            {getLocalizedCountry(s, lang).name}
-                            {s.province ? ` · ${geoLabel(s.province, lang, s.translations)}` : ''}
-                          </div>
-                        </div>
-                        <MapPin className="w-4 h-4 text-forest-400 shrink-0" />
-                      </button>
-                    ))}
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-sky-500/15 text-[#0284C7] dark:text-sky-300 text-[10px] font-700 shrink-0">
+                            <MapPinPlus className="w-3 h-3" />
+                            {ui.newSpotTag}
+                          </span>
+                        </button>
+                      );
+                    })}
 
-                    <button
-                      type="button"
-                      onClick={() => handleRegisterNew(query)}
-                      className="w-full flex items-center justify-between gap-2 px-3.5 py-3 bg-terracotta-50/70 dark:bg-terracotta-950/25 hover:bg-terracotta-100/70 dark:hover:bg-terracotta-900/35 text-left transition-colors"
-                    >
-                      <span className="flex items-center gap-2 text-xs font-700 text-terracotta-700 dark:text-terracotta-300">
-                        <MapPinPlus className="w-4 h-4 shrink-0" />
-                        <span>
-                          {lang === 'EUS'
-                            ? `Erregistratu «${query.trim()}» leku berri gisa (+100 pts)`
-                            : `Registrar «${query.trim()}» como nuevo rincón (+100 pts)`}
-                        </span>
-                      </span>
-                    </button>
+                    {searchingWorld && (
+                      <div className="px-3 py-2.5 text-xs text-forest-700/60 dark:text-sand-300/60">
+                        {ui.searching}
+                      </div>
+                    )}
+
+                    {!searchingWorld && unifiedResults.length === 0 && (
+                      <div className="px-3 py-3 text-xs text-forest-700/60 dark:text-sand-300/60">
+                        {ui.noResults}
+                      </div>
+                    )}
                   </div>
-                )}
-
-                {query.trim().length === 0 && (
-                  <button
-                    type="button"
-                    onClick={() => handleRegisterNew(reversePlace?.name ?? '')}
-                    className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl border border-dashed border-terracotta-300 dark:border-terracotta-700/60 text-terracotta-600 dark:text-terracotta-300 text-xs font-700 hover:bg-terracotta-50 dark:hover:bg-terracotta-950/20 transition-colors"
-                  >
-                    <MapPinPlus className="w-4 h-4" />
-                    <span>{lang === 'EUS' ? 'Ez dago? Erregistratu leku berria (+100 pts)' : '¿Es un sitio nuevo? Regístralo (+100 pts)'}</span>
-                  </button>
                 )}
               </div>
             )}
