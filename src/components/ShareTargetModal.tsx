@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { X, Search, MapPin, MapPinPlus, Sparkles, Camera, Check, Navigation, ArrowLeft, AlertTriangle } from 'lucide-react';
+import { X, Search, MapPin, MapPinPlus, Sparkles, Camera, Check, Navigation, ArrowLeft, AlertTriangle, LifeBuoy } from 'lucide-react';
 import { useApp } from '@/lib/app-context';
 import {
   useSpots, reverseGeocodePlace, searchPlacesWorldwide, findDuplicateSpot,
