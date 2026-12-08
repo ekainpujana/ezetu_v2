@@ -695,6 +695,32 @@ export async function insertSpot(
 ): Promise<SpotWithRelations | null> {
   if (!hasSupabase) throw new Error('Supabase is not configured');
   const uid = await requireLiveAuthUid();
+  const existingDup = await findLiveSpotDuplicate(place);
+  if (existingDup) {
+    const activeDeviceId = getDeviceId();
+    await supabase.from('ratings').upsert(
+      {
+        spot_id: existingDup.id,
+        user_id: uid,
+        device_id: activeDeviceId,
+        photogenic: ratings.photogenic,
+        tranquility: ratings.tranquility,
+        accessibility: ratings.accessibility,
+        overall: ratings.overall ?? +((ratings.photogenic + ratings.tranquility + ratings.accessibility) / 3).toFixed(2),
+      },
+      { onConflict: 'spot_id,user_id' },
+    );
+    if (tip && tip.trim()) {
+      await supabase.from('tips').insert({
+        user_id: uid,
+        spot_id: existingDup.id,
+        device_id: activeDeviceId,
+        author: tipAuthor || 'Explorador',
+        content: tip.trim(),
+      });
+    }
+    return existingDup;
+  }
   const bayesian = ratings.overall != null
     ? +(ratings.overall * 0.4 + ratings.photogenic * 0.2 + ratings.tranquility * 0.2 + ratings.accessibility * 0.2).toFixed(2)
     : +((ratings.photogenic + ratings.tranquility + ratings.accessibility) / 3).toFixed(2);
