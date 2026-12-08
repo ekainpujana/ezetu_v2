@@ -469,8 +469,19 @@ export function MapView({ refreshKey }: { refreshKey?: number }) {
     if (mapLayer === 'all' || !map.current) return;
     const targetSpots = mapLayer === 'visited' ? visitedSpots : savedSpots;
     if (targetSpots.length === 0) return;
+    const m = map.current;
     const bounds = L.latLngBounds(targetSpots.map((s) => [s.latitude, s.longitude] as [number, number]));
-    map.current.fitBounds(bounds.pad(0.3), { duration: 0.6 });
+    const isMob = window.innerWidth < 768;
+    const snap = sheetSnapRef.current;
+    const sheetH = isMob && snap !== 'full'
+      ? Math.round((m.getSize().y || window.innerHeight * 0.7) * (SNAP_PCT[snap] / 100))
+      : 0;
+    m.fitBounds(bounds.pad(0.15), {
+      duration: 0.6,
+      maxZoom: 15,
+      paddingTopLeft: isMob ? [16, 52] : [32, 56],
+      paddingBottomRight: isMob ? [16, sheetH + 18] : [32, 32],
+    });
   }, [mapLayer, visitedSpots, savedSpots]);
 
   useEffect(() => {
