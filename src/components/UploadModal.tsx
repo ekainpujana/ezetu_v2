@@ -640,7 +640,7 @@ export function UploadModal({ onClose, onUploaded }: { onClose: () => void; onUp
                                 </div>
                                 <div className="text-[11px] text-forest-700/50 dark:text-sand-300/50 truncate">
                                   {getLocalizedCountry(s, lang).name}
-                                  {s.province ? ` · ${geoLabel(s.province, lang, s.translations)}` : ''}
+                                  {spotProvinceLabel(s, lang) ? ` · ${spotProvinceLabel(s, lang)}` : ''}
                                 </div>
                               </div>
                               <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[10px] font-700 shrink-0">
