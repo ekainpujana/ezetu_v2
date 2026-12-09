@@ -446,9 +446,9 @@ export function RankingsView({ refreshKey }: { refreshKey?: number }) {
                   {/* Tarjeta de rincón con botonera de acción abajo */}
                   <div
                     onClick={() => isLocked ? setAuthOpen(true) : handleSpotClick(s)}
-                    className={`group relative flex flex-col p-3 rounded-2xl bg-white dark:bg-slate2-850 border cursor-pointer transition-all hover:shadow-md overflow-visible ${
+                    className={`group relative flex flex-col p-3 rounded-2xl bg-white dark:bg-slate2-850 border cursor-pointer transition-shadow hover:shadow-md overflow-visible ${
                       isVisited
-                        ? 'border-[#0284C7]/50 dark:border-sky-400/40 ring-1 ring-[#0284C7]/25 dark:ring-sky-400/20 shadow-xs'
+                        ? 'border-sky-400 dark:border-sky-400/40 ring-1 ring-sky-200 dark:ring-sky-400/20 shadow-sm'
                         : 'border-forest-100 dark:border-slate2-800 hover:border-forest-300 dark:hover:border-slate2-700'
                     }`}
                   >
