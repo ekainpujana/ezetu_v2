@@ -62,15 +62,22 @@ function getTrendingScore(p: Photo & { spot?: Spot }): number {
 export function GalleryView(_: { refreshKey?: number }) {
   const { t, lang, setTab, galleryMode, setGalleryMode, setFocusedSpotId, setPhotographerOpen, openLightbox, closeLightbox,
     deletedPhotoIds, bannedUsers, likedPhotoIds, toggleLikedPhoto,
-    isAuthenticated, setAuthOpen, visitedSpotIds, toggleVisited, isSaved, toggleSaved, userReviews, user } = useApp();
+    isAuthenticated, setAuthOpen, visitedSpotIds, toggleVisited, isSaved, toggleSaved, userReviews, user, spotsRefreshKey } = useApp();
   const [heroRatingOpen, setHeroRatingOpen] = useState(false);
   const [filter, setFilter] = useState<FilterId>('trending');
   const [category, setCategory] = useState('all');
   const [visiblePhotosCount, setVisiblePhotosCount] = useState(12);
   const [photos, setPhotos] = useState<(Photo & { spot?: Spot })[]>([]);
+  const [totalPhotos, setTotalPhotos] = useState(0);
+  const [hasMorePhotos, setHasMorePhotos] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [hero, setHero] = useState<(Photo & { spot?: Spot }) | null>(null);
   const [loading, setLoading] = useState(true);
   const [heroLoading, setHeroLoading] = useState(true);
+
+  const followedUsers = useFollowedUsers();
+  const followedNames = useMemo(() => followedUsers.map((u) => u.name), [followedUsers]);
+  const followedKey = filter === 'following' ? followedNames.join('|') : '';
 
   useEffect(() => {
     (async () => {
@@ -78,23 +85,37 @@ export function GalleryView(_: { refreshKey?: number }) {
       try { setHero(await fetchHeroPhoto()); } catch { /* ignore */ }
       setHeroLoading(false);
     })();
-  }, []);
+  }, [spotsRefreshKey]);
 
   useEffect(() => {
+    let alive = true;
     setVisiblePhotosCount(12);
-  }, [filter, category]);
-
-  useEffect(() => {
-    (async () => {
-      setLoading(true);
-      try { setPhotos(await fetchPhotos({ season: 'all', category })); }
-      catch { setPhotos([]); }
-      setLoading(false);
-    })();
-  }, [category]);
-
-  const followedUsers = useFollowedUsers();
-  const followedNames = useMemo(() => followedUsers.map((u) => u.name), [followedUsers]);
+    setLoading(true);
+    fetchPhotosPage({
+      category,
+      time: filter,
+      authors: filter === 'following' ? followedNames : undefined,
+      offset: 0,
+      limit: 48,
+    })
+      .then((res) => {
+        if (!alive) return;
+        setPhotos(res.photos);
+        setTotalPhotos(res.total);
+        setHasMorePhotos(res.hasMore);
+      })
+      .catch(() => {
+        if (!alive) return;
+        setPhotos([]);
+        setTotalPhotos(0);
+        setHasMorePhotos(false);
+      })
+      .finally(() => {
+        if (alive) setLoading(false);
+      });
+    return () => { alive = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [category, filter, spotsRefreshKey, followedKey]);
 
   const filtered = useMemo(() => {
     const deleted = new Set(deletedPhotoIds);
