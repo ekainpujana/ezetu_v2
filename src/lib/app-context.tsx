@@ -26,7 +26,7 @@ import {
   type AutocompletePlace,
 } from './data';
 import { replaceFollowedUsers, toUserProfile } from './followed-users';
-import { geoLabel } from './geo';
+import { spotProvinceLabel } from './geo';
 import { localizedSpotName, getLocalizedCountry } from './utils';
 import { removeUserAvatar } from './user-avatar';
 import { supabase, hasSupabase } from './supabase';
