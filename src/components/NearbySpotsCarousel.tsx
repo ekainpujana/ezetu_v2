@@ -1,7 +1,7 @@
 import { Star } from 'lucide-react';
 import type { SpotWithRelations } from '@/lib/data';
 import { useApp } from '@/lib/app-context';
-import { basqueName, categoryColor } from '@/lib/utils';
+import { localizedSpotName, categoryColor } from '@/lib/utils';
 import { ProtectedPhoto } from './ProtectedPhoto';
 import { CategoryIcon } from './CategoryIcon';
 
