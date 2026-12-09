@@ -19,6 +19,7 @@ import { NearbySpotsCarousel } from './NearbySpotsCarousel';
 import { ReportModal } from './ReportModal';
 import { AdminEditSpotModal } from './AdminEditSpotModal';
 import { CategoryIcon } from './CategoryIcon';
+import { ContactAdminModal } from './ContactAdminModal';
 
 export interface SpotDetailProps {
   spot: Spot;
