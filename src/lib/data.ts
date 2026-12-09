@@ -1059,14 +1059,17 @@ export async function fetchSpots(): Promise<SpotWithRelations[]> {
       ? rawIconic
       : (rawIconic && Array.isArray(rawIconic.spots) ? rawIconic.spots : null);
     const spotObj = s as unknown as Spot;
-    const effectiveEH = spotObj.euskal_herria
+   const effectiveEH = spotObj.euskal_herria
       ?? (spotObj.country_code?.toUpperCase() === 'FR'
         ? inferIparraldeProvince(spotObj.latitude, spotObj.longitude, spotObj.province ?? spotObj.region)
         : null);
-    const rawProv = effectiveEH ?? spotObj.province;
+    const isIparraldeFr = spotObj.country_code?.toUpperCase() === 'FR' && !!effectiveEH;
+    const rawProv = isIparraldeFr && (!spotObj.province || ['lapurdi', 'labort', 'labourd', 'behe nafarroa', 'baja navarra', 'basse-navarre', 'zuberoa', 'sola', 'soule'].includes(stripAccents(spotObj.province)))
+      ? 'Pirineos Atlánticos'
+      : (spotObj.province ?? effectiveEH);
     const normProv = rawProv ? canonicalProvince(rawProv) : rawProv;
-    const normProvs = effectiveEH
-      ? [canonicalProvince(effectiveEH)]
+    const normProvs = isIparraldeFr
+      ? [normProv || 'Pirineos Atlánticos']
       : (spotObj.provinces ? spotObj.provinces.map(canonicalProvince) : spotObj.provinces);
     return {
       ...spotObj,
