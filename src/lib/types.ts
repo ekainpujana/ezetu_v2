@@ -39,6 +39,8 @@ export interface Spot {
   description: string | null;
   translations: Translations | null;
   iconic_spots: string[] | null;
+  user_id?: string | null;
+  created_at?: string;
 }
 
 export interface Photo {
