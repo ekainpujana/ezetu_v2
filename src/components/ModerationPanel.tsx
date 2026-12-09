@@ -863,6 +863,7 @@ export function ModerationPanel() {
                       >
                         {busyId === r.id ? 'Guardando...' : 'Guardar cambios'}
                       </button>
+                      </div>
                     </div>
                   </div>
                 )}
