@@ -197,7 +197,40 @@ export function SpotDrawer({ spot, allSpots, onClose, onVisitedChange, onWishlis
   }, [spot.id, inline]);
 
   const isEus = lang === 'EUS' && spot.euskal_herria;
-  const cc = categoryColor(spot.category);
+  const cc = categoryColor(localCategory);
+
+  const handleChangeCategory = async (newCat: Category) => {
+    if (newCat === localCategory || updatingCat) return;
+    const prev = localCategory;
+    setLocalCategory(newCat);
+    setUpdatingCat(true);
+    try {
+      await updateOwnSpotCategory(spot.id, newCat);
+      bumpSpotsRefresh();
+      showToast(cui.catUpdated, '✓');
+    } catch {
+      setLocalCategory(prev);
+      showToast(cui.cannotDelete, '⚠️');
+    } finally {
+      setUpdatingCat(false);
+    }
+  };
+
+  const handleDeleteFreshSpot = async () => {
+    if (deletingFresh) return;
+    setDeletingFresh(true);
+    try {
+      await deleteOwnFreshSpot(spot.id);
+      bumpSpotsRefresh();
+      showToast(cui.deleted, '🗑️');
+      close();
+    } catch {
+      setConfirmFreshDelete(false);
+      showToast(cui.cannotDelete, '⚠️');
+    } finally {
+      setDeletingFresh(false);
+    }
+  };
   const langKey = LANG_KEY[lang];
   const descriptionText = useAutoTranslatedText('spots', spot.id, spot.translations, langKey, spot.description);
 
