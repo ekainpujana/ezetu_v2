@@ -604,7 +604,7 @@ export function ShareTargetModal({ file, onClose }: { file: File; onClose: () =>
 
                 {query.trim().length >= 2 && (
                   <div className="rounded-2xl border border-forest-100 dark:border-slate2-800 bg-white dark:bg-slate2-900 overflow-hidden max-h-60 overflow-y-auto">
-                    {unifiedResults.map((item, idx) => {
+                   {unifiedResults.map((item, idx) => {
                       if (item.kind === 'existing') {
                         const s = item.spot;
                         return (
@@ -612,11 +612,11 @@ export function ShareTargetModal({ file, onClose }: { file: File; onClose: () =>
                             key={`ex-${s.id}`}
                             type="button"
                             onClick={() => setSelectedSpot(s)}
-                            className="w-full flex items-center gap-2.5 px-3 py-2.5 text-left hover:bg-forest-50 dark:hover:bg-slate2-800 transition-colors border-b border-forest-50 dark:border-slate2-800/50 last:border-0"
+                            className="w-full flex items-start gap-2.5 px-3 py-2.5 text-left hover:bg-forest-50 dark:hover:bg-slate2-800 transition-colors border-b border-forest-50 dark:border-slate2-800/50 last:border-0"
                           >
-                            <FlagIcon code={s.country_code} isEH={lang === 'EUS' && !!s.euskal_herria} className="w-5 h-3.5 shrink-0" />
+                            <FlagIcon code={s.country_code} isEH={lang === 'EUS' && !!s.euskal_herria} className="w-5 h-3.5 shrink-0 mt-1" />
                             <div className="flex-1 min-w-0">
-                              <div className="text-sm font-600 text-forest-800 dark:text-sand-100 truncate">
+                              <div className="text-sm font-600 text-forest-800 dark:text-sand-100 leading-snug break-words">
                                 {localizedSpotName(s, lang)}
                                 {item.aliasHint && (
                                   <span className="ml-1.5 text-[11px] font-500 text-forest-700/60 dark:text-sand-300/60">
@@ -624,14 +624,16 @@ export function ShareTargetModal({ file, onClose }: { file: File; onClose: () =>
                                   </span>
                                 )}
                               </div>
-                              <div className="text-[11px] text-forest-700/50 dark:text-sand-300/50 truncate">
-                                {getLocalizedCountry(s, lang).name}
-                                {spotProvinceLabel(s, lang) ? ` · ${spotProvinceLabel(s, lang)}` : ''}
+                              <div className="mt-1 flex items-center justify-between gap-2 flex-wrap">
+                                <span className="text-[11px] text-forest-700/55 dark:text-sand-300/55 truncate min-w-0">
+                                  {getLocalizedCountry(s, lang).name}
+                                  {spotProvinceLabel(s, lang) ? ` · ${spotProvinceLabel(s, lang)}` : ''}
+                                </span>
+                                <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[10px] font-700 shrink-0">
+                                  {ui.alreadyInEzetu}
+                                </span>
                               </div>
                             </div>
-                            <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[10px] font-700 shrink-0">
-                              {ui.alreadyInEzetu}
-                            </span>
                           </button>
                         );
                       }
@@ -641,19 +643,23 @@ export function ShareTargetModal({ file, onClose }: { file: File; onClose: () =>
                           key={`new-${idx}-${p.name}`}
                           type="button"
                           onClick={() => handlePickWorldPlace(item)}
-                          className="w-full flex items-center gap-2.5 px-3 py-2.5 text-left hover:bg-sky-50/70 dark:hover:bg-sky-950/25 transition-colors border-b border-forest-50 dark:border-slate2-800/50 last:border-0"
+                          className="w-full flex items-start gap-2.5 px-3 py-2.5 text-left hover:bg-sky-50/70 dark:hover:bg-sky-950/25 transition-colors border-b border-forest-50 dark:border-slate2-800/50 last:border-0"
                         >
-                          <FlagIcon code={p.country_code} isEH={getLocalizedCountry(p, lang).isEH} className="w-5 h-3.5 shrink-0" />
+                          <FlagIcon code={p.country_code} isEH={getLocalizedCountry(p, lang).isEH} className="w-5 h-3.5 shrink-0 mt-1" />
                           <div className="flex-1 min-w-0">
-                            <div className="text-sm font-600 text-forest-800 dark:text-sand-100 truncate">{p.name}</div>
-                            <div className="text-[11px] text-forest-700/50 dark:text-sand-300/50 truncate">
-                              {getLocalizedCountry(p, lang).name}{p.region ? ` · ${p.region}` : ''}
+                            <div className="text-sm font-600 text-forest-800 dark:text-sand-100 leading-snug break-words">
+                              {p.name}
+                            </div>
+                            <div className="mt-1 flex items-center justify-between gap-2 flex-wrap">
+                              <span className="text-[11px] text-forest-700/55 dark:text-sand-300/55 truncate min-w-0">
+                                {getLocalizedCountry(p, lang).name}{p.region ? ` · ${p.region}` : ''}
+                              </span>
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-sky-500/15 text-[#0284C7] dark:text-sky-300 text-[10px] font-700 shrink-0">
+                                <MapPinPlus className="w-3 h-3" />
+                                {ui.newSpotTag}
+                              </span>
                             </div>
                           </div>
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-sky-500/15 text-[#0284C7] dark:text-sky-300 text-[10px] font-700 shrink-0">
-                            <MapPinPlus className="w-3 h-3" />
-                            {ui.newSpotTag}
-                          </span>
                         </button>
                       );
                     })}
