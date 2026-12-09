@@ -220,6 +220,7 @@ export function UploadModal({ onClose, onUploaded }: { onClose: () => void; onUp
   const [submitting, setSubmitting] = useState(false);
   const [done, setDone] = useState(false);
   const [error, setError] = useState<string | null>(null);
+    const [photoHash, setPhotoHash] = useState<string | null>(null);
   const [pledge, setPledge] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
   const [dragOver, setDragOver] = useState(false);
