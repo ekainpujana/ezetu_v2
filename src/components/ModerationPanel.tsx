@@ -821,8 +821,33 @@ export function ModerationPanel() {
                           className="w-full px-2.5 py-1.5 rounded-lg border border-forest-100 dark:border-slate2-700 bg-sand-50 dark:bg-slate2-850 text-xs font-mono text-forest-900 dark:text-sand-100 outline-none"
                         />
                       </div>
+                      <div>
+                        <label className="block text-[10px] font-700 uppercase text-forest-700/60 dark:text-sand-300/60 mb-1">Provincia / Región</label>
+                        <input
+                          value={editForm.province}
+                          onChange={(e) => setEditForm((f) => ({ ...f, province: e.target.value }))}
+                          className="w-full px-2.5 py-1.5 rounded-lg border border-forest-100 dark:border-slate2-700 bg-sand-50 dark:bg-slate2-850 text-xs text-forest-900 dark:text-sand-100 outline-none"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[10px] font-700 uppercase text-forest-700/60 dark:text-sand-300/60 mb-1">Euskal Herria (opcional)</label>
+                        <input
+                          value={editForm.euskal_herria}
+                          onChange={(e) => setEditForm((f) => ({ ...f, euskal_herria: e.target.value }))}
+                          placeholder="Bizkaia / Lapurdi..."
+                          className="w-full px-2.5 py-1.5 rounded-lg border border-forest-100 dark:border-slate2-700 bg-sand-50 dark:bg-slate2-850 text-xs text-forest-900 dark:text-sand-100 outline-none"
+                        />
+                      </div>
                     </div>
-                    <div className="flex gap-2 justify-end pt-1">
+                    <div className="flex flex-wrap gap-2 justify-between pt-1">
+                      <button
+                        type="button"
+                        onClick={detectReportSpotRegion}
+                        className="px-2.5 py-1.5 rounded-lg border border-sky-300/70 dark:border-sky-700/60 text-[#0284C7] dark:text-sky-300 text-[11px] font-700 hover:bg-sky-50 dark:hover:bg-sky-950/30"
+                      >
+                        📍 Detectar región por coords
+                      </button>
+                      <div className="flex gap-2 ml-auto">
                       <button
                         type="button"
                         onClick={() => setEditingReportId(null)}
