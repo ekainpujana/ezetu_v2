@@ -761,7 +761,11 @@ export async function insertSpot(
     ? +(ratings.overall * 0.4 + ratings.photogenic * 0.2 + ratings.tranquility * 0.2 + ratings.accessibility * 0.2).toFixed(2)
     : +((ratings.photogenic + ratings.tranquility + ratings.accessibility) / 3).toFixed(2);
   const { canonicalName, canonicalRegion, translations } = await resolveSpotTranslations(place, place.name, activeLang);
-  const prov = canonicalProvince(place.euskal_herria ?? canonicalRegion);
+  const ehProvince = place.euskal_herria
+    ?? (place.country_code?.toUpperCase() === 'FR'
+      ? inferIparraldeProvince(place.latitude, place.longitude, canonicalRegion)
+      : null);
+  const prov = canonicalProvince(ehProvince ?? canonicalRegion);
 
   const { data, error } = await supabase
     .from('spots')
@@ -776,7 +780,7 @@ export async function insertSpot(
       longitude: place.longitude,
       elevation_m: null,
       protected_zone: false,
-      euskal_herria: place.euskal_herria,
+      euskal_herria: ehProvince,
       province: prov,
       provinces: prov ? [prov] : [],
       comarca: place.euskal_herria ? place.region : null,
