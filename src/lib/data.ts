@@ -388,6 +388,41 @@ async function fetchRegionInLang(lat: number, lon: number, lk: string): Promise<
   }
 }
 
+async function fetchWikiSpotNames(title: string, lat: number, lon: number): Promise<Record<string, string>> {
+  const out: Record<string, string> = {};
+  if (!title.trim() || !Number.isFinite(lat) || !Number.isFinite(lon)) return out;
+  try {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 3000);
+    const url = `https://es.wikipedia.org/w/api.php?action=query&prop=langlinks|coordinates&titles=${encodeURIComponent(title.trim())}&redirects=1&lllimit=500&format=json&origin=*`;
+    const res = await fetch(url, { signal: ctrl.signal });
+    clearTimeout(timer);
+    if (!res.ok) return out;
+    const json = (await res.json()) as {
+      query?: {
+        pages?: Record<string, {
+          title?: string;
+          coordinates?: Array<{ lat: number; lon: number }>;
+          langlinks?: Array<{ lang: string; '*': string }>;
+        }>;
+      };
+    };
+    const page = Object.values(json.query?.pages ?? {})[0];
+    if (!page || !page.coordinates?.length) return out;
+    const dist = getDistanceMeters(lat, lon, page.coordinates[0].lat, page.coordinates[0].lon);
+    if (dist > 35000) return out;
+
+    const clean = (raw: string) => (title.includes('(') ? raw.trim() : raw.replace(/\s*\([^)]+\)$/, '').trim());
+    if (page.title) out.name_es = clean(page.title);
+    for (const ll of page.langlinks ?? []) {
+      if (['eu', 'en', 'fr', 'de', 'it', 'pt', 'es'].includes(ll.lang) && ll['*']) {
+        out[`name_${ll.lang}`] = clean(ll['*']);
+      }
+    }
+  } catch { /* ignore */ }
+  return out;
+}
+
 async function resolveSpotTranslations(
   place: AutocompletePlace,
   confirmedName: string,
