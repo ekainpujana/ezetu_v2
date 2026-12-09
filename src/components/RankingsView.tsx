@@ -503,7 +503,7 @@ export function RankingsView({ refreshKey }: { refreshKey?: number }) {
                           </div>
 
                           <h3 className="font-600 text-sm text-forest-800 dark:text-sand-100 truncate mt-1">
-                            {spotIsEus ? basqueName(s.id, s.name) : s.name}
+                            {localizedSpotName(s, lang)}
                           </h3>
 
                           <div className="mt-0.5">
