@@ -418,8 +418,9 @@ export function UploadModal({ onClose, onUploaded }: { onClose: () => void; onUp
         lens: meta.lens ?? null,
         aperture: meta.aperture ?? null,
         shutter_speed: meta.shutter_speed ?? null,
-        iso: meta.iso ?? null,
-      };
+            iso: meta.iso ?? null,
+            file_hash: photoHash ?? null,
+          })
 
       if (hasSupabase) {
         const { data: inserted, error: insErr } = await supabase
