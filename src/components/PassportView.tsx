@@ -3,7 +3,7 @@ import { Heart, Star, Camera } from 'lucide-react';
 import { useApp } from '@/lib/app-context';
 import { useSpots, fetchPhotos, fetchPhotosByAuthor, fetchMyPhotos, fetchMyPioneerSpotIds, fetchMyTips, fetchPhotoAwards, fetchSpotGalleryPhotos } from '@/lib/data';
 import { supabase, hasSupabase } from '@/lib/supabase';
-import { geoLabel } from '@/lib/geo';
+import { geoLabel, spotProvinceLabel } from '@/lib/geo';
 import { getSpotScore } from '@/lib/scoring';
 import { getOverride, computeWeightedVote } from '@/lib/rating-overrides';
 import { localizedSpotName, getLocalizedCountry } from '@/lib/utils';
