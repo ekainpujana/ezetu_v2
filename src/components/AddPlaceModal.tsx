@@ -1,7 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { X, Search, MapPin, Star, MapPinPlus, ArrowRight, ArrowLeft, Sparkles, Footprints, Upload, Camera, Check, LifeBuoy } from 'lucide-react';
 import { useApp } from '@/lib/app-context';
-import { searchAutocomplete, searchBroadRegions, searchPlacesWorldwide, insertSpot, insertSpotWithPhoto, findDuplicateSpot, useSpots, type AutocompletePlace, type BroadRegion } from '@/lib/data';
+import {
+  searchAutocomplete, searchBroadRegions, searchPlacesWorldwide, insertSpot, insertSpotWithPhoto, findDuplicateSpot, useSpots,
+  computeFileHash, checkDuplicatePhoto,
+  type AutocompletePlace, type BroadRegion,
+} from '@/lib/data';
 import { compressAndUploadPhoto } from '@/lib/image-upload';
 import { getLocalizedCountry, localizedSpotName } from '@/lib/utils';
 import { saveRatingOverride, computeWeightedVote } from '@/lib/rating-overrides';
