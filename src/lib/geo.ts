@@ -81,6 +81,7 @@ const GEO_ENTRIES: GeoEntry[] = [
   { canonical: 'Chequia', eu: 'Txekia', es: 'Chequia', en: 'Czechia', fr: 'Tchéquie', it: 'Cechia', de: 'Tschechien', pt: 'Chéquia', aliases: ['Txekia', 'Czechia', 'Czech Republic', 'República Checa', 'Tchéquie', 'Cechia', 'Tschechien', 'Chéquia', 'Tchequia'] },
   { canonical: 'Bohemia', eu: 'Bohemia', es: 'Bohemia', en: 'Bohemia', fr: 'Bohême', it: 'Boemia', de: 'Böhmen', pt: 'Boémia', aliases: ['Bohemia', 'Bohême', 'Boemia', 'Böhmen', 'Boémia', 'Boêmia', 'Čechy'] },
   { canonical: 'Jutlandia Septentrional', eu: 'Ipar Jutlandia', es: 'Jutlandia Septentrional', en: 'North Jutland', fr: 'Jutland du Nord', it: 'Jutland Settentrionale', de: 'Nordjütland', pt: 'Jutlândia do Norte', aliases: ['Ipar Jutlandia', 'Nordjylland', 'North Denmark Region', 'North Jutland', 'Region Nordjylland', 'Jutland du Nord', 'Jutland Settentrionale', 'Nordjütland', 'Jutlândia do Norte'] },
+  { canonical: 'Pirineos Atlánticos', eu: 'Pirinio Atlantikoak', es: 'Pirineos Atlánticos', en: 'Pyrénées-Atlantiques', fr: 'Pyrénées-Atlantiques', it: 'Pirenei Atlantici', de: 'Pyrénées-Atlantiques', pt: 'Pirenéus Atlânticos', aliases: ['Pyrénées-Atlantiques', 'Pyrenees-Atlantiques', 'Pirinio Atlantikoak', 'Pirenei Atlantici', 'Pirenéus Atlânticos', 'Pyrénées Atlantiques'] },
 ];
 
 function normGeo(s: string): string {
