@@ -122,7 +122,7 @@ function PodiumCard({ award, lang, onOpenPhoto, onOpenPlace, onOpenPhotographer,
           <button onClick={() => onOpenPlace(spot)} className="block text-left w-full pointer-events-auto">
             <div className="flex items-center gap-1.5 text-sm font-700">
               <MapPin className="w-3.5 h-3.5 text-terracotta-300 shrink-0" />
-              <span className="truncate">{isEus ? basqueName(spot.id, spot.name) : spot.name}</span>
+              <span className="truncate">{localizedSpotName(spot, lang)}</span>
               {isEus && <Ikurrina className="w-3.5 h-2.5 shrink-0" />}
             </div>
           </button>
