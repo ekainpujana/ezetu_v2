@@ -1131,22 +1131,79 @@ export async function fetchPhotos(filters?: {
   if (!hasSupabase) return getSeedPhotos(filters);
   let q = supabase.from('photos').select('*, spot:spots(*)');
   if (filters?.season && filters.season !== 'all') q = q.eq('season', filters.season);
-  if (filters?.time === 'trending') q = q.order('trend_score', { ascending: false });
-  else if (filters?.time === 'today') {
-    q = q.gte('created_at', new Date(Date.now() - 86400000).toISOString()).order('likes', { ascending: false });
+  if (filters?.time === 'trending' || filters?.time === 'new') {
+    q = q.order('created_at', { ascending: false });
+  } else if (filters?.time === 'today') {
+    q = q.gte('created_at', new Date(Date.now() - 86400000).toISOString()).order('created_at', { ascending: false });
   } else if (filters?.time === 'week') {
-    q = q.gte('created_at', new Date(Date.now() - 7 * 86400000).toISOString()).order('likes', { ascending: false });
+    q = q.gte('created_at', new Date(Date.now() - 7 * 86400000).toISOString()).order('created_at', { ascending: false });
   } else if (filters?.time === 'month') {
     q = q.gte('created_at', new Date(Date.now() - 30 * 86400000).toISOString()).order('likes', { ascending: false });
-  } else if (filters?.time === 'new') {
-    q = q.order('created_at', { ascending: false });
-  } else {
+  } else if (filters?.time === 'historic') {
     q = q.order('likes', { ascending: false });
+  } else {
+    q = q.order('created_at', { ascending: false });
   }
-  q = q.limit(48);
+  q = q.limit(200);
   const { data, error } = await q;
   if (error) throw error;
   return (data ?? []) as (Photo & { spot?: Spot })[];
+}
+
+export async function fetchPhotosPage(opts: {
+  category?: string;
+  time?: string;
+  authors?: string[];
+  offset?: number;
+  limit?: number;
+}): Promise<{ photos: (Photo & { spot?: Spot })[]; total: number; hasMore: boolean }> {
+  const limit = opts.limit ?? 48;
+  const offset = opts.offset ?? 0;
+
+  if (!hasSupabase) {
+    const all = getSeedPhotos({ category: opts.category, time: opts.time });
+    const slice = all.slice(offset, offset + limit);
+    return { photos: slice, total: all.length, hasMore: offset + slice.length < all.length };
+  }
+
+  if (opts.time === 'following' && (!opts.authors || opts.authors.length === 0)) {
+    return { photos: [], total: 0, hasMore: false };
+  }
+
+  const hasCat = Boolean(opts.category && opts.category !== 'all');
+  const selectStr = hasCat ? '*, spot:spots!inner(*)' : '*, spot:spots(*)';
+  let q = supabase.from('photos').select(selectStr, { count: 'exact' });
+
+  if (hasCat) q = q.eq('spot.category', opts.category!);
+  if (opts.time === 'following' && opts.authors && opts.authors.length > 0) {
+    q = q.in('author', opts.authors);
+  }
+
+  if (opts.time === 'month') {
+    q = q
+      .gte('created_at', new Date(Date.now() - 30 * 86400000).toISOString())
+      .order('likes', { ascending: false })
+      .order('created_at', { ascending: false })
+      .order('id', { ascending: false });
+  } else if (opts.time === 'historic') {
+    q = q
+      .order('likes', { ascending: false })
+      .order('created_at', { ascending: false })
+      .order('id', { ascending: false });
+  } else {
+    // 'new', 'trending', 'following': las más recientes siempre primero
+    q = q
+      .order('created_at', { ascending: false })
+      .order('id', { ascending: false });
+  }
+
+  q = q.range(offset, offset + limit - 1);
+  const { data, error, count } = await q;
+  if (error) throw error;
+
+  const rows = (data ?? []) as (Photo & { spot?: Spot })[];
+  const total = count ?? offset + rows.length;
+  return { photos: rows, total, hasMore: offset + rows.length < total };
 }
 
 export async function fetchHeroPhoto(): Promise<(Photo & { spot?: Spot }) | null> {
