@@ -156,7 +156,7 @@ export function ModerationPanel() {
       .filter((r) => r.type === 'spot')
       .map((r) => {
         const sp = spotsById.get(r.targetId);
-        const name = sp ? (lang === 'EUS' && sp.euskal_herria ? basqueName(sp.id, sp.name) : sp.name) : r.spotName;
+        const name = sp ? localizedSpotName(sp, lang) : r.spotName;
         return { ...r, spotName: name };
       });
     const remoteMapped: ModerationReport[] = remoteSpotReports
