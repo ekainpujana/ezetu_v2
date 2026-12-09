@@ -321,7 +321,7 @@ const [imageUrl, setImageUrl] = useState('');
 
         created = await insertSpotWithPhoto(
           selected, category, { ...ratings, overall: overallRating }, tip.trim() || null, authorName,
-          { imageUrl: finalUrl, width: w, height: h, author: authorName, exif: exifData ?? undefined },
+          { imageUrl: finalUrl, width: w, height: h, author: authorName, fileHash: photoHash, exif: exifData ?? undefined },
           lang,
         );
       } else {
