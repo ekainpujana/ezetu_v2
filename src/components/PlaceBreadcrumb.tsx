@@ -60,9 +60,12 @@ export function PlaceBreadcrumb({ spot, tone = 'onLight', className = '' }: Prop
     province: 'all',
   };
 
-  const provinces = spot.provinces && spot.provinces.length > 0
-    ? spot.provinces
-    : (spot.province ? [spot.province] : []);
+  const isEusEH = lang === 'EUS' && !!spot.euskal_herria;
+  const provinces = isEusEH
+    ? [spot.euskal_herria!]
+    : (spot.provinces && spot.provinces.length > 0
+      ? spot.provinces
+      : (spot.province ? [spot.province] : []));
 
   const countryChip: { key: string; label: string; icon?: ReactNode; filter: RankingsFilter } = {
     key: 'country',
