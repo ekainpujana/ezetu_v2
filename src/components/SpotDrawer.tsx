@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Star, X, ShieldAlert, Send, MessageSquare, ArrowLeft, Flag } from 'lucide-react';
+import { Star, X, ShieldAlert, Send, MessageSquare, ArrowLeft, Flag, Trash2, LifeBuoy } from 'lucide-react';
 import { ConqueredIcon } from './ConqueredBadge';
 import { WishlistIcon } from './WishlistBadge';
-import type { Spot, Photo, Tip } from '@/lib/types';
+import type { Spot, Photo, Tip, Category } from '@/lib/types';
 import { LANG_KEY } from '@/lib/types';
 import { useApp } from '@/lib/app-context';
-import { fetchPhotosForSpot, fetchTips, addTip, fetchMyRating, upsertRating, type SpotWithRelations } from '@/lib/data';
+import { fetchPhotosForSpot, fetchTips, addTip, fetchMyRating, upsertRating, updateOwnSpotCategory, deleteOwnFreshSpot, type SpotWithRelations } from '@/lib/data';
 import { formatLikes, categoryColor, localizedSpotName, getLocalizedCountry } from '@/lib/utils';
 import { useAutoTranslatedText, AutoTranslatedText } from '@/lib/auto-translate';
 import { pickNearbySpots } from '@/lib/geo';
