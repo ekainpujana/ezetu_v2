@@ -1738,6 +1738,14 @@ export async function deleteOwnFreshSpot(spotId: string): Promise<void> {
   if (error) throw error;
 }
 
+export function stripRegionTranslations(tr: Record<string, string> | null | undefined): Record<string, string> {
+  const next: Record<string, string> = tr && typeof tr === 'object' ? { ...tr } : {};
+  for (const k of Object.keys(next)) {
+    if (k.startsWith('region_')) delete next[k];
+  }
+  return next;
+}
+
 export async function updateSpotAsAdmin(
   spotId: string,
   patch: {
@@ -1745,6 +1753,8 @@ export async function updateSpotAsAdmin(
     category: Category;
     latitude: number;
     longitude: number;
+    country?: string;
+    country_code?: string;
     province?: string | null;
     euskal_herria?: string | null;
     translations?: Record<string, string>;
@@ -1757,9 +1767,12 @@ export async function updateSpotAsAdmin(
     latitude: patch.latitude,
     longitude: patch.longitude,
   };
+  if (patch.country !== undefined) payload.country = patch.country.trim();
+  if (patch.country_code !== undefined) payload.country_code = patch.country_code.trim().toUpperCase();
   if (patch.province !== undefined) {
     const cleanProv = patch.province ? canonicalProvince(patch.province) : null;
     payload.province = cleanProv;
+    payload.region = cleanProv;
     payload.provinces = cleanProv ? [cleanProv] : [];
   }
   if (patch.euskal_herria !== undefined) {
