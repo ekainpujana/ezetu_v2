@@ -216,6 +216,33 @@ export function GalleryView(_: { refreshKey?: number }) {
     openLightbox([heroVisible], heroVisibleSpot ?? null, 0, { photoSpots: heroVisibleSpot ? { [heroVisible.id]: heroVisibleSpot } : undefined, onViewSpot: handleViewSpot });
   };
 
+  const handleLoadMore = async () => {
+    const nextVisible = visiblePhotosCount + 12;
+    setVisiblePhotosCount(nextVisible);
+    if (hasMorePhotos && nextVisible > photos.length - 12 && !loadingMore) {
+      setLoadingMore(true);
+      try {
+        const res = await fetchPhotosPage({
+          category,
+          time: filter,
+          authors: filter === 'following' ? followedNames : undefined,
+          offset: photos.length,
+          limit: 48,
+        });
+        setPhotos((prev) => {
+          const seen = new Set(prev.map((p) => p.id));
+          return [...prev, ...res.photos.filter((p) => !seen.has(p.id))];
+        });
+        setTotalPhotos(res.total);
+        setHasMorePhotos(res.hasMore);
+      } catch {
+        /* ignore */
+      } finally {
+        setLoadingMore(false);
+      }
+    }
+  };
+
   const filterLabel = (id: FilterId) => FILTER_LABELS[id][lang] ?? FILTER_LABELS[id].ES;
 
   return (
