@@ -1939,6 +1939,73 @@ export async function deleteCustomPlace(id: string): Promise<void> {
   if (error) throw error;
 }
 
+export async function backfillMissingSpotTranslations(
+  spotsList: SpotWithRelations[],
+  onProgress?: (done: number, total: number) => void,
+): Promise<number> {
+  if (!hasSupabase) return 0;
+  const langs = ['es', 'eu', 'en', 'fr', 'it', 'de', 'pt'] as const;
+  const pending = spotsList.filter((sp) => {
+    const tr = (sp.translations && typeof sp.translations === 'object' ? sp.translations : {}) as Record<string, string>;
+    return langs.some((lk) => !tr[`name_${lk}`] || !tr[`region_${lk}`]);
+  });
+
+  let updatedCount = 0;
+  for (let i = 0; i < pending.length; i++) {
+    const sp = pending[i];
+    onProgress?.(i + 1, pending.length);
+    const tr: Record<string, string> = {
+      ...(sp.translations && typeof sp.translations === 'object' ? sp.translations : {}),
+    };
+    let changed = false;
+
+    const missingName = langs.some((lk) => !tr[`name_${lk}`]);
+    if (missingName && Number.isFinite(sp.latitude) && Number.isFinite(sp.longitude)) {
+      const wiki = await fetchWikiSpotNames(tr.name_es || sp.name, sp.latitude, sp.longitude);
+      for (const [k, v] of Object.entries(wiki)) {
+        if (!tr[k] && v) {
+          tr[k] = v;
+          changed = true;
+        }
+      }
+    }
+
+    const missingRegs = langs.filter((lk) => !tr[`region_${lk}`]);
+    if (missingRegs.length > 0 && Number.isFinite(sp.latitude) && Number.isFinite(sp.longitude)) {
+      const firstBatch = missingRegs.slice(0, 4);
+      const secondBatch = missingRegs.slice(4);
+      await Promise.all(
+        firstBatch.map(async (lk) => {
+          const reg = await fetchRegionInLang(sp.latitude, sp.longitude, lk);
+          if (reg) { tr[`region_${lk}`] = reg; changed = true; }
+        }),
+      );
+      if (secondBatch.length > 0) {
+        await new Promise((r) => setTimeout(r, 300));
+        await Promise.all(
+          secondBatch.map(async (lk) => {
+            const reg = await fetchRegionInLang(sp.latitude, sp.longitude, lk);
+            if (reg) { tr[`region_${lk}`] = reg; changed = true; }
+          }),
+        );
+      }
+    }
+
+    if (changed) {
+      await updateSpotAsAdmin(sp.id, {
+        name: sp.name,
+        category: sp.category,
+        latitude: sp.latitude,
+        longitude: sp.longitude,
+        translations: tr,
+      });
+      updatedCount++;
+    }
+    await new Promise((r) => setTimeout(r, 250));
+  }
+  return updatedCount;
+}
+
 export function computeStats(visits: Visit[], spotsById: Map<string, Spot>): Stats {
   let cities = 0, villages = 0, nature = 0;
   const countries = new Set<string>();
