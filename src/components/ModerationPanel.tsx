@@ -365,9 +365,25 @@ export function ModerationPanel() {
     setEditForm({
       name: sp?.name ?? r.spotName,
       category: sp?.category ?? 'village',
+      province: sp?.province ?? '',
+      euskal_herria: sp?.euskal_herria ?? '',
       latitude: sp ? String(sp.latitude) : '',
       longitude: sp ? String(sp.longitude) : '',
     });
+  };
+
+  const detectReportSpotRegion = async () => {
+    const lat = Number(editForm.latitude);
+    const lng = Number(editForm.longitude);
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
+    const info = await reverseGeocodePlace(lat, lng, 'ES');
+    if (info) {
+      setEditForm((f) => ({
+        ...f,
+        province: info.region || f.province,
+        euskal_herria: info.euskal_herria ?? '',
+      }));
+    }
   };
 
   const handleSaveSpotEdit = async (r: ModerationReport) => {
@@ -379,11 +395,20 @@ export function ModerationPanel() {
     }
     setBusyId(r.id);
     try {
+      const sp = spotsById.get(r.targetId);
+      const nextProv = editForm.province.trim() ? canonicalProvince(editForm.province.trim()) : null;
+      const oldProv = sp?.province ? canonicalProvince(sp.province) : null;
+      const baseTr = sp?.translations && typeof sp.translations === 'object' ? { ...sp.translations } : {};
+      const nextTr = nextProv !== oldProv ? stripRegionTranslations(baseTr) : baseTr;
+
       await updateSpotAsAdmin(r.targetId, {
         name: editForm.name,
         category: editForm.category,
         latitude: lat,
         longitude: lng,
+        province: nextProv,
+        euskal_herria: editForm.euskal_herria || null,
+        translations: nextTr,
       });
       await removeReportEverywhere(r);
       await refreshSpots();
