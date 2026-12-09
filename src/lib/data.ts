@@ -1620,6 +1620,25 @@ export async function fetchTipReports(): Promise<TipReportRow[]> {
   return rows.map((r) => ({ ...r, tip: byId.get(r.tip_id) ?? null }));
 }
 
+export async function updateOwnSpotCategory(spotId: string, category: Category): Promise<void> {
+  if (!hasSupabase) return;
+  await requireLiveAuthUid();
+  const { error } = await supabase.rpc('update_own_spot_category', {
+    p_spot_id: spotId,
+    p_category: category,
+  });
+  if (error) throw error;
+}
+
+export async function deleteOwnFreshSpot(spotId: string): Promise<void> {
+  if (!hasSupabase) return;
+  await requireLiveAuthUid();
+  const { error } = await supabase.rpc('delete_own_fresh_spot', {
+    p_spot_id: spotId,
+  });
+  if (error) throw error;
+}
+
 export async function updateSpotAsAdmin(
   spotId: string,
   patch: {
