@@ -28,6 +28,55 @@ async function getAuthUserId(): Promise<string | null> {
   return null;
 }
 
+/** Calcula la huella SHA-256 del archivo en el navegador en milisegundos */
+export async function computeFileHash(file: File): Promise<string> {
+  const buffer = await file.arrayBuffer();
+  const hashBuffer = await crypto.subtle.digest('SHA-256', buffer);
+  const hashArray = Array.from(new Uint8Array(hashBuffer));
+  return hashArray.map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+export interface DuplicatePhotoCheck {
+  isDuplicate: boolean;
+  sameUser: boolean;
+  author?: string;
+  spotName?: string;
+}
+
+export async function checkDuplicatePhoto(
+  hash: string,
+  currentUserId?: string | null,
+  currentAuthor?: string | null,
+): Promise<DuplicatePhotoCheck> {
+  if (!hasSupabase || !hash) return { isDuplicate: false, sameUser: false };
+  try {
+    const { data, error } = await supabase
+      .from('photos')
+      .select('id, author, user_id, spot:spots(name)')
+      .eq('file_hash', hash)
+      .limit(1)
+      .maybeSingle();
+
+    if (error || !data) return { isDuplicate: false, sameUser: false };
+
+    const spotData = data.spot as { name?: string } | { name?: string }[] | null;
+    const spotName = Array.isArray(spotData) ? spotData[0]?.name : spotData?.name;
+    const isSameUser = Boolean(
+      (currentUserId && data.user_id && currentUserId === data.user_id) ||
+      (currentAuthor && data.author && currentAuthor.trim().toLowerCase() === data.author.trim().toLowerCase()),
+    );
+
+    return {
+      isDuplicate: true,
+      sameUser: isSameUser,
+      author: data.author,
+      spotName: spotName ?? undefined,
+    };
+  } catch {
+    return { isDuplicate: false, sameUser: false };
+  }
+}
+
 async function requireLiveAuthUid(): Promise<string> {
   let { data: { session } } = await supabase.auth.getSession();
   if (!session) {
