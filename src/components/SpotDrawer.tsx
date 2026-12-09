@@ -138,9 +138,25 @@ export function SpotDrawer({ spot, allSpots, onClose, onVisitedChange, onWishlis
   const {
     t, lang, setTab, openLightbox, visitedSpotIds, toggleVisited, isSaved, toggleSaved: toggleSavedCtx, setFocusedSpotId,
     deletedTipIds, deletedPhotoIds, bannedUsers, saveUserReview, addUserTip, bumpSpotsRefresh,
-    isAuthenticated, setAuthOpen, isAdmin, user, showToast,
+    isAuthenticated, setAuthOpen, isAdmin, user, showToast, pioneerSpotIds,
   } = useApp();
   const [adminEditOpen, setAdminEditOpen] = useState(false);
+  const [contactAdminOpen, setContactAdminOpen] = useState(false);
+  const [localCategory, setLocalCategory] = useState<Category>(spot.category);
+  const [updatingCat, setUpdatingCat] = useState(false);
+  const [confirmFreshDelete, setConfirmFreshDelete] = useState(false);
+  const [deletingFresh, setDeletingFresh] = useState(false);
+  const cui = CREATOR_UI[lang] ?? CREATOR_UI.ES;
+
+  useEffect(() => {
+    setLocalCategory(spot.category);
+    setConfirmFreshDelete(false);
+  }, [spot.id, spot.category]);
+
+  const isCreator = Boolean(
+    isAuthenticated && user?.id && (spot.user_id === user.id || pioneerSpotIds.includes(spot.id)),
+  );
+  const isFresh = !spot.created_at || (Date.now() - Date.parse(spot.created_at)) < 24 * 60 * 60 * 1000;
   const [photos, setPhotos] = useState<Photo[]>([]);
   const [tips, setTips] = useState<Tip[]>([]);
   const [tipText, setTipText] = useState('');
