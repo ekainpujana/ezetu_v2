@@ -473,14 +473,24 @@ export function ModerationPanel() {
                 <p className="text-xs text-forest-700/70 dark:text-sand-300/70">
                   Habilita un lugar en el buscador para que el usuario pueda estrenarlo (+100 pts) sin publicarlo tú antes.
                 </p>
-                <button
-                  type="button"
-                  onClick={() => (customOpen ? setCustomOpen(false) : openCustomFromSupport(''))}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0284C7] text-white text-xs font-700 hover:bg-sky-700 transition-colors shrink-0"
-                >
-                  <Plus className="w-3.5 h-3.5" />
-                  Habilitar lugar en buscador
-                </button>
+                <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    disabled={!!translatingAll}
+                    onClick={handleBackfillTranslations}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-forest-600 text-white text-xs font-700 hover:bg-forest-700 disabled:opacity-50 transition-colors shrink-0"
+                  >
+                    🌐 {translatingAll ? `Traduciendo ${translatingAll}...` : 'Completar traducciones'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => (customOpen ? setCustomOpen(false) : openCustomFromSupport(''))}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0284C7] text-white text-xs font-700 hover:bg-sky-700 transition-colors shrink-0"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    Habilitar lugar en buscador
+                  </button>
+                </div>
               </div>
 
               {customOpen && (
