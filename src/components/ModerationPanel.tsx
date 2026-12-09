@@ -11,6 +11,7 @@ import {
   type SpotReportRow, type PhotoReportRow, type TipReportRow, type SupportMessageRow, type CustomPlaceRow,
 } from '@/lib/data';
 import { localizedSpotName } from '@/lib/utils';
+import { canonicalProvince } from '@/lib/geo';
 import { ReportOctagonIcon } from './ReportModal';
 
 const RESOLVED_REMOTE_KEY = 'ezetu_resolved_remote_reports';
