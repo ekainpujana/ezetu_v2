@@ -4,7 +4,7 @@ import { WishlistIcon } from './WishlistBadge';
 import { useApp } from '@/lib/app-context';
 import { TrophyAwardsNavIcon } from './NavIcons';
 import { fetchPhotoAwards } from '@/lib/data';
-import { formatLikes, basqueName } from '@/lib/utils';
+import { formatLikes, localizedSpotName } from '@/lib/utils';
 import {
   AWARDS_LAUNCH_YEAR, AWARDS_REFERENCE_DATE, awardBadge, awardPeriodText,
   awardsForPeriod, defaultPeriodStart, lastClosedMonthStart, lastClosedYearStart, periodStartKey,
