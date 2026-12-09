@@ -513,7 +513,7 @@ export function RankingsView({ refreshKey }: { refreshKey?: number }) {
 
                         {/* Puntuación unificada sobre 100 */}
                         <div className="flex items-center gap-1.5 mt-1.5 text-[11px]">
-                          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-amber-500/10 text-forest-800 dark:text-white font-700">
+                          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-amber-50 dark:bg-amber-500/15 text-forest-800 dark:text-white font-700">
                             <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
                             {sc.displayScore !== null ? (
                               <span>{sc.displayScore}<span className="text-[10px] font-600 opacity-60">/100</span></span>
