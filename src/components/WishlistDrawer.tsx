@@ -75,7 +75,7 @@ export function WishlistDrawer({ onClose, onOpenSpot }: { onClose: () => void; o
                   <div className="flex-1 min-w-0 flex flex-col justify-between">
                     <div>
                       <h3 className="font-600 text-sm text-forest-800 dark:text-sand-100 truncate">
-                        {isEus ? basqueName(s.id, s.name) : s.name}
+                        {localizedSpotName(s, lang)}
                       </h3>
                       <p className="text-xs text-forest-700/60 dark:text-sand-300/60 truncate flex items-center gap-1.5">
                         <FlagIcon code={s.country_code} isEH={!!isEus} className="w-3.5 h-2.5" />
