@@ -6,7 +6,7 @@ import type { ModerationReport } from '@/lib/moderation';
 import type { Category, LangCode } from '@/lib/types';
 import {
   fetchSpotReports, fetchPhotoReports, fetchTipReports, fetchSupportMessages, deleteSupportMessage,
-  fetchCustomPlaces, insertCustomPlace, deleteCustomPlace, reverseGeocodePlace, useSpots,
+  fetchCustomPlaces, insertCustomPlace, deleteCustomPlace, reverseGeocodePlace, backfillMissingSpotTranslations, useSpots,
   updateSpotAsAdmin, deleteSpotAsAdmin, deletePhotoAsAdmin, deleteTipAsAdmin, deleteRemoteReport,
   type SpotReportRow, type PhotoReportRow, type TipReportRow, type SupportMessageRow, type CustomPlaceRow,
 } from '@/lib/data';
