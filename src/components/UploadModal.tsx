@@ -3,6 +3,7 @@ import { X, Search, Camera, Upload, MapPin, Check, MapPinPlus, LifeBuoy, Navigat
 import { useApp } from '@/lib/app-context';
 import {
   useSpots, reverseGeocodePlace, searchPlacesWorldwide, findDuplicateSpot,
+  computeFileHash, checkDuplicatePhoto,
   deviceId, type AutocompletePlace, type SpotWithRelations,
 } from '@/lib/data';
 import { compressAndUploadPhoto } from '@/lib/image-upload';
