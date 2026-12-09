@@ -328,7 +328,7 @@ export function UploadModal({ onClose, onUploaded }: { onClose: () => void; onUp
     return out.slice(0, 10);
   }, [query, spots, worldResults, lang]);
 
-  const onFile = (file: File) => {
+  const onFile = async (file: File) => {
     if (!file.type.startsWith('image/')) {
       setError(ui.onlyImages);
       return;
@@ -338,6 +338,21 @@ export function UploadModal({ onClose, onUploaded }: { onClose: () => void; onUp
     setSelectedFile(file);
     setPreviewUrl(URL.createObjectURL(file));
     extractPhotoMeta(file).then(setMeta).catch(() => setMeta({}));
+
+    // Comprobación anti-duplicados por huella digital
+    try {
+      const hash = await computeFileHash(file);
+      setPhotoHash(hash);
+      const authorName = user?.name?.trim() || user?.email?.split('@')[0] || 'Viajero';
+      const dup = await checkDuplicatePhoto(hash, user?.id, authorName);
+      if (dup.isDuplicate) {
+        if (dup.sameUser) {
+          setError(ui.dupSameUser(dup.spotName ?? ''));
+        } else {
+          setError(ui.dupOtherUser(dup.author ?? 'otro usuario'));
+        }
+      }
+    } catch { /* si falla la lectura del hash, continúa normalmente */ }
   };
 
   const clearSelectedFile = () => {
