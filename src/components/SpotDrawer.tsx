@@ -741,6 +741,14 @@ export function SpotDrawer({ spot, allSpots, onClose, onVisitedChange, onWishlis
         {reportTipId && <ReportModal tipId={reportTipId} onClose={() => setReportTipId(null)} />}
         {reportSpotOpen && <ReportModal spotId={spot.id} onClose={() => setReportSpotOpen(false)} />}
         {adminEditOpen && <AdminEditSpotModal spot={spot} onClose={() => setAdminEditOpen(false)} onDeleted={close} />}
+        {contactAdminOpen && (
+          <ContactAdminModal
+            initialTopic="other"
+            initialPlaceQuery={localizedSpotName(spot, lang)}
+            contextInfo={`Corregir Spot ID: ${spot.id} (${spot.latitude.toFixed(4)}, ${spot.longitude.toFixed(4)})`}
+            onClose={() => setContactAdminOpen(false)}
+          />
+        )}
       </div>
     );
   }
