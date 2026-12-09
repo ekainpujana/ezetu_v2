@@ -965,8 +965,9 @@ export async function insertSpotWithPhoto(
         lens: photoData.exif?.lens ?? null,
         aperture: photoData.exif?.aperture ?? null,
         shutter_speed: photoData.exif?.shutter_speed ?? null,
-        iso: photoData.exif?.iso ?? null,
-      })
+              iso: photoData.exif?.iso ?? null,
+              file_hash: photoData.fileHash ?? null,
+            })
       .select('*')
       .single();
     if (photoErr) throw photoErr;
