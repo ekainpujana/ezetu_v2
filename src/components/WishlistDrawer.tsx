@@ -3,7 +3,7 @@ import { X, MapPin, Trash2 } from 'lucide-react';
 import { WishlistIcon } from './WishlistBadge';
 import { useApp } from '@/lib/app-context';
 import { useSpots } from '@/lib/data';
-import { basqueName, getLocalizedCountry } from '@/lib/utils';
+import { localizedSpotName, getLocalizedCountry } from '@/lib/utils';
 import { FlagIcon } from './FlagIcon';
 import { CategoryIcon } from './CategoryIcon';
 
