@@ -24,6 +24,20 @@ type UnifiedResult =
   | { kind: 'new'; place: AutocompletePlace; nearbySpot?: SpotWithRelations; nearbyMeters?: number };
 
 const UI_TEXT: Record<string, {
+  dupSameUser: (n) => `Ya has publicado esta misma foto anteriormente${n ? ` en «${n}»` : ''}.`,
+    dupOtherUser: (a) => `Esta foto ya fue publicada en Ezetu por @${a}. Para mantener la autenticidad, cada explorador debe subir sus propias fotos originales.`,
+  dupSameUser: (n) => `Argazki hau lehendik argitaratu duzu${n ? ` «${n}» lekuan` : ''}.`,
+    dupOtherUser: (a) => `Argazki hau @${a} erabiltzaileak argitaratu du lehendik. Benetakotasuna zaintzeko, bakoitzak bere jatorrizko argazkiak igo behar ditu.`,
+  dupSameUser: (n) => `You have already uploaded this exact photo${n ? ` at “${n}”` : ''}.`,
+    dupOtherUser: (a) => `This photo was already uploaded on Ezetu by @${a}. To maintain authenticity, each explorer must upload their own original photos.`,
+  dupSameUser: (n) => `Já publicaste esta mesma foto anteriormente${n ? ` em «${n}»` : ''}.`,
+    dupOtherUser: (a) => `Esta foto já foi publicada no Ezetu por @${a}. Para manter a autenticidade, cada explorador deve carregar as suas próprias fotos originais.`,
+  dupSameUser: (n) => `Tu as déjà publié cette même photo${n ? ` à « ${n} »` : ''}.`,
+    dupOtherUser: (a) => `Cette photo a déjà été publiée sur Ezetu par @${a}. Pour préserver l’authenticité, chaque explorateur doit publier ses propres photos originales.`,
+  dupSameUser: (n) => `Du hast dieses Foto bereits veröffentlicht${n ? ` bei „${n}“` : ''}.`,
+    dupOtherUser: (a) => `Dieses Foto wurde bereits von @${a} auf Ezetu geteilt. Um die Authentizität zu wahren, sollte jeder Entdecker eigene Originalfotos hochladen.`,
+  dupSameUser: (n) => `Hai già pubblicato questa stessa foto in precedenza${n ? ` a «${n}»` : ''}.`,
+    dupOtherUser: (a) => `Questa foto è già stata pubblicata su Ezetu da @${a}. Per preservare l’autenticità, ogni esploratore deve caricare i propri scatti originali.`,
   onlyImages: string;
   published: string;
   dragHint: string;
