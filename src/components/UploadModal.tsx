@@ -41,6 +41,8 @@ const UI_TEXT: Record<string, {
   nearbyKeepNew: (newName: string) => string;
   photoMissingHint: string;
   unlockSpot: (n: string) => string;
+  dupSameUser: (spotName: string) => string;
+  dupOtherUser: (author: string) => string;
 }> = {
   ES: {
     onlyImages: 'Solo archivos de imagen',
