@@ -228,7 +228,7 @@ export function PassportView({ refreshKey }: { refreshKey?: number }) {
       spot,
       rank,
       name: localizedSpotName(spot, lang),
-      place: spot.province ? geoLabel(spot.province, lang, spot.translations) : getLocalizedCountry(spot, lang).name,
+      place: spotProvinceLabel(spot, lang) || getLocalizedCountry(spot, lang).name,
     })), [rankedSpots, visitedIds, lang]);
 
   const visitedSpots = useMemo(() => ranked.map((r) => r.spot), [ranked]);
