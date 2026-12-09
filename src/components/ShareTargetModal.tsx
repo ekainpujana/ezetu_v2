@@ -8,7 +8,7 @@ import {
 } from '@/lib/data';
 import { compressAndUploadPhoto } from '@/lib/image-upload';
 import { extractPhotoMeta, type ExtractedPhotoMeta } from '@/lib/share-target';
-import { getDistanceKm, geoLabel } from '@/lib/geo';
+import { getDistanceKm, spotProvinceLabel } from '@/lib/geo';
 import { localizedSpotName, getLocalizedCountry } from '@/lib/utils';
 import { supabase, hasSupabase } from '@/lib/supabase';
 import { FlagIcon } from './FlagIcon';
@@ -468,7 +468,7 @@ export function ShareTargetModal({ file, onClose }: { file: File; onClose: () =>
                       </p>
                       <p className="text-[11px] text-forest-700/60 dark:text-sand-300/60 truncate">
                         {getLocalizedCountry(selectedSpot, lang).name}
-                        {selectedSpot.province ? ` · ${geoLabel(selectedSpot.province, lang, selectedSpot.translations)}` : ''}
+                        {spotProvinceLabel(selectedSpot, lang) ? ` · ${spotProvinceLabel(selectedSpot, lang)}` : ''}
                       </p>
                     </div>
                   </div>
