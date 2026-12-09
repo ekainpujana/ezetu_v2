@@ -122,7 +122,9 @@ export function geoLabel(
   }
   if (translations) {
     const short = k === 'EUS' || k === 'EU' ? 'eu' : k.toLowerCase().slice(0, 2);
-    const tr = translations[`region_${short}`] || translations.region_es || translations.region_en;
+    const tr = short === 'es'
+      ? (translations.region_es || translations.region_en)
+      : (translations[`region_${short}`] || translations.region_en || translations.region_fr || translations.region_es);
     if (tr && tr.trim()) return tr.trim();
   }
   return key;
