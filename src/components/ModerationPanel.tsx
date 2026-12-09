@@ -164,7 +164,7 @@ export function ModerationPanel() {
       .filter((row) => !resolvedRemoteIds.has(row.id))
       .map((row) => {
         const sp = spotsById.get(row.spot_id);
-        const name = sp ? (lang === 'EUS' && sp.euskal_herria ? basqueName(sp.id, sp.name) : sp.name) : row.spot_id;
+        const name = sp ? localizedSpotName(sp, lang) : row.spot_id;
         return {
           id: row.id,
           type: 'spot',
