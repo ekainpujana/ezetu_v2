@@ -606,6 +606,86 @@ export function SpotDrawer({ spot, allSpots, onClose, onVisitedChange, onWishlis
           )}
         </section>
 
+        {isCreator && (
+          <section className="rounded-2xl border border-forest-200 dark:border-slate2-700 bg-forest-50/70 dark:bg-slate2-850 p-4 space-y-3">
+            <p className="text-xs font-700 uppercase tracking-wider text-forest-800 dark:text-sand-100">
+              ✏️ {cui.title}
+            </p>
+
+            <div>
+              <p className="text-xs text-forest-700/70 dark:text-sand-300/70 mb-2">{cui.catLabel}</p>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                {([
+                  { id: 'city', label: t('cities') },
+                  { id: 'village', label: t('villages') },
+                  { id: 'nature', label: t('nature') },
+                  { id: 'heritage', label: t('heritage') },
+                ] as const).map((c) => (
+                  <button
+                    key={c.id}
+                    type="button"
+                    disabled={updatingCat}
+                    onClick={() => handleChangeCategory(c.id)}
+                    className={`flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl border text-xs font-600 transition-all ${
+                      localCategory === c.id
+                        ? 'border-terracotta-400 bg-terracotta-50 dark:bg-terracotta-900/25 text-terracotta-700 dark:text-terracotta-300'
+                        : 'border-forest-100 dark:border-slate2-800 bg-white dark:bg-slate2-900 text-forest-700/75 dark:text-sand-300/75 hover:border-forest-300'
+                    }`}
+                  >
+                    <CategoryIcon category={c.id} className="w-3.5 h-3.5" />
+                    <span className="truncate">{c.label}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex flex-wrap gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => setContactAdminOpen(true)}
+                className="flex-1 min-w-[180px] inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl border border-sky-300/80 dark:border-sky-700/60 bg-sky-50/70 dark:bg-sky-950/30 text-[#0284C7] dark:text-sky-300 text-xs font-600 hover:bg-sky-100/70 dark:hover:bg-sky-950/50 transition-colors"
+              >
+                <LifeBuoy className="w-3.5 h-3.5 shrink-0" />
+                <span>{cui.wrongPlace}</span>
+              </button>
+
+              {isFresh && !confirmFreshDelete && (
+                <button
+                  type="button"
+                  onClick={() => setConfirmFreshDelete(true)}
+                  className="inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl border border-red-200 dark:border-red-900/50 text-red-600 dark:text-red-400 text-xs font-600 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors"
+                >
+                  <Trash2 className="w-3.5 h-3.5 shrink-0" />
+                  <span>{cui.deleteBtn}</span>
+                </button>
+              )}
+            </div>
+
+            {isFresh && confirmFreshDelete && (
+              <div className="p-3 rounded-xl bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/50 flex flex-wrap items-center justify-between gap-2">
+                <span className="text-xs font-600 text-red-700 dark:text-red-300">{cui.confirmMsg}</span>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setConfirmFreshDelete(false)}
+                    className="px-3 py-1.5 rounded-lg bg-white dark:bg-slate2-800 text-xs font-600 text-slate-600 dark:text-sand-300"
+                  >
+                    {cui.cancel}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={deletingFresh}
+                    onClick={handleDeleteFreshSpot}
+                    className="px-3 py-1.5 rounded-lg bg-red-600 text-white text-xs font-700 hover:bg-red-700 disabled:opacity-50"
+                  >
+                    {deletingFresh ? '...' : cui.confirmYes}
+                  </button>
+                </div>
+              </div>
+            )}
+          </section>
+        )}
+
         <NearbySpotsCarousel spots={nearbySpots} onSelect={setFocusedSpotId} />
 
         <div className="pt-3 pb-24 md:pb-6 flex items-center justify-between gap-2 flex-wrap border-t border-forest-100/60 dark:border-slate2-800/60">
