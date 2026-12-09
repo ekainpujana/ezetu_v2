@@ -552,10 +552,10 @@ export function RankingsView({ refreshKey }: { refreshKey?: number }) {
                               setRatingSpot(s);
                             }
                           }}
-                          className={`flex-1 inline-flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                          className={`flex-1 inline-flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
                             isVisited
-                              ? 'bg-[#0284C7]/15 dark:bg-sky-500/20 text-[#0284C7] dark:text-sky-300 border border-[#0284C7]/40 shadow-xs'
-                              : 'bg-forest-50/70 dark:bg-slate2-900/80 hover:bg-forest-100 dark:hover:bg-slate2-800 text-forest-800 dark:text-sand-200 border border-forest-100 dark:border-slate2-800'
+                              ? 'bg-sky-100 dark:bg-sky-500/20 text-sky-700 dark:text-sky-300 border border-sky-300 dark:border-sky-400/40 shadow-sm'
+                              : 'bg-forest-50 dark:bg-slate2-900/80 hover:bg-forest-100 dark:hover:bg-slate2-800 text-forest-800 dark:text-sand-200 border border-forest-100 dark:border-slate2-800'
                           }`}
                         >
                           <ConqueredIcon className="w-3.5 h-3.5" checked={isVisited} />
@@ -574,10 +574,10 @@ export function RankingsView({ refreshKey }: { refreshKey?: number }) {
                             if (!isAuthenticated) { setAuthOpen(true); return; }
                             toggleSaved(s.id);
                           }}
-                          className={`flex-1 inline-flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                          className={`flex-1 inline-flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
                             isSaved
-                              ? 'bg-amber-500/15 dark:bg-amber-500/20 text-amber-600 dark:text-amber-400 border border-amber-400/40 shadow-xs'
-                              : 'bg-forest-50/70 dark:bg-slate2-900/80 hover:bg-forest-100 dark:hover:bg-slate2-800 text-forest-800 dark:text-sand-200 border border-forest-100 dark:border-slate2-800'
+                              ? 'bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-400 border border-amber-300 dark:border-amber-400/40 shadow-sm'
+                              : 'bg-forest-50 dark:bg-slate2-900/80 hover:bg-forest-100 dark:hover:bg-slate2-800 text-forest-800 dark:text-sand-200 border border-forest-100 dark:border-slate2-800'
                           }`}
                         >
                           <Bookmark className={`w-3.5 h-3.5 ${isSaved ? 'fill-current text-amber-500' : 'text-forest-400 dark:text-sand-400'}`} />
@@ -596,10 +596,10 @@ export function RankingsView({ refreshKey }: { refreshKey?: number }) {
                             if (!isAuthenticated) { setAuthOpen(true); return; }
                             setRatingSpot(s);
                           }}
-                          className={`flex-1 inline-flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                          className={`flex-1 inline-flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
                             personalScore100 !== null
-                              ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-400/40'
-                              : 'bg-forest-50/70 dark:bg-slate2-900/80 hover:bg-forest-100 dark:hover:bg-slate2-800 text-forest-800 dark:text-sand-200 border border-forest-100 dark:border-slate2-800'
+                              ? 'bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-300 dark:border-amber-400/40'
+                              : 'bg-forest-50 dark:bg-slate2-900/80 hover:bg-forest-100 dark:hover:bg-slate2-800 text-forest-800 dark:text-sand-200 border border-forest-100 dark:border-slate2-800'
                           }`}
                         >
                           <Star className={`w-3.5 h-3.5 ${personalScore100 !== null ? 'fill-current text-amber-500' : 'text-forest-400 dark:text-sand-400'}`} />
