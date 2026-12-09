@@ -503,14 +503,16 @@ export function GalleryView(_: { refreshKey?: number }) {
             </div>
           ))}
         </div>
-        {filtered.length > visiblePhotosCount && (
+        {(filtered.length > visiblePhotosCount || hasMorePhotos) && (
           <div className="flex justify-center">
             {isAuthenticated ? (
               <button
-                onClick={() => setVisiblePhotosCount((prev) => prev + 12)}
-                className="px-6 py-3 my-8 mx-auto rounded-full bg-emerald-600/10 hover:bg-emerald-600/20 text-emerald-400 border border-emerald-500/30 text-sm font-semibold shadow-lg flex items-center gap-2 transition-all"
+                type="button"
+                disabled={loadingMore}
+                onClick={handleLoadMore}
+                className="px-6 py-3 my-8 mx-auto rounded-full bg-emerald-600/10 hover:bg-emerald-600/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 text-sm font-semibold shadow-lg flex items-center gap-2 transition-all disabled:opacity-60"
               >
-                ▾ {t('loadMore')} ({visiblePhotosCount} / {filtered.length})
+                ▾ {loadingMore ? '...' : t('loadMore')} (+12) · {Math.min(visiblePhotosCount, filtered.length)} / {Math.max(totalPhotos, filtered.length)}
               </button>
             ) : (
               <button
