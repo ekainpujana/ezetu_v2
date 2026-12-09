@@ -126,6 +126,10 @@ export function RankingsView({ refreshKey }: { refreshKey?: number }) {
         || (country === 'EUS' && s.euskal_herria)
         || (s.country_code === country && !(isEus && s.euskal_herria));
       if (!matchesCountry) return;
+      if (isEus && s.euskal_herria) {
+        set.add(s.euskal_herria);
+        return;
+      }
       const provs = s.provinces && s.provinces.length > 0
         ? s.provinces
         : (s.province ? [s.province] : []);
@@ -144,6 +148,9 @@ export function RankingsView({ refreshKey }: { refreshKey?: number }) {
     };
     const byProvince = (s: Spot) => {
       if (province === 'all') return true;
+      if (isEus && s.euskal_herria) {
+        return norm(s.euskal_herria) === norm(province);
+      }
       const provs = s.provinces && s.provinces.length > 0
         ? s.provinces
         : (s.province ? [s.province] : []);
