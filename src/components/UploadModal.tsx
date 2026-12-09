@@ -7,7 +7,7 @@ import {
 } from '@/lib/data';
 import { compressAndUploadPhoto } from '@/lib/image-upload';
 import { extractPhotoMeta, type ExtractedPhotoMeta } from '@/lib/share-target';
-import { getDistanceKm, geoLabel } from '@/lib/geo';
+import { getDistanceKm, spotProvinceLabel } from '@/lib/geo';
 import { supabase, hasSupabase } from '@/lib/supabase';
 import { localizedSpotName, getLocalizedCountry } from '@/lib/utils';
 import { FlagIcon } from './FlagIcon';
