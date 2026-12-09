@@ -182,13 +182,49 @@ function guessCategoryHint(item: GeoapifyItem, name: string): Category {
   return 'village';
 }
 
+function inferIparraldeProvince(lat?: number, lon?: number, rawRegion?: string | null): string | null {
+  if (typeof lat !== 'number' || typeof lon !== 'number' || !Number.isFinite(lat) || !Number.isFinite(lon)) {
+    return null;
+  }
+  const regionNorm = stripAccents(rawRegion ?? '');
+  if (regionNorm.includes('landes') || regionNorm.includes('hautes-pyrenees')) return null;
+
+  // Límites geográficos de Iparralde (excluye Bearne: Pau, Oloron, Salies, etc.)
+  if (lat < 42.95 || lat > 43.54 || lon < -1.82 || lon > -0.77) return null;
+
+  // Zuberoa (Maule, Atharratze, Santa Grazi / Kakuetta, Larrau / Holzarté)
+  if (lon >= -0.99 && lat <= 43.31) return 'Zuberoa';
+
+  // Costa norte / interior hasta Urt -> Lapurdi
+  if (lat >= 43.45 && lon <= -1.16) return 'Lapurdi';
+
+  // Behe Nafarroa (Donibane Garazi, Baigorri, Aldudes, Donapaleu, La Bastide-Clairence)
+  if (lat < 43.25 && lon >= -1.48 && lon <= -0.99) return 'Behe Nafarroa';
+  if (lon > -1.26 && lon < -0.99 && lat <= 43.44) return 'Behe Nafarroa';
+  if (lat < 43.30 && lon >= -1.36 && lon < -0.99) return 'Behe Nafarroa';
+
+  // Lapurdi (Hendaia, Donibane Lohizune, Biarritz, Baiona, Sara, Ainhoa, Ezpeleta, Hazparne)
+  if (lon <= -1.26 && lat >= 43.25) return 'Lapurdi';
+
+  return null;
+}
+
 function detectEuskalProvince(item: GeoapifyItem): string | null {
-  if ((item.country_code ?? '').toLowerCase() !== 'es') return null;
+  const cc = (item.country_code ?? '').toLowerCase();
   const text = stripAccents(`${item.county ?? ''} ${item.state ?? ''}`);
-  if (text.includes('bizkaia') || text.includes('vizcaya')) return 'Bizkaia';
-  if (text.includes('gipuzkoa') || text.includes('guipuzcoa')) return 'Gipuzkoa';
-  if (text.includes('araba') || text.includes('alava')) return 'Araba';
-  if (text.includes('nafarroa') || text.includes('navarra')) return 'Nafarroa';
+  if (cc === 'es') {
+    if (text.includes('bizkaia') || text.includes('vizcaya')) return 'Bizkaia';
+    if (text.includes('gipuzkoa') || text.includes('guipuzcoa')) return 'Gipuzkoa';
+    if (text.includes('araba') || text.includes('alava')) return 'Araba';
+    if (text.includes('nafarroa') || text.includes('navarra')) return 'Nafarroa';
+    return null;
+  }
+  if (cc === 'fr') {
+    if (text.includes('lapurdi') || text.includes('labourd')) return 'Lapurdi';
+    if (text.includes('behe nafarroa') || text.includes('basse-navarre') || text.includes('baja navarra')) return 'Behe Nafarroa';
+    if (text.includes('zuberoa') || text.includes('soule')) return 'Zuberoa';
+    return inferIparraldeProvince(item.lat, item.lon, text);
+  }
   return null;
 }
 
