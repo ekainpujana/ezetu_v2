@@ -4,7 +4,7 @@ import { WishlistIcon } from './WishlistBadge';
 import { useApp } from '@/lib/app-context';
 import { fetchPhotos, fetchHeroPhoto } from '@/lib/data';
 import { useFollowedUsers } from '@/lib/followed-users';
-import { formatLikes, categoryColor, basqueName } from '@/lib/utils';
+import { formatLikes, categoryColor, localizedSpotName } from '@/lib/utils';
 import { useAutoTranslatedText } from '@/lib/auto-translate';
 import { LANG_KEY } from '@/lib/types';
 import type { Photo, Spot } from '@/lib/types';
