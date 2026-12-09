@@ -36,6 +36,104 @@ type SpotWithAvgs = Spot & {
   accessibility_avg?: number | null;
 };
 
+const CREATOR_UI: Record<string, {
+  title: string;
+  catLabel: string;
+  wrongPlace: string;
+  deleteBtn: string;
+  confirmMsg: string;
+  confirmYes: string;
+  cancel: string;
+  catUpdated: string;
+  deleted: string;
+  cannotDelete: string;
+}> = {
+  ES: {
+    title: 'Has creado este rincón',
+    catLabel: 'Cambiar categoría:',
+    wrongPlace: '¿Me equivoqué de lugar? Escribir al admin',
+    deleteBtn: 'Borrar lugar (recién creado)',
+    confirmMsg: '¿Eliminarlo? Solo es posible si nadie más ha participado aún.',
+    confirmYes: 'Sí, borrar',
+    cancel: 'Cancelar',
+    catUpdated: 'Categoría actualizada',
+    deleted: 'Lugar eliminado',
+    cannotDelete: 'Ya tiene actividad de otros viajeros o más de 24 h. Escribe al admin para cambiarlo.',
+  },
+  EUS: {
+    title: 'Zuk sortutako lekua',
+    catLabel: 'Aldatu kategoria:',
+    wrongPlace: 'Lekuz nahastu zara? Idatzi administratzaileari',
+    deleteBtn: 'Ezabatu lekua (sortu berria)',
+    confirmMsg: 'Ezabatu? Beste inork parte hartu ez badu bakarrik da posible.',
+    confirmYes: 'Bai, ezabatu',
+    cancel: 'Ezeztatu',
+    catUpdated: 'Kategoria eguneratu da',
+    deleted: 'Lekua ezabatu da',
+    cannotDelete: 'Beste bidaiarien jarduera du edo 24 h pasa dira. Idatzi administratzaileari aldatzeko.',
+  },
+  EN: {
+    title: 'You created this spot',
+    catLabel: 'Change category:',
+    wrongPlace: 'Wrong place? Write to admin',
+    deleteBtn: 'Delete spot (just created)',
+    confirmMsg: 'Delete it? Only possible if nobody else has interacted yet.',
+    confirmYes: 'Yes, delete',
+    cancel: 'Cancel',
+    catUpdated: 'Category updated',
+    deleted: 'Spot deleted',
+    cannotDelete: 'It already has activity from other travelers or is over 24h old. Write to admin.',
+  },
+  PT: {
+    title: 'Criaste este recanto',
+    catLabel: 'Alterar categoria:',
+    wrongPlace: 'Enganaste-te no local? Escrever ao admin',
+    deleteBtn: 'Eliminar local (recém-criado)',
+    confirmMsg: 'Eliminar? Só é possível se mais ninguém tiver participado ainda.',
+    confirmYes: 'Sim, eliminar',
+    cancel: 'Cancelar',
+    catUpdated: 'Categoria atualizada',
+    deleted: 'Local eliminado',
+    cannotDelete: 'Já tem atividade de outros viajantes ou mais de 24 h. Escreve ao admin.',
+  },
+  FR: {
+    title: 'Tu as créé ce lieu',
+    catLabel: 'Changer de catégorie :',
+    wrongPlace: 'Erreur de lieu ? Écrire à l’admin',
+    deleteBtn: 'Supprimer le lieu (tout juste créé)',
+    confirmMsg: 'Supprimer ? Possible uniquement si personne d’autre n’a encore participé.',
+    confirmYes: 'Oui, supprimer',
+    cancel: 'Annuler',
+    catUpdated: 'Catégorie mise à jour',
+    deleted: 'Lieu supprimé',
+    cannotDelete: 'Ce lieu a déjà une activité d’autres voyageurs ou plus de 24 h. Écris à l’admin.',
+  },
+  DE: {
+    title: 'Du hast diesen Ort erstellt',
+    catLabel: 'Kategorie ändern:',
+    wrongPlace: 'Falscher Ort? Admin schreiben',
+    deleteBtn: 'Ort löschen (gerade erstellt)',
+    confirmMsg: 'Löschen? Nur möglich, wenn sonst noch niemand teilgenommen hat.',
+    confirmYes: 'Ja, löschen',
+    cancel: 'Abbrechen',
+    catUpdated: 'Kategorie aktualisiert',
+    deleted: 'Ort gelöscht',
+    cannotDelete: 'Es gibt bereits Aktivität anderer Reisender oder der Ort ist älter als 24 Std. Schreib dem Admin.',
+  },
+  IT: {
+    title: 'Hai creato questo luogo',
+    catLabel: 'Cambia categoria:',
+    wrongPlace: 'Luogo sbagliato? Scrivi all’admin',
+    deleteBtn: 'Elimina luogo (appena creato)',
+    confirmMsg: 'Eliminare? Possibile solo se nessun altro ha ancora partecipato.',
+    confirmYes: 'Sì, elimina',
+    cancel: 'Annulla',
+    catUpdated: 'Categoria aggiornata',
+    deleted: 'Luogo eliminato',
+    cannotDelete: 'Ha già attività di altri viaggiatori o più di 24 ore. Scrivi all’admin.',
+  },
+};
+
 export function SpotDrawer({ spot, allSpots, onClose, onVisitedChange, onWishlistChange, inline = false }: SpotDetailProps) {
   const {
     t, lang, setTab, openLightbox, visitedSpotIds, toggleVisited, isSaved, toggleSaved: toggleSavedCtx, setFocusedSpotId,
