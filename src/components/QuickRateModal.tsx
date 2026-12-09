@@ -4,7 +4,7 @@ import { useApp } from '@/lib/app-context';
 import { upsertRating } from '@/lib/data';
 import type { Spot } from '@/lib/types';
 import { categoryColor, localizedSpotName } from '@/lib/utils';
-import { geoLabel } from '@/lib/geo';
+import { spotProvinceLabel } from '@/lib/geo';
 import { computeWeightedVote } from '@/lib/rating-overrides';
 import { criterionName, criterionTooltip, type CriterionIndex } from '@/lib/ratings-i18n';
 import { CategoryIcon } from './CategoryIcon';
