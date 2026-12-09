@@ -177,7 +177,6 @@ export function GalleryView(_: { refreshKey?: number }) {
   };
 
   const heroSpot = hero?.spot;
-  const heroIsEus = lang === 'EUS' && heroSpot?.euskal_herria;
   const heroDescription = useAutoTranslatedText('spots', heroSpot?.id, heroSpot?.translations, LANG_KEY[lang], heroSpot?.description);
 
   const openInMap = (spotId: string) => {
