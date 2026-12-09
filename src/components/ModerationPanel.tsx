@@ -49,9 +49,18 @@ export function ModerationPanel() {
   const [customPlaces, setCustomPlaces] = useState<CustomPlaceRow[]>([]);
   const [resolvedRemoteIds, setResolvedRemoteIds] = useState<Set<string>>(() => loadResolvedRemoteIds());
   const [editingReportId, setEditingReportId] = useState<string | null>(null);
-  const [editForm, setEditForm] = useState<{ name: string; category: Category; latitude: string; longitude: string }>({
+  const [editForm, setEditForm] = useState<{
+    name: string;
+    category: Category;
+    province: string;
+    euskal_herria: string;
+    latitude: string;
+    longitude: string;
+  }>({
     name: '',
     category: 'village',
+    province: '',
+    euskal_herria: '',
     latitude: '',
     longitude: '',
   });
