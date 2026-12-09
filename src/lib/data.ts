@@ -491,6 +491,14 @@ async function resolveSpotTranslations(
     }
   }
 
+  const missingNames = ['es', 'eu', 'en', 'fr', 'it', 'de', 'pt'].some((lk) => !translations[`name_${lk}`]);
+  if (missingNames) {
+    const wikiNames = await fetchWikiSpotNames(translations.name_es || confirmedName, place.latitude, place.longitude);
+    for (const [k, v] of Object.entries(wikiNames)) {
+      if (!translations[k] && v) translations[k] = v;
+    }
+  }
+
   const canonicalName = translations.name_es || confirmedName;
   const canonicalRegion = translations.region_es || place.region;
   return { canonicalName, canonicalRegion, translations };
