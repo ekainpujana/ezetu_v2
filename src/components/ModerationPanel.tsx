@@ -333,6 +333,21 @@ export function ModerationPanel() {
     }
   };
 
+  const handleBackfillTranslations = async () => {
+    if (translatingAll) return;
+    setTranslatingAll('...');
+    try {
+      const count = await backfillMissingSpotTranslations(spots, (d, tot) => setTranslatingAll(`${d}/${tot}`));
+      await refreshSpots();
+      bumpSpotsRefresh();
+      showToast(`Traducciones completadas en ${count} lugares`, '🌐');
+    } catch {
+      showToast('Error al completar traducciones', '⚠️');
+    } finally {
+      setTranslatingAll(null);
+    }
+  };
+
   const startEditSpot = (r: ModerationReport) => {
     const sp = spotsById.get(r.targetId);
     setConfirmDeleteId(null);
