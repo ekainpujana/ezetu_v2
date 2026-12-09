@@ -261,7 +261,7 @@ const [imageUrl, setImageUrl] = useState('');
     reader.readAsArrayBuffer(file.slice(0, 65536));
   };
 
-  const onFile = (file: File) => {
+  const onFile = async (file: File) => {
     if (!file.type.startsWith('image/')) { setError(lang === 'EUS' ? 'Irudi-fitxategiak bakarrik' : lang === 'PT' ? 'Apenas ficheiros de imagem' : lang === 'ES' ? 'Solo archivos de imagen' : 'Only image files'); return; }
     setError(null);
     setSelectedFile(file);
@@ -269,6 +269,28 @@ const [imageUrl, setImageUrl] = useState('');
     reader.onload = () => setImageUrl(reader.result as string);
     reader.readAsDataURL(file);
     readExif(file);
+
+    try {
+      const hash = await computeFileHash(file);
+      setPhotoHash(hash);
+      const authorName = user?.name?.trim() || user?.email?.split('@')[0] || 'Explorador';
+      const dup = await checkDuplicatePhoto(hash, user?.id, authorName);
+      if (dup.isDuplicate) {
+        if (dup.sameUser) {
+          setError(
+            lang === 'EUS'
+              ? `Argazki hau lehendik argitaratu duzu${dup.spotName ? ` «${dup.spotName}» lekuan` : ''}.`
+              : `Ya has publicado esta misma foto anteriormente${dup.spotName ? ` en «${dup.spotName}»` : ''}.`
+          );
+        } else {
+          setError(
+            lang === 'EUS'
+              ? `Argazki hau @${dup.author} erabiltzaileak argitaratu du lehendik. Benetakotasuna zaintzeko, bakoitzak bere jatorrizko argazkiak igo behar ditu.`
+              : `Esta foto ya fue publicada en Ezetu por @${dup.author}. Para mantener la autenticidad, cada explorador debe subir sus propias capturas originales.`
+          );
+        }
+      }
+    } catch { /* continuar si falla el cálculo */ }
   };
 
   useEffect(() => {
