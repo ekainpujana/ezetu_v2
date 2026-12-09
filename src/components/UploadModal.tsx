@@ -23,21 +23,7 @@ type UnifiedResult =
   | { kind: 'existing'; spot: SpotWithRelations; aliasHint?: string }
   | { kind: 'new'; place: AutocompletePlace; nearbySpot?: SpotWithRelations; nearbyMeters?: number };
 
-const UI_TEXT: Record<string, {
-  dupSameUser: (n) => `Ya has publicado esta misma foto anteriormente${n ? ` en «${n}»` : ''}.`,
-    dupOtherUser: (a) => `Esta foto ya fue publicada en Ezetu por @${a}. Para mantener la autenticidad, cada explorador debe subir sus propias fotos originales.`,
-  dupSameUser: (n) => `Argazki hau lehendik argitaratu duzu${n ? ` «${n}» lekuan` : ''}.`,
-    dupOtherUser: (a) => `Argazki hau @${a} erabiltzaileak argitaratu du lehendik. Benetakotasuna zaintzeko, bakoitzak bere jatorrizko argazkiak igo behar ditu.`,
-  dupSameUser: (n) => `You have already uploaded this exact photo${n ? ` at “${n}”` : ''}.`,
-    dupOtherUser: (a) => `This photo was already uploaded on Ezetu by @${a}. To maintain authenticity, each explorer must upload their own original photos.`,
-  dupSameUser: (n) => `Já publicaste esta mesma foto anteriormente${n ? ` em «${n}»` : ''}.`,
-    dupOtherUser: (a) => `Esta foto já foi publicada no Ezetu por @${a}. Para manter a autenticidade, cada explorador deve carregar as suas próprias fotos originais.`,
-  dupSameUser: (n) => `Tu as déjà publié cette même photo${n ? ` à « ${n} »` : ''}.`,
-    dupOtherUser: (a) => `Cette photo a déjà été publiée sur Ezetu par @${a}. Pour préserver l’authenticité, chaque explorateur doit publier ses propres photos originales.`,
-  dupSameUser: (n) => `Du hast dieses Foto bereits veröffentlicht${n ? ` bei „${n}“` : ''}.`,
-    dupOtherUser: (a) => `Dieses Foto wurde bereits von @${a} auf Ezetu geteilt. Um die Authentizität zu wahren, sollte jeder Entdecker eigene Originalfotos hochladen.`,
-  dupSameUser: (n) => `Hai già pubblicato questa stessa foto in precedenza${n ? ` a «${n}»` : ''}.`,
-    dupOtherUser: (a) => `Questa foto è già stata pubblicata su Ezetu da @${a}. Per preservare l’autenticità, ogni esploratore deve caricare i propri scatti originali.`,
+interface UiStrings {
   onlyImages: string;
   published: string;
   dragHint: string;
@@ -57,7 +43,9 @@ const UI_TEXT: Record<string, {
   unlockSpot: (n: string) => string;
   dupSameUser: (spotName: string) => string;
   dupOtherUser: (author: string) => string;
-}> = {
+}
+
+const UI_TEXT: Record<string, UiStrings> = {
   ES: {
     onlyImages: 'Solo archivos de imagen',
     published: '¡Foto publicada!',
@@ -76,6 +64,8 @@ const UI_TEXT: Record<string, {
     nearbyKeepNew: (n) => `No, son distintos: estrenar «${n}» (+100 pts)`,
     photoMissingHint: 'Primero sube una foto arriba para continuar.',
     unlockSpot: (n) => `¿Estrenar «${n}» (+100 pts)?`,
+    dupSameUser: (n) => `Ya has publicado esta misma foto anteriormente${n ? ` en «${n}»` : ''}.`,
+    dupOtherUser: (a) => `Esta foto ya fue publicada en Ezetu por @${a}. Para mantener la autenticidad, cada explorador debe subir sus propias fotos originales.`,
   },
   EUS: {
     onlyImages: 'Irudi-fitxategiak bakarrik',
@@ -95,6 +85,8 @@ const UI_TEXT: Record<string, {
     nearbyKeepNew: (n) => `Ez, desberdinak dira: estreinatu «${n}» (+100 pts)`,
     photoMissingHint: 'Lehenengo igo argazki bat goian jarraitzeko.',
     unlockSpot: (n) => `«${n}» estreinatu (+100 pts)?`,
+    dupSameUser: (n) => `Argazki hau lehendik argitaratu duzu${n ? ` «${n}» lekuan` : ''}.`,
+    dupOtherUser: (a) => `Argazki hau @${a} erabiltzaileak argitaratu du lehendik. Benetakotasuna zaintzeko, bakoitzak bere jatorrizko argazkiak igo behar ditu.`,
   },
   EN: {
     onlyImages: 'Only image files',
@@ -114,6 +106,8 @@ const UI_TEXT: Record<string, {
     nearbyKeepNew: (n) => `No, different place: register «${n}» (+100 pts)`,
     photoMissingHint: 'Upload a photo above first to continue.',
     unlockSpot: (n) => `Be first to add «${n}» (+100 pts)?`,
+    dupSameUser: (n) => `You have already uploaded this exact photo${n ? ` at “${n}”` : ''}.`,
+    dupOtherUser: (a) => `This photo was already uploaded on Ezetu by @${a}. To maintain authenticity, each explorer must upload their own original photos.`,
   },
   PT: {
     onlyImages: 'Apenas ficheiros de imagem',
@@ -133,6 +127,8 @@ const UI_TEXT: Record<string, {
     nearbyKeepNew: (n) => `Não, são diferentes: estrear «${n}» (+100 pts)`,
     photoMissingHint: 'Carrega primeiro uma foto acima para continuar.',
     unlockSpot: (n) => `Estrear «${n}» (+100 pts)?`,
+    dupSameUser: (n) => `Já publicaste esta mesma foto anteriormente${n ? ` em «${n}»` : ''}.`,
+    dupOtherUser: (a) => `Esta foto já foi publicada no Ezetu por @${a}. Para manter a autenticidade, cada explorador deve carregar as suas próprias fotos originais.`,
   },
   FR: {
     onlyImages: 'Fichiers image uniquement',
@@ -152,6 +148,8 @@ const UI_TEXT: Record<string, {
     nearbyKeepNew: (n) => `Non, différent : inaugurer «${n}» (+100 pts)`,
     photoMissingHint: 'Ajoute d’abord une photo ci-dessus pour continuer.',
     unlockSpot: (n) => `Inaugurer «${n}» (+100 pts) ?`,
+    dupSameUser: (n) => `Tu as déjà publié cette même photo${n ? ` à « ${n} »` : ''}.`,
+    dupOtherUser: (a) => `Cette photo a déjà été publiée sur Ezetu par @${a}. Pour préserver l’authenticité, chaque explorateur doit publier ses propres photos originales.`,
   },
   DE: {
     onlyImages: 'Nur Bilddateien',
@@ -171,6 +169,8 @@ const UI_TEXT: Record<string, {
     nearbyKeepNew: (n) => `Nein, anderer Ort: „${n}“ anlegen (+100 pts)`,
     photoMissingHint: 'Lade zuerst oben ein Foto hoch, um fortzufahren.',
     unlockSpot: (n) => `„${n}“ als Erster hinzufügen (+100 pts)?`,
+    dupSameUser: (n) => `Du hast dieses Foto bereits veröffentlicht${n ? ` bei „${n}“` : ''}.`,
+    dupOtherUser: (a) => `Dieses Foto wurde bereits von @${a} auf Ezetu geteilt. Um die Authentizität zu wahren, sollte jeder Entdecker eigene Originalfotos hochladen.`,
   },
   IT: {
     onlyImages: 'Solo file immagine',
@@ -190,6 +190,8 @@ const UI_TEXT: Record<string, {
     nearbyKeepNew: (n) => `No, diverso: inaugura «${n}» (+100 pts)`,
     photoMissingHint: 'Carica prima una foto qui sopra per continuare.',
     unlockSpot: (n) => `Inaugurare «${n}» (+100 pts)?`,
+    dupSameUser: (n) => `Hai già pubblicato questa stessa foto in precedenza${n ? ` a «${n}»` : ''}.`,
+    dupOtherUser: (a) => `Questa foto è già stata pubblicata su Ezetu da @${a}. Per preservare l’autenticità, ogni esploratore deve caricare i propri scatti originali.`,
   },
 };
 
@@ -220,7 +222,7 @@ export function UploadModal({ onClose, onUploaded }: { onClose: () => void; onUp
   const [submitting, setSubmitting] = useState(false);
   const [done, setDone] = useState(false);
   const [error, setError] = useState<string | null>(null);
-    const [photoHash, setPhotoHash] = useState<string | null>(null);
+  const [photoHash, setPhotoHash] = useState<string | null>(null);
   const [pledge, setPledge] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
   const [dragOver, setDragOver] = useState(false);
@@ -435,9 +437,8 @@ export function UploadModal({ onClose, onUploaded }: { onClose: () => void; onUp
         lens: meta.lens ?? null,
         aperture: meta.aperture ?? null,
         shutter_speed: meta.shutter_speed ?? null,
-            iso: meta.iso ?? null,
-            file_hash: photoHash ?? null,
-          })
+        iso: meta.iso ?? null,
+      };
 
       if (hasSupabase) {
         const { data: inserted, error: insErr } = await supabase
@@ -459,6 +460,7 @@ export function UploadModal({ onClose, onUploaded }: { onClose: () => void; onUp
             aperture: meta.aperture ?? null,
             shutter_speed: meta.shutter_speed ?? null,
             iso: meta.iso ?? null,
+            file_hash: photoHash ?? null,
           })
           .select('*')
           .single();
@@ -653,7 +655,7 @@ export function UploadModal({ onClose, onUploaded }: { onClose: () => void; onUp
                   </div>
 
                   {query.trim().length >= 2 && (
-                    <div className="rounded-2xl border border-forest-100 dark:border-slate2-800 bg-white dark:bg-slate2-900 overflow-hidden max-h-64 overflow-y-auto">
+                    <div className="rounded-2xl border border-forest-100 dark:border-slate2-800 bg-white dark:bg-slate2-900 shadow-lift overflow-hidden max-h-64 overflow-y-auto">
                       {unifiedResults.map((item, idx) => {
                         if (item.kind === 'existing') {
                           const s = item.spot;
