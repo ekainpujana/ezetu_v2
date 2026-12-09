@@ -360,6 +360,8 @@ export function UploadModal({ onClose, onUploaded }: { onClose: () => void; onUp
     setSelectedFile(null);
     setPreviewUrl('');
     setMeta({});
+    setPhotoHash(null);
+    setError(null);
     setReversePlace(null);
   };
 
