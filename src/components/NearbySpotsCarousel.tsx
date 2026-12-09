@@ -24,7 +24,7 @@ export function NearbySpotsCarousel({ spots, onSelect }: NearbySpotsCarouselProp
       <h3 className="font-600 text-forest-800 dark:text-sand-100 mb-3">{t('nearbySpotsTitle')}</h3>
       <div className="-mx-5 sm:-mx-6 px-5 sm:px-6 flex gap-3 overflow-x-auto snap-x snap-mandatory pb-3">
         {spots.map((s) => {
-          const name = lang === 'EUS' && s.euskal_herria ? basqueName(s.id, s.name) : s.name;
+          const name = localizedSpotName(s, lang);
           const cc = categoryColor(s.category);
           const distanceText = t('nearbyDistance').replace('{km}', String(s.distanceKm));
           return (
