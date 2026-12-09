@@ -8,7 +8,7 @@ import { CategoryIcon } from './CategoryIcon';
 export type NearbySpot = SpotWithRelations & { distanceKm: number };
 
 
-const CATEGORY_LABEL_KEY: Record<string, string> = { city: 'cities', village: 'villages', nature: 'nature' };
+const CATEGORY_LABEL_KEY: Record<string, string> = { city: 'cities', village: 'villages', nature: 'nature', heritage: 'heritage' };
 
 interface NearbySpotsCarouselProps {
   spots: NearbySpot[];
