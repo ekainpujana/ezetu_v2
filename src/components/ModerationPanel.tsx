@@ -10,7 +10,7 @@ import {
   updateSpotAsAdmin, deleteSpotAsAdmin, deletePhotoAsAdmin, deleteTipAsAdmin, deleteRemoteReport,
   type SpotReportRow, type PhotoReportRow, type TipReportRow, type SupportMessageRow, type CustomPlaceRow,
 } from '@/lib/data';
-import { basqueName } from '@/lib/utils';
+import { localizedSpotName } from '@/lib/utils';
 import { ReportOctagonIcon } from './ReportModal';
 
 const RESOLVED_REMOTE_KEY = 'ezetu_resolved_remote_reports';
