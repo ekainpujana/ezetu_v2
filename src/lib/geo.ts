@@ -128,6 +128,18 @@ export function geoLabel(
   return key;
 }
 
+export function spotProvinceLabel(
+  spot: Pick<Spot, 'province' | 'euskal_herria' | 'translations'>,
+  lang: LangCode | string,
+): string {
+  const k = String(lang).toUpperCase();
+  if ((k === 'EUS' || k === 'EU') && spot.euskal_herria) {
+    return geoLabel(spot.euskal_herria, lang);
+  }
+  if (!spot.province) return '';
+  return geoLabel(spot.province, lang, spot.translations);
+}
+
 export function getDistanceMeters(lat1: number, lon1: number, lat2: number, lon2: number): number {
   const R = 6371000;
   const dLat = (lat2 - lat1) * Math.PI / 180;
