@@ -419,7 +419,7 @@ export function UploadModal({ onClose, onUploaded }: { onClose: () => void; onUp
   };
 
   const submit = async () => {
-    if (!selected || !selectedFile || !pledge) return;
+    if (!selected || !selectedFile || !pledge || isDuplicate || checkingDup) return;
     setSubmitting(true);
     setError(null);
     try {
