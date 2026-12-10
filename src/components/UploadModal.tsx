@@ -474,7 +474,8 @@ export function UploadModal({ onClose, onUploaded }: { onClose: () => void; onUp
             aperture: meta.aperture ?? null,
             shutter_speed: meta.shutter_speed ?? null,
             iso: meta.iso ?? null,
-            file_hash: photoHash ?? null,
+           file_hash: photoHash ?? null,
+            dhash: photoDhash ?? null,
           })
           .select('*')
           .single();
