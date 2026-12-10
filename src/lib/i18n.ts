@@ -587,7 +587,7 @@ const eus: Dict = {
   light: 'Argia',
   noPhotos: 'Ez dago argazkirik leku honetan oraindik.',
   backToList: 'Zerrendara itzuli',
-  nearbySpotsTitle: '🗺️ Inguruko lekuak (Zu gustatuko zaizkizunak)',
+  nearbySpotsTitle: '🗺️ Inguruko lekuak (Zuri gustatuko zaizkizunak)',
   nearbyDistance: '{km} km-ra',
   zoneRanking: 'Eremu honetako leku onenak',
   iconicSpots: 'Leku aipagarriak',
