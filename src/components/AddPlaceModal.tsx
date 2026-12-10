@@ -3,13 +3,12 @@ import { X, Search, MapPin, Star, MapPinPlus, ArrowRight, ArrowLeft, Sparkles, F
 import { useApp } from '@/lib/app-context';
 import {
   searchAutocomplete, searchBroadRegions, searchPlacesWorldwide, insertSpot, insertSpotWithPhoto, findDuplicateSpot, useSpots,
-  computeFileHash, checkDuplicatePhoto,
+  checkDuplicatePhoto,
   type AutocompletePlace, type BroadRegion,
 } from '@/lib/data';
-import { compressAndUploadPhoto } from '@/lib/image-upload';
+import { compressAndUploadPhoto, computePhotoFingerprints } from '@/lib/image-upload';
 import { getLocalizedCountry, localizedSpotName } from '@/lib/utils';
 import { saveRatingOverride, computeWeightedVote } from '@/lib/rating-overrides';
-import { addPioneerSpotId } from '@/lib/pioneer-spots';
 import { addPioneerSpotId } from '@/lib/pioneer-spots';
 import { FlagIcon } from './FlagIcon';
 import { CategoryIcon } from './CategoryIcon';
