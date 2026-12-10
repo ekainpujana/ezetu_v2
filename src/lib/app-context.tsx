@@ -187,6 +187,32 @@ function resolveTheme(mode: ThemeMode): ResolvedTheme {
 const ADMIN_EMAILS = ['ekainpujana@gmail.com'];
 const LAST_UID_KEY = 'ezetu_last_uid';
 
+const URL_LANG_MAP: Record<string, LangCode> = {
+  eu: 'EUS',
+  eus: 'EUS',
+  es: 'ES',
+  en: 'EN',
+  fr: 'FR',
+  pt: 'PT',
+  de: 'DE',
+  it: 'IT',
+};
+
+function resolveInitialLang(): LangCode {
+  try {
+    const seg = window.location.pathname.replace(/^\/+|\/+$/g, '').toLowerCase();
+    const q = new URLSearchParams(window.location.search).get('lang')?.toLowerCase() ?? '';
+    const fromUrl = URL_LANG_MAP[seg] ?? URL_LANG_MAP[q];
+    if (fromUrl) {
+      localStorage.setItem(LANG_KEY, fromUrl);
+      return fromUrl;
+    }
+    const saved = localStorage.getItem(LANG_KEY) as LangCode | null;
+    if (saved && Object.values(URL_LANG_MAP).includes(saved)) return saved;
+  } catch { /* ignore */ }
+  return 'ES';
+}
+
 const EMPTY_SET = new Set<string>();
 const EMPTY_STRINGS: string[] = [];
 const EMPTY_REVIEWS: Record<string, UserReview> = {};
