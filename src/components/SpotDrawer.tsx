@@ -741,6 +741,13 @@ export function SpotDrawer({ spot, allSpots, onClose, onVisitedChange, onWishlis
         {reportTipId && <ReportModal tipId={reportTipId} onClose={() => setReportTipId(null)} />}
         {reportSpotOpen && <ReportModal spotId={spot.id} onClose={() => setReportSpotOpen(false)} />}
         {adminEditOpen && <AdminEditSpotModal spot={spot} onClose={() => setAdminEditOpen(false)} onDeleted={close} />}
+        {quickRateOpen && (
+          <QuickRateModal
+            spot={{ ...spot, cover_photo: spot.cover_photo ?? visiblePhotos[0] }}
+            startEditing={hasMyRating}
+            onClose={() => setQuickRateOpen(false)}
+          />
+        )}
       </aside>
     </div>
   );
