@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { X, Star, Check, Edit3 } from 'lucide-react';
 import { useApp } from '@/lib/app-context';
 import { upsertRating } from '@/lib/data';
