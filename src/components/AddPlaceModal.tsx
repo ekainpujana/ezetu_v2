@@ -647,7 +647,7 @@ export function AddPlaceModal({ onClose, onCreated, withPhoto = false }: { onClo
                 {imageUrl ? (
                   <div className="mt-2 relative rounded-2xl overflow-hidden border border-forest-100 dark:border-slate2-800">
                     <img src={imageUrl} alt="preview" className="w-full max-h-64 object-cover" />
-                    <button onClick={() => { setSelectedFile(null); setImageUrl(''); setExifData(null); }} className="absolute top-2 right-2 grid place-items-center w-8 h-8 rounded-full bg-black/60 text-white"><X className="w-4 h-4" /></button>
+                    <button onClick={() => { setSelectedFile(null); setImageUrl(''); setExifData(null); setPhotoHash(null); setPhotoDhash(null); setIsDuplicate(false); setError(null); }} className="absolute top-2 right-2 grid place-items-center w-8 h-8 rounded-full bg-black/60 text-white"><X className="w-4 h-4" /></button>
                     {exifData && (
                       <div className="absolute bottom-2 left-2 flex flex-wrap gap-1.5">
                         {exifData.camera_model && (
