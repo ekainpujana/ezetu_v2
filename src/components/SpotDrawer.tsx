@@ -20,6 +20,7 @@ import { ReportModal } from './ReportModal';
 import { AdminEditSpotModal } from './AdminEditSpotModal';
 import { CategoryIcon } from './CategoryIcon';
 import { ContactAdminModal } from './ContactAdminModal';
+import { QuickRateModal } from './QuickRateModal';
 
 export interface SpotDetailProps {
   spot: Spot;
