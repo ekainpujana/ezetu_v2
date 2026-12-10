@@ -413,46 +413,48 @@ export function SpotDrawer({ spot, allSpots, onClose, onVisitedChange, onWishlis
         </div>
 
         <section className="rounded-2xl bg-white dark:bg-slate2-850 border border-forest-100 dark:border-slate2-800 p-4 sm:p-5">
-          <div className="flex items-baseline gap-3 mb-1">
-            <div className="flex items-baseline gap-1">
-              <Star className="w-6 h-6 fill-terracotta-500 text-terracotta-500 self-center" />
-              <span className="font-display text-3xl font-700 text-forest-800 dark:text-sand-100">
-                {ezetuScore.displayScore ?? '—'}
-              </span>
-              <span className="text-sm font-500 text-forest-700/50 dark:text-sand-300/50">/ 100</span>
+          <div className="flex items-baseline justify-between gap-2 flex-wrap mb-3">
+            <div className="flex items-baseline gap-2.5 flex-wrap">
+              <div className="flex items-baseline gap-1">
+                <Star className="w-6 h-6 fill-terracotta-500 text-terracotta-500 self-center" />
+                <span className="font-display text-3xl font-700 text-forest-800 dark:text-sand-100">
+                  {ezetuScore.displayScore ?? '—'}
+                </span>
+                <span className="text-sm font-500 text-forest-700/50 dark:text-sand-300/50">/ 100</span>
+              </div>
+              <span className="text-xs font-600 text-forest-700/70 dark:text-sand-300/70">{t('communityScore')}</span>
             </div>
-            <span className="text-xs font-600 text-forest-700/70 dark:text-sand-300/70">{t('communityScore')}</span>
+            <span className="text-xs text-forest-700/50 dark:text-sand-300/50">
+              ({communityCount} {t('reviewsCount')})
+            </span>
           </div>
-          <p className="text-xs text-forest-700/50 dark:text-sand-300/50 mb-4">
-            ({communityCount} {t('reviewsCount')}) · {generalQuestion(spot.category, lang)}
-          </p>
 
-          <div>
+          <div className="space-y-2.5">
             {([0, 1, 2] as CriterionIndex[]).map((idx) => {
               const k = (['photogenic', 'tranquility', 'accessibility'] as const)[idx];
               const communityScore = (k === 'photogenic' ? communityPhotogenic : k === 'tranquility' ? communityTranquility : communityAccessibility);
-              const userVote = savedRatings?.[k] ?? 0;
+              const userVote = k === 'photogenic' ? myPhotogenic : k === 'tranquility' ? myTranquility : myAccessibility;
               const tip = criterionTooltip(spot.category, idx, lang);
               return (
                 <div key={k}>
-                  <div className="flex items-center justify-between text-xs sm:text-sm mb-1.5">
-                    <div className="flex items-center gap-1.5">
-                      <span className="text-forest-700/80 dark:text-sand-300/80">{criterionName(spot.category, idx, lang)}</span>
-                      <button type="button" className="group/tt relative w-3.5 h-3.5 rounded-full bg-slate-200 dark:bg-slate2-700 text-slate-500 dark:text-slate-300 hover:text-slate-800 dark:hover:text-white text-[10px] font-bold flex items-center justify-center transition-colors">
+                  <div className="flex items-center justify-between text-xs sm:text-sm mb-1">
+                    <div className="flex items-center gap-1.5 min-w-0">
+                      <span className="text-forest-700/80 dark:text-sand-300/80 truncate">{criterionName(spot.category, idx, lang)}</span>
+                      <button type="button" className="group/tt relative w-3.5 h-3.5 rounded-full bg-slate-200 dark:bg-slate2-700 text-slate-500 dark:text-slate-300 hover:text-slate-800 dark:hover:text-white text-[10px] font-bold flex items-center justify-center transition-colors shrink-0">
                         ⓘ
                         <span className="pointer-events-none absolute left-1/2 -translate-x-1/2 bottom-full mb-2 w-52 z-50 rounded-xl bg-forest-800 dark:bg-slate2-700 text-white text-[11px] font-400 leading-relaxed p-2.5 opacity-0 group-hover/tt:opacity-100 transition-opacity shadow-lift whitespace-normal">
                           {tip}
                         </span>
                       </button>
                     </div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 shrink-0">
                       {userVote > 0 && (
                         <span className="text-[10px] font-600 text-terracotta-600 dark:text-terracotta-400">{t('yourVote')}: {userVote}</span>
                       )}
                       <span className="font-600 text-forest-800 dark:text-sand-100">{Number(communityScore || 0).toFixed(1)} / 5.0</span>
                     </div>
                   </div>
-                  <div className="h-2 w-full bg-slate-100 dark:bg-slate2-800 rounded-full overflow-hidden mb-3">
+                  <div className="h-2 w-full bg-slate-100 dark:bg-slate2-800 rounded-full overflow-hidden">
                     <div className="h-full bg-emerald-500 rounded-full transition-all duration-500" style={{ width: `${(Number(communityScore || 0) / 5) * 100}%` }} />
                   </div>
                 </div>
@@ -460,61 +462,43 @@ export function SpotDrawer({ spot, allSpots, onClose, onVisitedChange, onWishlis
             })}
           </div>
 
-          <div className="mt-2 pt-3 border-t border-forest-100 dark:border-slate2-800">
-            <p className="text-xs font-600 text-forest-700/70 dark:text-sand-300/70 uppercase tracking-wider mb-2.5">{t('yourReview')}</p>
-            {savedRatings !== null && (
-              <p className="text-xs font-600 text-emerald-700 dark:text-emerald-400 mb-2.5">
-                ✓ {lang === 'EUS' ? 'Leku hau baloratu duzu dagoeneko · Aldatu balorazioa' : lang === 'PT' ? 'Já avaliaste este local · Editar avaliação' : lang === 'EN' ? 'You have already reviewed this spot · Edit review' : 'Ya has valorado este lugar · Editar valoración'}
-              </p>
-            )}
-            <div className="mb-4 p-3 rounded-2xl bg-forest-50/60 dark:bg-slate2-800/60 border border-forest-100 dark:border-slate2-700/50">
-              <p className="text-sm font-600 text-forest-800 dark:text-sand-100 mb-2">{t('overallRating')}</p>
-              <div className="flex gap-1.5" onMouseLeave={() => setHoverOverall(0)}>
-                {[1, 2, 3, 4, 5].map((n) => {
-                  const active = n <= (hoverOverall || overallRating);
-                  return (
-                    <button
-                      key={n}
-                      onClick={() => setOverallRating(n)}
-                      onMouseEnter={() => setHoverOverall(n)}
-                      className="p-1 transition-transform hover:scale-110 active:scale-95"
-                      aria-label={`${n} ${lang === 'EUS' ? 'izar' : lang === 'PT' ? 'estrelas' : lang === 'EN' ? 'stars' : 'estrellas'}`}
-                    >
-                      <Star className={`w-8 h-8 transition-colors ${active ? 'fill-terracotta-500 text-terracotta-500' : 'text-forest-300 dark:text-slate2-600'} drop-shadow-sm`} />
-                    </button>
-                  );
-                })}
+          <div className="mt-3.5 pt-3 border-t border-forest-100 dark:border-slate2-800">
+            {hasMyRating ? (
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="text-xs font-600 text-emerald-700 dark:text-emerald-400">
+                    ✓ {lang === 'EUS' ? 'Zure balorazioa' : lang === 'PT' ? 'A tua avaliação' : lang === 'EN' ? 'Your rating' : lang === 'FR' ? 'Votre note' : lang === 'DE' ? 'Deine Bewertung' : lang === 'IT' ? 'La tua valutazione' : 'Tu valoración'}:
+                  </span>
+                  {myScore100 !== null && (
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-amber-50 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-800/50 text-xs font-700 text-forest-800 dark:text-sand-100">
+                      <Star className="w-3 h-3 fill-terracotta-500 text-terracotta-500" />
+                      {myScore100}/100
+                    </span>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  onClick={handleOpenRate}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-forest-200 dark:border-slate2-700 bg-forest-50/70 dark:bg-slate2-800 hover:bg-forest-100 dark:hover:bg-slate2-700 text-forest-800 dark:text-sand-100 text-xs font-600 transition-colors cursor-pointer shrink-0"
+                >
+                  <Edit3 className="w-3.5 h-3.5" />
+                  <span>
+                    {lang === 'EUS' ? 'Aldatu' : lang === 'PT' ? 'Alterar' : lang === 'EN' ? 'Edit' : lang === 'FR' ? 'Modifier' : lang === 'DE' ? 'Ändern' : lang === 'IT' ? 'Modifica' : 'Cambiar'}
+                  </span>
+                </button>
               </div>
-            </div>
-            <div className="space-y-2.5">
-              {([0, 1, 2] as CriterionIndex[]).map((idx) => {
-                const k = (['photogenic', 'tranquility', 'accessibility'] as const)[idx];
-                return (
-                  <div key={k} className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-sm text-forest-700/80 dark:text-sand-300/80">{criterionName(spot.category, idx, lang)}</span>
-                    <div className="flex gap-1">
-                      {[1, 2, 3, 4, 5].map((n) => (
-                        <button
-                          key={n}
-                          onClick={() => setRatings((p) => ({ ...p, [k]: n }))}
-                          className="p-0.5"
-                          aria-label={`${n} stars`}
-                        >
-                          <Star className={`w-5 h-5 transition-colors ${n <= ratings[k] ? 'fill-terracotta-500 text-terracotta-500' : 'text-forest-300 dark:text-slate2-700'}`} />
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-            <button
-              onClick={saveRatings}
-              disabled={savingRatings || overallRating < 1 || ratings.photogenic < 1 || ratings.tranquility < 1 || ratings.accessibility < 1 || (savedRatings !== null && savedRatings.photogenic === ratings.photogenic && savedRatings.tranquility === ratings.tranquility && savedRatings.accessibility === ratings.accessibility && savedRatings.overall === overallRating)}
-              className="mt-3 px-4 py-2 rounded-xl bg-forest-600 text-white text-sm font-600 disabled:opacity-40 hover:bg-forest-700 transition-colors"
-            >
-              {savingRatings ? '...' : t('saveRating')}
-            </button>
+            ) : (
+              <button
+                type="button"
+                onClick={handleOpenRate}
+                className="w-full py-2.5 px-4 rounded-xl bg-terracotta-500 hover:bg-terracotta-600 text-white text-sm font-700 shadow-soft flex items-center justify-center gap-2 transition-colors cursor-pointer"
+              >
+                <Star className="w-4 h-4 fill-white/90" />
+                <span>
+                  {lang === 'EUS' ? 'Baloratu leku hau' : lang === 'PT' ? 'Avaliar este local' : lang === 'EN' ? 'Rate this place' : lang === 'FR' ? 'Noter ce lieu' : lang === 'DE' ? 'Diesen Ort bewerten' : lang === 'IT' ? 'Valuta questo luogo' : 'Valorar este lugar'}
+                </span>
+              </button>
+            )}
           </div>
         </section>
 
