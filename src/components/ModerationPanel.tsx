@@ -525,6 +525,14 @@ export function ModerationPanel() {
                 <div className="flex flex-wrap items-center gap-1.5 shrink-0">
                   <button
                     type="button"
+                    disabled={!!hashingPhotos}
+                    onClick={handleBackfillPhotoHashes}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-600 text-white text-xs font-700 hover:bg-amber-700 disabled:opacity-50 transition-colors shrink-0"
+                  >
+                    🖼️ {hashingPhotos ? `Indexando ${hashingPhotos}...` : 'Indexar huellas'}
+                  </button>
+                  <button
+                    type="button"
                     disabled={!!translatingAll}
                     onClick={handleBackfillTranslations}
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-forest-600 text-white text-xs font-700 hover:bg-forest-700 disabled:opacity-50 transition-colors shrink-0"
