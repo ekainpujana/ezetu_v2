@@ -344,6 +344,19 @@ export function ModerationPanel() {
     }
   };
 
+  const handleBackfillPhotoHashes = async () => {
+    if (hashingPhotos) return;
+    setHashingPhotos('...');
+    try {
+      const count = await backfillExistingPhotoHashes((d, tot) => setHashingPhotos(`${d}/${tot}`));
+      showToast(`Huellas indexadas en ${count} fotos`, '🖼️');
+    } catch {
+      showToast('Error al indexar huellas', '⚠️');
+    } finally {
+      setHashingPhotos(null);
+    }
+  };
+
   const handleBackfillTranslations = async () => {
     if (translatingAll) return;
     setTranslatingAll('...');
