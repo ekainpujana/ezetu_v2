@@ -45,32 +45,34 @@ export interface DuplicatePhotoCheck {
 
 export async function checkDuplicatePhoto(
   hash: string,
-  currentUserId?: string | null,
+  dhash?: string | null,
   currentAuthor?: string | null,
 ): Promise<DuplicatePhotoCheck> {
-  if (!hasSupabase || !hash) return { isDuplicate: false, sameUser: false };
+  if (!hasSupabase || (!hash && !dhash)) return { isDuplicate: false, sameUser: false };
   try {
-    const { data, error } = await supabase
-      .from('photos')
-      .select('id, author, user_id, spot:spots(name)')
-      .eq('file_hash', hash)
-      .limit(1)
-      .maybeSingle();
-
+    const { data, error } = await supabase.rpc('check_duplicate_photo', {
+      p_file_hash: hash || null,
+      p_dhash: dhash || null,
+    });
     if (error || !data) return { isDuplicate: false, sameUser: false };
+    const row = (Array.isArray(data) ? data[0] : data) as {
+      is_duplicate?: boolean;
+      same_user?: boolean;
+      author?: string | null;
+      spot_name?: string | null;
+    } | undefined;
+    if (!row?.is_duplicate) return { isDuplicate: false, sameUser: false };
 
-    const spotData = data.spot as { name?: string } | { name?: string }[] | null;
-    const spotName = Array.isArray(spotData) ? spotData[0]?.name : spotData?.name;
     const isSameUser = Boolean(
-      (currentUserId && data.user_id && currentUserId === data.user_id) ||
-      (currentAuthor && data.author && currentAuthor.trim().toLowerCase() === data.author.trim().toLowerCase()),
+      row.same_user ||
+      (currentAuthor && row.author && currentAuthor.trim().toLowerCase() === row.author.trim().toLowerCase()),
     );
 
     return {
       isDuplicate: true,
       sameUser: isSameUser,
-      author: data.author,
-      spotName: spotName ?? undefined,
+      author: row.author ?? undefined,
+      spotName: row.spot_name ?? undefined,
     };
   } catch {
     return { isDuplicate: false, sameUser: false };
