@@ -376,7 +376,7 @@ export function ShareTargetModal({ file, onClose }: { file: File; onClose: () =>
         lens: meta.lens ?? null,
         aperture: meta.aperture ?? null,
         shutter_speed: meta.shutter_speed ?? null,
-        iso: meta.iso ?? null,
+        iso: meta.iso ?? null, file_hash: photoHash ?? null, dhash: photoDhash ?? null,
       };
 
       if (hasSupabase) {
@@ -398,7 +398,7 @@ export function ShareTargetModal({ file, onClose }: { file: File; onClose: () =>
             lens: meta.lens ?? null,
             aperture: meta.aperture ?? null,
             shutter_speed: meta.shutter_speed ?? null,
-            iso: meta.iso ?? null,
+            iso: meta.iso ?? null, file_hash: photoHash ?? null, dhash: photoDhash ?? null,
           })
           .select('*')
           .single();
