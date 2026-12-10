@@ -267,33 +267,45 @@ export function AddPlaceModal({ onClose, onCreated, withPhoto = false }: { onClo
   const onFile = async (file: File) => {
     if (!file.type.startsWith('image/')) { setError(lang === 'EUS' ? 'Irudi-fitxategiak bakarrik' : lang === 'PT' ? 'Apenas ficheiros de imagem' : lang === 'ES' ? 'Solo archivos de imagen' : 'Only image files'); return; }
     setError(null);
+    setIsDuplicate(false);
+    setPhotoHash(null);
+    setPhotoDhash(null);
     setSelectedFile(file);
     const reader = new FileReader();
     reader.onload = () => setImageUrl(reader.result as string);
     reader.readAsDataURL(file);
     readExif(file);
 
+    setCheckingDup(true);
     try {
-      const hash = await computeFileHash(file);
-      setPhotoHash(hash);
+      const { fileHash, dhash } = await computePhotoFingerprints(file);
+      setPhotoHash(fileHash);
+      setPhotoDhash(dhash);
       const authorName = user?.name?.trim() || user?.email?.split('@')[0] || 'Explorador';
-      const dup = await checkDuplicatePhoto(hash, user?.id, authorName);
+      const dup = await checkDuplicatePhoto(fileHash, dhash, authorName);
       if (dup.isDuplicate) {
+        setIsDuplicate(true);
         if (dup.sameUser) {
           setError(
             lang === 'EUS'
               ? `Argazki hau lehendik argitaratu duzu${dup.spotName ? ` «${dup.spotName}» lekuan` : ''}.`
+              : lang === 'EN'
+              ? `You have already uploaded this photo${dup.spotName ? ` at “${dup.spotName}”` : ''}.`
               : `Ya has publicado esta misma foto anteriormente${dup.spotName ? ` en «${dup.spotName}»` : ''}.`
           );
         } else {
           setError(
             lang === 'EUS'
-              ? `Argazki hau @${dup.author} erabiltzaileak argitaratu du lehendik. Benetakotasuna zaintzeko, bakoitzak bere jatorrizko argazkiak igo behar ditu.`
-              : `Esta foto ya fue publicada en Ezetu por @${dup.author}. Para mantener la autenticidad, cada explorador debe subir sus propias capturas originales.`
+              ? `Argazki hau @${dup.author} erabiltzaileak argitaratu du lehendik. Bakoitzak bere argazkiak igo behar ditu.`
+              : lang === 'EN'
+              ? `This photo was already published on Ezetu by @${dup.author}. Please upload your own original shot.`
+              : `Esta foto ya fue publicada en Ezetu por @${dup.author}. Cada explorador debe subir sus propias capturas originales.`
           );
         }
       }
-    } catch { /* continuar si falla el cálculo */ }
+    } catch { /* continuar */ } finally {
+      setCheckingDup(false);
+    }
   };
 
   useEffect(() => {
