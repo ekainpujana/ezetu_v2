@@ -336,7 +336,7 @@ export function AddPlaceModal({ onClose, onCreated, withPhoto = false }: { onClo
 
         created = await insertSpotWithPhoto(
           selected, category, { ...ratings, overall: overallRating }, tip.trim() || null, authorName,
-          { imageUrl: finalUrl, width: w, height: h, author: authorName, fileHash: photoHash, exif: exifData ?? undefined },
+          { imageUrl: finalUrl, width: w, height: h, author: authorName, fileHash: photoHash, dhash: photoDhash, exif: exifData ?? undefined },
           lang,
         );
       } else {
