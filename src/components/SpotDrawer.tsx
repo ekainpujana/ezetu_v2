@@ -240,35 +240,9 @@ export function SpotDrawer({ spot, allSpots, onClose, onVisitedChange, onWishlis
     } finally { setSubmittingTip(false); }
   };
 
-  const saveRatings = async () => {
+  const handleOpenRate = () => {
     if (!isAuthenticated) { setAuthOpen(true); return; }
-    if (ratings.photogenic < 1 || ratings.tranquility < 1 || ratings.accessibility < 1 || overallRating < 1 || savingRatings) return;
-    setSavingRatings(true);
-    try {
-      await upsertRating(spot.id, ratings.photogenic, ratings.tranquility, ratings.accessibility, overallRating);
-      setSavedRatings({ ...ratings, overall: overallRating });
-      const weightedScore = Math.round(
-        computeWeightedVote(overallRating, ratings.photogenic, ratings.tranquility, ratings.accessibility) * 20,
-      );
-      saveUserReview({
-        spotId: spot.id,
-        spotName: localizedSpotName(spot, lang),
-        province: spot.province ?? getLocalizedCountry(spot, lang).name,
-        image: photos[0]?.image_url,
-        overall: overallRating,
-        photogenic: ratings.photogenic,
-        tranquility: ratings.tranquility,
-        accessibility: ratings.accessibility,
-        weightedScore,
-        date: new Date().toISOString(),
-      });
-      bumpSpotsRefresh();
-      showToast(lang === 'EUS' ? '✓ Balorazioa gorde da' : '✓ Valoración guardada', '⭐');
-    } catch {
-      showToast(lang === 'EUS' ? 'Errorea balorazioa gordetzean' : 'Error al guardar la valoración. Revisa tu sesión.', '⚠️');
-    } finally {
-      setSavingRatings(false);
-    }
+    setQuickRateOpen(true);
   };
 
   const nearbySpots = useMemo(() => pickNearbySpots(spot, allSpots), [spot, allSpots]);
