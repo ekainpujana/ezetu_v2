@@ -345,7 +345,7 @@ export function ShareTargetModal({ file, onClose }: { file: File; onClose: () =>
   }, [spots, query, worldResults, lang]);
 
   const handlePublishExisting = async () => {
-    if (!selectedSpot || !pledge) return;
+    if (!selectedSpot || !pledge || isDuplicate || checkingDup) return;
     setSubmitting(true);
     setError(null);
     try {
