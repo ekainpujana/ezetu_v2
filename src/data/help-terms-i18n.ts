@@ -94,11 +94,11 @@ const helpEUS: HelpContent = {
       faqs: [
         {
           q: 'Nola kalkulatzen da helmuga baten nota ofiziala Sailkapenetan?',
-          a: 'Helmuga ezagutzen eta puntuatzen duten erabiltzaileen benetako balorazioetatik abiatuta kalkulatzen da. Sistemak iritzi kopurua eta noten sendotasuna haztatzen ditu, sailkapenek komunitatearen adostasun bidezko eta fidagarria isla dezaten.',
+          a: 'Helmuga ezagutzen eta puntuatzen duten erabiltzaileen benetako balorazioetatik abiatuta kalkulatzen da, 100 puntuko eskalan. Sistemak balorazio orokorra kategoria bakoitzeko irizpide espezifikoekin konbinatzen du, eta iritzi kopurua zein noten sendotasuna haztatzen ditu, sailkapenek komunitatearen adostasun bidezko eta fidagarria isla dezaten.',
         },
         {
-          q: 'Zer esan nahi dute Fotogenia, Masifikazioa eta antzeko barrek?',
-          a: 'Bidaiari eta argazkilarientzat pentsatutako neurri praktikoak dira: begiratu batean erakusten dizute zer potentzial bisual duen leku batek, zenbat jende bildu ohi den bertan eta beste xehetasun batzuk, bertaratu aurretik zer espero jakin dezazun.',
+          q: 'Zer esan nahi dute Fotogenia, Lasaitasuna eta kontserbazioa, Benetakotasuna eta antzeko barrek?',
+          a: 'Kategoria bakoitzari (natura, herriak, hiriak eta ondarea) egokitutako neurgailu praktikoak dira: begiratu batean erakusten dizute zer potentzial bisual duen leku batek (Fotogenia), nolakoa den haren Lasaitasuna eta kontserbazioa, Benetakotasuna, Balio historikoa edo Giroa jendetzarik gabe, bertaratu aurretik zer espero jakin dezazun.',
         },
         {
           q: 'Nola funtzionatzen du galeriako "Joerak" algoritmoak?',
@@ -183,11 +183,11 @@ const helpES: HelpContent = {
       faqs: [
         {
           q: '¿Cómo se calcula la nota oficial de un destino en los Rankings?',
-          a: 'Se calcula a partir de las valoraciones reales de los usuarios que conocen y puntúan el destino. El sistema pondera el número de opiniones y la consistencia de las notas para que los rankings reflejen un consenso justo y fiable de la comunidad.',
+          a: 'Se calcula en una escala sobre 100 puntos a partir de las valoraciones reales de los usuarios que conocen y puntúan el destino. El sistema combina la valoración general con los criterios específicos de cada categoría y pondera el número de opiniones y la consistencia de las notas para que los rankings reflejen un consenso justo y fiable de la comunidad.',
         },
         {
-          q: '¿Qué significan las barritas de Fotogenia, Masificación, etc.?',
-          a: 'Son métricas prácticas pensadas para viajeros y fotógrafos: te muestran de un vistazo qué potencial visual ofrece un lugar (Fotogenia), cuánta gente suele concentrarse allí (Masificación) y otros aspectos clave de la experiencia para que sepas qué esperar antes de ir.',
+          q: '¿Qué significan las barritas de Fotogenia, Pureza y calma, Autenticidad, etc.?',
+          a: 'Son métricas prácticas adaptadas a cada categoría (naturaleza, pueblos, ciudades y patrimonio) pensadas para viajeros y fotógrafos: te muestran de un vistazo qué potencial visual ofrece un lugar (Fotogenia) junto a otros criterios clave como Pureza y calma, Autenticidad, Ambiente sin agobios o Valor histórico para que sepas qué esperar antes de ir.',
         },
         {
           q: '¿Cómo funciona el algoritmo de "Tendencias" en la galería?',
@@ -272,11 +272,11 @@ const helpEN: HelpContent = {
       faqs: [
         {
           q: 'How is the official score of a destination calculated in the Rankings?',
-          a: 'It is calculated from the real ratings of users who know and score the destination. The system weighs the number of opinions and the consistency of the scores so that the rankings reflect a fair and reliable consensus of the community.',
+          a: 'It is calculated on a 100-point scale (/ 100) from the real ratings of users who know and score the destination. The system combines the overall rating with each category\'s specific criteria and weighs the number of opinions and score consistency so that rankings reflect a fair and reliable community consensus.',
         },
         {
-          q: 'What do the Photogenic, Crowding and similar bars mean?',
-          a: 'They are practical metrics designed for travelers and photographers: they show you at a glance the visual potential of a place (Photogenic), how many people typically gather there (Crowding) and other key aspects of the experience so you know what to expect before you go.',
+          q: 'What do the Photogenic, Purity & Calm, Authenticity and similar bars mean?',
+          a: 'They are practical metrics tailored to each category (nature, villages, cities, and heritage) for travelers and photographers: they show you at a glance the visual potential of a place (Photogenic) alongside key aspects like Purity & Calm, Authenticity, Uncrowded atmosphere, or Historical value so you know what to expect before you go.',
         },
         {
           q: 'How does the "Trending" algorithm work in the gallery?',
@@ -361,11 +361,11 @@ const helpFR: HelpContent = {
       faqs: [
         {
           q: 'Comment est calculée la note officielle d\'une destination dans les Classements ?',
-          a: 'Elle est calculée à partir des évaluations réelles des utilisateurs qui connaissent et notent la destination. Le système pondère le nombre d\'avis et la cohérence des notes pour que les classements reflètent un consensus juste et fiable de la communauté.',
+          a: 'Elle est calculée sur une échelle sur 100 points (/ 100) à partir des évaluations réelles des utilisateurs qui connaissent et notent la destination. Le système combine la note globale avec les critères propres à chaque catégorie et pondère le nombre d\'avis ainsi que la cohérence des notes afin que les classements reflètent un consensus juste et fiable.',
         },
         {
-          q: 'Que signifient les barres de Photogénie, Affluence, etc. ?',
-          a: 'Ce sont des métriques pratiques conçues pour les voyageurs et les photographes : elles vous montrent d\'un coup d\'œil le potentiel visuel d\'un lieu (Photogénie), le nombre de personnes qui s\'y concentrent habituellement (Affluence) et d\'autres aspects clés de l\'expérience afin que vous sachiez à quoi vous attendre avant d\'y aller.',
+          q: 'Que signifient les barres de Photogénie, Pureté & Calme, Authenticité, etc. ?',
+          a: 'Ce sont des métriques pratiques adaptées à chaque catégorie (nature, villages, villes et patrimoine) pour les voyageurs et photographes : elles vous montrent d\'un coup d\'œil le potentiel visuel d\'un lieu (Photogénie) ainsi que d\'autres aspects clés comme Pureté & Calme, Authenticité, Ambiance sans foule ou Valeur historique afin que vous sachiez à quoi vous attendre avant d\'y aller.',
         },
         {
           q: 'Comment fonctionne l\'algorithme « Tendances » dans la galerie ?',
@@ -450,11 +450,11 @@ const helpIT: HelpContent = {
       faqs: [
         {
           q: 'Come viene calcolato il punteggio ufficiale di una destinazione nelle Classifiche?',
-          a: 'Viene calcolato dalle valutazioni reali degli utenti che conoscono e votano la destinazione. Il sistema pondera il numero di opinioni e la coerenza dei punteggi affinché le classifiche riflettano un consenso equo e affidabile della community.',
+          a: 'Viene calcolato su una scala fino a 100 punti (/ 100) dalle valutazioni reali degli utenti che conoscono e votano la destinazione. Il sistema combina la valutazione complessiva con i criteri specifici di ciascuna categoria e pondera il numero di opinioni e la coerenza dei punteggi affinché le classifiche riflettano un consenso equo e affidabile.',
         },
         {
-          q: 'Cosa significano le barre di Fotogenia, Affollamento, ecc.?',
-          a: 'Sono metriche pratiche pensate per viaggiatori e fotografi: ti mostrano a colpo d\'occhio il potenziale visivo di un luogo (Fotogenia), quante persone di solito si concentrano lì (Affollamento) e altri aspetti chiave dell\'esperienza per sapere cosa aspettarti prima di andare.',
+          q: 'Cosa significano le barre di Fotogenia, Purezza e Calma, Autenticità, ecc.?',
+          a: 'Sono metriche pratiche pensate per ciascuna categoria (natura, borghi, città e patrimonio): ti mostrano a colpo d\'occhio il potenziale visivo di un luogo (Fotogenia) insieme ad altri criteri chiave come Purezza e Calma, Autenticità, Atmosfera senza folla o Valore storico per sapere cosa aspettarti prima di andare.',
         },
         {
           q: 'Come funziona l\'algoritmo "Tendenze" nella galleria?',
@@ -499,7 +499,7 @@ const helpDE: HelpContent = {
         },
         {
           q: 'Sind Fotos erlaubt, die mit dem Handy aufgenommen wurden?',
-          a: 'Ja, natürlich. Bei Ezetu schätzen wir den Blick, das Licht und die Authentizität des Moments, nicht den Preis der Kamera. Sowel Fotos mit professionellen Kameras als auch mit Smartphones sind willkommen, solange sie gute Qualität und Schärfe aufweisen.',
+          a: 'Ja, natürlich. Bei Ezetu schätzen wir den Blick, das Licht und die Authentizität des Moments, nicht den Preis der Kamera. Sowohl Fotos mit professionellen Kameras als auch mit Smartphones sind willkommen, solange sie gute Qualität und Schärfe aufweisen.',
         },
         {
           q: 'Ist das Bearbeiten von Fotos erlaubt (Lightroom, Photoshop)?',
@@ -539,11 +539,11 @@ const helpDE: HelpContent = {
       faqs: [
         {
           q: 'Wie wird die offizielle Bewertung eines Reiseziels in den Rankings berechnet?',
-          a: 'Sie wird aus den echten Bewertungen von Nutzern berechnet, die das Reiseziel kennen und bewerten. Das System gewichtet die Anzahl der Meinungen und die Konsistenz der Noten, damit die Rankings einen fairen und zuverlässigen Konsens der Community widerspiegeln.',
+          a: 'Sie wird auf einer 100-Punkte-Skala (/ 100) aus den echten Bewertungen von Nutzern berechnet, die das Reiseziel kennen und bewerten. Das System kombiniert die Gesamtbewertung mit den spezifischen Kriterien jeder Kategorie und gewichtet die Anzahl der Meinungen sowie die Konsistenz der Noten für einen fairen und verlässlichen Konsens.',
         },
         {
-          q: 'Was bedeuten die Balken für Fotogenität, Überfüllung usw.?',
-          a: 'Dies sind praktische Metriken, die für Reisende und Fotografen entwickelt wurden: Sie zeigen Ihnen auf einen Blick das visuelle Potenzial eines Ortes (Fotogenität), wie viele Menschen sich dort üblicherweise aufhalten (Überfüllung) und weitere Schlüsselaspekte der Erfahrung, damit Sie wissen, was Sie erwartet, bevor Sie hingehen.',
+          q: 'Was bedeuten die Balken für Fotogenität, Naturbelassenheit & Ruhe, Authentizität usw.?',
+          a: 'Dies sind praktische, auf jede Kategorie (Natur, Dörfer, Städte und Kulturerbe) zugeschnittene Metriken: Sie zeigen Ihnen auf einen Blick das visuelle Potenzial eines Ortes (Fotogenität) sowie weitere Schlüsselaspekte wie Naturbelassenheit & Ruhe, Authentizität, Atmosphäre ohne Gedränge oder Historischer Wert, damit Sie wissen, was Sie vor Ort erwartet.',
         },
         {
           q: 'Wie funktioniert der „Trends“-Algorithmus in der Galerie?',
@@ -570,7 +570,7 @@ const helpDE: HelpContent = {
       ],
     },
   ],
- contactText: 'Sie finden nicht, was Sie suchen? Unser Team ist hier, um Ihnen bei technischen Fragen, Vorschlägen oder Problemen zu helfen.',
+  contactText: 'Sie finden nicht, was Sie suchen? Unser Team ist hier, um Ihnen bei technischen Fragen, Vorschlägen oder Problemen zu helfen.',
   contactButton: 'Kontakt: info@ezetu.com',
 };
 
@@ -628,11 +628,11 @@ const helpPT: HelpContent = {
       faqs: [
         {
           q: 'Como é calculada a nota oficial de um destino nos Rankings?',
-          a: 'É calculada a partir das avaliações reais dos utilizadores que conhecem e pontuam o destino. O sistema pondera o número de opiniões e a consistência das notas para que os rankings reflitam um consenso justo e fiável da comunidade.',
+          a: 'É calculada numa escala de 100 pontos (/ 100) a partir das avaliações reais dos utilizadores que conhecem e pontuam o destino. O sistema combina a avaliação geral com os critérios específicos de cada categoria e pondera o número de opiniões e a consistência das notas para que os rankings reflitam um consenso justo e fiável.',
         },
         {
-          q: 'O que significam as barras de Fotogenia, Sobrelotação, etc.?',
-          a: 'São métricas práticas pensadas para viajantes e fotógrafos: mostram-te num instante que potencial visual oferece um local (Fotogenia), quanta gente costuma concentrar-se lá (Sobrelotação) e outros aspetos-chave da experiência para que saibas o que esperar antes de ir.',
+          q: 'O que significam as barras de Fotogenia, Pureza e Calma, Autenticidade, etc.?',
+          a: 'São métricas práticas adaptadas a cada categoria (natureza, aldeias, cidades e património) pensadas para viajantes e fotógrafos: mostram-te num instante que potencial visual oferece um local (Fotogenia) junto de outros aspetos-chave como Pureza e Calma, Autenticidade, Ambiente sem multidões ou Valor histórico para que saibas o que esperar antes de ir.',
         },
         {
           q: 'Como funciona o algoritmo de "Tendências" na galeria?',
@@ -715,6 +715,14 @@ const termsEUS: TermsContent = {
           text: 'Ez diegu inoiz zure datu pertsonalik saltzen hirugarrenei.',
         },
         {
+          title: 'Metadatuak eta kokapena',
+          text: 'Argazki bat igotzean, irudia zure nabigatzailean bertan prozesatu eta optimizatzen da, jatorrizko fitxategiko GPS metadatu pribatuak automatikoki ezabatuz. Argazkiak zuk aukeratutako helmuga publikora soilik lotzen dira (eta, existitzen badira, kameraren datu teknikoetara), datu pertsonal sentikorrik ez erakusteko.',
+        },
+        {
+          title: 'Cookieak eta biltegiratze teknikoa',
+          text: 'Ezetuk ez du publizitate-cookierik edo hirugarrenen jarraitzaile komertzialik erabiltzen. Zure saioa, hizkuntza eta itxura-hobespenak gordetzeko funtsezko biltegiratze teknikoa baino ez dugu erabiltzen.',
+        },
+        {
           title: 'Zure eskubideak',
           text: 'Edonoiz balia ditzakezu eskubideak info@ezetu.com helbidera idatziz.',
         },
@@ -775,7 +783,11 @@ const termsES: TermsContent = {
         },
         {
           title: 'Metadatos y ubicación',
-          text: 'Las fotografías se vinculan únicamente a los destinos o puntos geográficos públicos que tú elijas asociar; protegemos tu privacidad evitando exponer datos personales sensibles innecesarios.',
+          text: 'Al subir una fotografía, el archivo se procesa y optimiza en tu propio navegador, eliminando automáticamente los metadatos GPS privados de la imagen original. Las fotografías se vinculan únicamente a los destinos públicos que tú elijas asociar (y, si existen, a datos técnicos de cámara/exposición), protegiendo tu privacidad.',
+        },
+        {
+          title: 'Cookies y almacenamiento técnico',
+          text: 'Ezetu no utiliza cookies publicitarias ni rastreadores comerciales de terceros. Únicamente empleamos almacenamiento técnico esencial del navegador para mantener tu sesión activa, tu idioma y tus preferencias visuales.',
         },
         {
           title: 'Tus derechos',
@@ -838,7 +850,11 @@ const termsEN: TermsContent = {
         },
         {
           title: 'Metadata and location',
-          text: 'Photographs are linked only to the public destinations or geographic points you choose to associate; we protect your privacy by avoiding the exposure of unnecessary sensitive personal data.',
+          text: 'When you upload a photograph, the image is processed and optimized in your browser, automatically stripping private GPS metadata from the original file. Photos are linked solely to the public destinations you choose to associate (and, if available, camera/exposure technical specs), protecting your privacy.',
+        },
+        {
+          title: 'Cookies and technical storage',
+          text: 'Ezetu does not use advertising cookies or third-party commercial trackers. We only use essential technical browser storage to keep your session active, your language and your visual preferences.',
         },
         {
           title: 'Your rights',
@@ -901,7 +917,11 @@ const termsFR: TermsContent = {
         },
         {
           title: 'Métadonnées et localisation',
-          text: 'Les photographies sont liées uniquement aux destinations ou points géographiques publics que vous choisissez d\'associer ; nous protégeons votre confidentialité en évitant l\'exposition de données personnelles sensibles inutiles.',
+          text: 'Lors du téléversement d\'une photographie, l\'image est traitée et optimisée directement dans votre navigateur, ce qui supprime automatiquement les métadonnées GPS privées du fichier d\'origine. Les photos sont liées uniquement aux destinations publiques que vous choisissez d\'associer (et, si disponibles, aux données techniques de l\'appareil), afin de protéger votre vie privée.',
+        },
+        {
+          title: 'Cookies et stockage technique',
+          text: 'Ezetu n\'utilise ni cookies publicitaires ni traceurs commerciaux tiers. Nous utilisons uniquement le stockage technique essentiel du navigateur pour maintenir votre session active, votre langue et vos préférences d\'affichage.',
         },
         {
           title: 'Vos droits',
@@ -964,7 +984,11 @@ const termsIT: TermsContent = {
         },
         {
           title: 'Metadati e posizione',
-          text: 'Le fotografie sono collegate unicamente alle destinazioni o ai punti geografici pubblici che scegli di associare; proteggiamo la tua privacy evitando l\'esposizione di dati personali sensibili non necessari.',
+          text: 'Quando carichi una fotografia, l\'immagine viene elaborata e ottimizzata nel tuo browser, rimuovendo automaticamente i metadati GPS privati dal file originale. Le foto sono collegate unicamente alle destinazioni pubbliche che scegli di associare (e, se presenti, ai dati tecnici della fotocamera), tutelando la tua privacy.',
+        },
+        {
+          title: 'Cookie e archiviazione tecnica',
+          text: 'Ezetu non utilizza cookie pubblicitari né traccianti commerciali di terze parti. Utilizziamo esclusivamente l\'archiviazione tecnica essenziale del browser per mantenere attiva la sessione, la lingua e le preferenze visive.',
         },
         {
           title: 'I tuoi diritti',
@@ -1027,7 +1051,11 @@ const termsDE: TermsContent = {
         },
         {
           title: 'Metadaten und Standort',
-          text: 'Fotografien werden nur mit den öffentlichen Reisezielen oder geografischen Punkten verknüpft, die Sie zuordnen möchten; wir schützen Ihre Privatsphäre, indem wir die Offenlegung unnötiger sensibler personenbezogener Daten vermeiden.',
+          text: 'Beim Hochladen eines Fotos wird das Bild direkt in Ihrem Browser verarbeitet und optimiert, wobei private GPS-Metadaten automatisch aus der Originaldatei entfernt werden. Fotos werden ausschließlich mit den von Ihnen gewählten öffentlichen Orten verknüpft (sowie gegebenenfalls mit technischen Kamera-/Belichtungsdaten), um Ihre Privatsphäre zu schützen.',
+        },
+        {
+          title: 'Cookies und technische Speicherung',
+          text: 'Ezetu verwendet keine Werbe-Cookies und keine kommerziellen Tracker von Drittanbietern. Wir nutzen ausschließlich die technisch notwendige Speicherung Ihres Browsers, um Ihre Sitzung, Sprache und Darstellungseinstellungen beizubehalten.',
         },
         {
           title: 'Ihre Rechte',
@@ -1036,7 +1064,7 @@ const termsDE: TermsContent = {
       ],
     },
   ],
- contactText: 'Anfragen zu diesen Bedingungen oder zur Verarbeitung Ihrer Daten können an unser Team gerichtet werden.',
+  contactText: 'Anfragen zu diesen Bedingungen oder zur Verarbeitung Ihrer Daten können an unser Team gerichtet werden.',
 };
 
 const termsPT: TermsContent = {
@@ -1090,7 +1118,11 @@ const termsPT: TermsContent = {
         },
         {
           title: 'Metadados e localização',
-          text: 'As fotografias são associadas apenas aos destinos ou pontos geográficos públicos que escolheres ligar; protegemos a tua privacidade evitando expor dados pessoais sensíveis desnecessários.',
+          text: 'Ao carregar uma fotografia, a imagem é processada e otimizada no teu próprio navegador, removendo automaticamente os metadados GPS privados do ficheiro original. As fotografias são associadas apenas aos destinos públicos que escolheres ligar (e, se existirem, a dados técnicos de câmara/exposição), protegendo a tua privacidade.',
+        },
+        {
+          title: 'Cookies e armazenamento técnico',
+          text: 'O Ezetu não utiliza cookies publicitários nem rastreadores comerciais de terceiros. Utilizamos apenas armazenamento técnico essencial do navegador para manter a tua sessão ativa, o idioma e as tuas preferências visuais.',
         },
         {
           title: 'Os teus direitos',
