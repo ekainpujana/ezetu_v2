@@ -123,7 +123,11 @@ export function AddPlaceModal({ onClose, onCreated, withPhoto = false }: { onClo
   const [hoverOverall, setHoverOverall] = useState(0);
   const [tip, setTip] = useState('');
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
-const [imageUrl, setImageUrl] = useState('');
+  const [imageUrl, setImageUrl] = useState('');
+  const [photoHash, setPhotoHash] = useState<string | null>(null);
+  const [photoDhash, setPhotoDhash] = useState<string | null>(null);
+  const [isDuplicate, setIsDuplicate] = useState(false);
+  const [checkingDup, setCheckingDup] = useState(false);
   useEffect(() => {
   if (!sharedPhotoFile || !withPhoto) return;
   onFile(sharedPhotoFile);
