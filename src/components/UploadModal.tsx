@@ -3,10 +3,10 @@ import { X, Search, Camera, Upload, MapPin, Check, MapPinPlus, LifeBuoy, Navigat
 import { useApp } from '@/lib/app-context';
 import {
   useSpots, reverseGeocodePlace, searchPlacesWorldwide, findDuplicateSpot,
-  computeFileHash, checkDuplicatePhoto,
+  checkDuplicatePhoto,
   deviceId, type AutocompletePlace, type SpotWithRelations,
 } from '@/lib/data';
-import { compressAndUploadPhoto } from '@/lib/image-upload';
+import { compressAndUploadPhoto, computePhotoFingerprints } from '@/lib/image-upload';
 import { extractPhotoMeta, type ExtractedPhotoMeta } from '@/lib/share-target';
 import { getDistanceKm, spotProvinceLabel } from '@/lib/geo';
 import { supabase, hasSupabase } from '@/lib/supabase';
