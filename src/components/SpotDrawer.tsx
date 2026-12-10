@@ -281,6 +281,24 @@ export function SpotDrawer({ spot, allSpots, onClose, onVisitedChange, onWishlis
   const communityTranquility = spotAvgs.tranquility_avg ?? spot.bayesian_rating;
   const communityAccessibility = spotAvgs.accessibility_avg ?? spot.bayesian_rating;
 
+  const myRev = userReviews[spot.id];
+  const myPhotogenic = myRev?.photogenic ?? savedRatings?.photogenic ?? 0;
+  const myTranquility = myRev?.tranquility ?? savedRatings?.tranquility ?? 0;
+  const myAccessibility = myRev?.accessibility ?? savedRatings?.accessibility ?? 0;
+  const myOverall = myRev?.overall ?? savedRatings?.overall ?? 0;
+  const hasMyRating = Boolean(myRev) || savedRatings !== null;
+  const effectiveOverall = myOverall > 0 ? myOverall : Math.round((myPhotogenic + myTranquility + myAccessibility) / 3);
+  const myScore100 = hasMyRating && effectiveOverall > 0
+    ? (myRev?.weightedScore ?? Math.round(
+        computeWeightedVote(
+          effectiveOverall,
+          myPhotogenic || effectiveOverall,
+          myTranquility || effectiveOverall,
+          myAccessibility || effectiveOverall,
+        ) * 20,
+      ))
+    : null;
+
   const close = () => {
     if (inline) { onClose(); return; }
     setOpen(false);
