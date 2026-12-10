@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { supabase, hasSupabase, getDeviceId } from './supabase';
+import { computePhotoFingerprints } from './image-upload';
 import { canonicalProvince, getDistanceMeters } from './geo';
 import { getSeedSpots, getSeedPhotos, getSeedHeroPhoto, SEED_SPOTS_BY_ID, SEED_PHOTOS } from './seed-data';
 import type { Photo, Spot, Tip, RatingRow, WishlistRow, Visit, Category, PhotoAward, AwardPeriod, AwardRank, ReportReason, TipReportReason } from './types';
