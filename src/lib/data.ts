@@ -941,7 +941,7 @@ export async function insertSpotWithPhoto(
   ratings: { photogenic: number; tranquility: number; accessibility: number; overall?: number },
   tip: string | null,
   tipAuthor: string,
-  photoData: { imageUrl: string; width: number; height: number; author: string; fileHash?: string | null; exif?: { camera_model?: string | null; lens?: string | null; aperture?: string | null; shutter_speed?: string | null; iso?: number | null } },
+  photoData: { imageUrl: string; width: number; height: number; author: string; fileHash?: string | null; dhash?: string | null; exif?: { camera_model?: string | null; lens?: string | null; aperture?: string | null; shutter_speed?: string | null; iso?: number | null } },
   activeLang?: string,
 ): Promise<SpotWithRelations | null> {
   if (!hasSupabase) throw new Error('Supabase is not configured');
