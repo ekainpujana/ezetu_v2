@@ -715,7 +715,7 @@ export function AddPlaceModal({ onClose, onCreated, withPhoto = false }: { onClo
                 </button>
                 <button
                   onClick={() => setStep(4)}
-                  disabled={!imageUrl || !pledge}
+                  disabled={!imageUrl || !pledge || isDuplicate || checkingDup}
                   className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-forest-600 text-white font-600 text-sm disabled:opacity-40 hover:bg-forest-700 transition-colors"
                 >
                   {t('next')} <ArrowRight className="w-4 h-4" />
