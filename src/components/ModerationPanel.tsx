@@ -67,6 +67,7 @@ export function ModerationPanel() {
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [translatingAll, setTranslatingAll] = useState<string | null>(null);
+  const [hashingPhotos, setHashingPhotos] = useState<string | null>(null);
 
   const [customOpen, setCustomOpen] = useState(false);
   const [customDetecting, setCustomDetecting] = useState(false);
