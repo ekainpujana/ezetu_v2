@@ -788,7 +788,7 @@ export function UploadModal({ onClose, onUploaded }: { onClose: () => void; onUp
               <button
                 type="button"
                 onClick={submit}
-                disabled={!selected || !selectedFile || !pledge || submitting}
+                disabled={!selected || !selectedFile || !pledge || submitting || isDuplicate || checkingDup}
                 className="flex-1 py-2.5 rounded-xl bg-terracotta-500 text-white font-600 text-sm disabled:opacity-40 hover:bg-terracotta-600 transition-colors"
               >
                 {submitting ? '...' : t('save')}
