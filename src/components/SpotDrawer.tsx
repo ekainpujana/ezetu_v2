@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Star, X, ShieldAlert, Send, MessageSquare, ArrowLeft, Flag, Trash2, LifeBuoy } from 'lucide-react';
+import { Star, X, ShieldAlert, Send, MessageSquare, ArrowLeft, Flag, Trash2, LifeBuoy, Edit3 } from 'lucide-react';
 import { ConqueredIcon } from './ConqueredBadge';
 import { WishlistIcon } from './WishlistBadge';
 import type { Spot, Photo, Tip, Category } from '@/lib/types';
