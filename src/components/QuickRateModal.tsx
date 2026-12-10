@@ -13,13 +13,14 @@ import { CategoryIcon } from './CategoryIcon';
 interface QuickRateModalProps {
   spot: Spot;
   onClose: () => void;
+  startEditing?: boolean;
 }
 
-export function QuickRateModal({ spot, onClose }: QuickRateModalProps) {
+export function QuickRateModal({ spot, onClose, startEditing = false }: QuickRateModalProps) {
   const { lang, t, userReviews, saveUserReview, showToast, bumpSpotsRefresh } = useApp();
   const existingReview = userReviews[spot.id];
 
-  const [isEditing, setIsEditing] = useState(!existingReview);
+  const [isEditing, setIsEditing] = useState(startEditing || !existingReview);
   const [overall, setOverall] = useState<number>(existingReview?.overall ?? 0);
   const [hoverOverall, setHoverOverall] = useState<number>(0);
   const [subRatings, setSubRatings] = useState({
