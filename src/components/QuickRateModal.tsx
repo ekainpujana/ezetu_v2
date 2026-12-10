@@ -299,6 +299,7 @@ export function QuickRateModal({ spot, onClose, startEditing = false }: QuickRat
           </div>
         )}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
