@@ -528,7 +528,7 @@ export function ShareTargetModal({ file, onClose }: { file: File; onClose: () =>
 
                 <button
                   type="button"
-                  disabled={!pledge || submitting}
+                  disabled={!pledge || submitting || isDuplicate || checkingDup}
                   onClick={handlePublishExisting}
                   className="w-full py-3 rounded-xl bg-terracotta-500 hover:bg-terracotta-600 disabled:opacity-40 text-white font-700 text-sm shadow-soft transition-colors"
                 >
