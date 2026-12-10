@@ -356,25 +356,32 @@ export function UploadModal({ onClose, onUploaded }: { onClose: () => void; onUp
       return;
     }
     setError(null);
+    setIsDuplicate(false);
+    setPhotoHash(null);
+    setPhotoDhash(null);
     if (previewUrl) URL.revokeObjectURL(previewUrl);
     setSelectedFile(file);
     setPreviewUrl(URL.createObjectURL(file));
     extractPhotoMeta(file).then(setMeta).catch(() => setMeta({}));
 
-    // Comprobación anti-duplicados por huella digital
+    setCheckingDup(true);
     try {
-      const hash = await computeFileHash(file);
-      setPhotoHash(hash);
+      const { fileHash, dhash } = await computePhotoFingerprints(file);
+      setPhotoHash(fileHash);
+      setPhotoDhash(dhash);
       const authorName = user?.name?.trim() || user?.email?.split('@')[0] || 'Viajero';
-      const dup = await checkDuplicatePhoto(hash, user?.id, authorName);
+      const dup = await checkDuplicatePhoto(fileHash, dhash, authorName);
       if (dup.isDuplicate) {
+        setIsDuplicate(true);
         if (dup.sameUser) {
           setError(ui.dupSameUser(dup.spotName ?? ''));
         } else {
           setError(ui.dupOtherUser(dup.author ?? 'otro usuario'));
         }
       }
-    } catch { /* si falla la lectura del hash, continúa normalmente */ }
+    } catch { /* si falla el cálculo, continúa */ } finally {
+      setCheckingDup(false);
+    }
   };
 
   const clearSelectedFile = () => {
@@ -383,11 +390,15 @@ export function UploadModal({ onClose, onUploaded }: { onClose: () => void; onUp
     setPreviewUrl('');
     setMeta({});
     setPhotoHash(null);
+    setPhotoDhash(null);
+    setIsDuplicate(false);
+    setCheckingDup(false);
     setError(null);
     setReversePlace(null);
   };
 
   const proceedToCreateNew = (place: AutocompletePlace) => {
+    if (isDuplicate || checkingDup) return;
     setSharedPhotoFile(selectedFile);
     setPrefilledPlace(place);
     setPrefilledPlaceQuery(null);
