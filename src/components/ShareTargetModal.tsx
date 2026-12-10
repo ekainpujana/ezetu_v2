@@ -4,9 +4,10 @@ import { X, Search, MapPin, MapPinPlus, Sparkles, Camera, Check, Navigation, Arr
 import { useApp } from '@/lib/app-context';
 import {
   useSpots, reverseGeocodePlace, searchPlacesWorldwide, findDuplicateSpot,
+  checkDuplicatePhoto,
   deviceId, type AutocompletePlace, type SpotWithRelations,
 } from '@/lib/data';
-import { compressAndUploadPhoto } from '@/lib/image-upload';
+import { compressAndUploadPhoto, computePhotoFingerprints } from '@/lib/image-upload';
 import { extractPhotoMeta, type ExtractedPhotoMeta } from '@/lib/share-target';
 import { getDistanceKm, spotProvinceLabel } from '@/lib/geo';
 import { localizedSpotName, getLocalizedCountry } from '@/lib/utils';
