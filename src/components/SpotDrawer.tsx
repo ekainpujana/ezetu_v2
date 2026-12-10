@@ -160,12 +160,9 @@ export function SpotDrawer({ spot, allSpots, onClose, onVisitedChange, onWishlis
   const isFresh = !spot.created_at || (Date.now() - Date.parse(spot.created_at)) < 24 * 60 * 60 * 1000;
   const [photos, setPhotos] = useState<Photo[]>([]);
   const [tips, setTips] = useState<Tip[]>([]);
-  const [tipText, setTipText] = useState('');
-  const [ratings, setRatings] = useState({ photogenic: 0, tranquility: 0, accessibility: 0 });
-  const [overallRating, setOverallRating] = useState(0);
-  const [hoverOverall, setHoverOverall] = useState(0);
+ const [tipText, setTipText] = useState('');
   const [savedRatings, setSavedRatings] = useState<{ photogenic: number; tranquility: number; accessibility: number; overall: number } | null>(null);
-  const [savingRatings, setSavingRatings] = useState(false);
+  const [quickRateOpen, setQuickRateOpen] = useState(false);
   const [submittingTip, setSubmittingTip] = useState(false);
   const [open, setOpen] = useState(false);
   const [reportTipId, setReportTipId] = useState<string | null>(null);
@@ -184,12 +181,8 @@ export function SpotDrawer({ spot, allSpots, onClose, onVisitedChange, onWishlis
         setTips(ts);
         if (r) {
           const ov = r.overall ?? 0;
-          setRatings({ photogenic: r.photogenic, tranquility: r.tranquility, accessibility: r.accessibility });
-          setOverallRating(ov);
           setSavedRatings({ photogenic: r.photogenic, tranquility: r.tranquility, accessibility: r.accessibility, overall: ov });
         } else {
-          setRatings({ photogenic: 0, tranquility: 0, accessibility: 0 });
-          setOverallRating(0);
           setSavedRatings(null);
         }
       } catch { /* supabase not configured or error — leave empty */ }
