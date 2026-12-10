@@ -419,7 +419,7 @@ export function ShareTargetModal({ file, onClose }: { file: File; onClose: () =>
     }
   };
 
-  const proceedToCreateNew = (place: AutocompletePlace) => {
+  const proceedToCreateNew = (place: AutocompletePlace) => { if (isDuplicate || checkingDup) return;
     setSharedPhotoFile(file);
     setPrefilledPlace(place);
     setPrefilledPlaceQuery(null);
