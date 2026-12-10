@@ -204,14 +204,43 @@ export function ShareTargetModal({ file, onClose }: { file: File; onClose: () =>
   const [submitting, setSubmitting] = useState(false);
   const [done, setDone] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [photoHash, setPhotoHash] = useState<string | null>(null);
+  const [photoDhash, setPhotoDhash] = useState<string | null>(null);
+  const [isDuplicate, setIsDuplicate] = useState(false);
+  const [checkingDup, setCheckingDup] = useState(false);
   const [contactOpen, setContactOpen] = useState(false);
 
   useEffect(() => {
     const url = URL.createObjectURL(file);
     setPreviewUrl(url);
+    setIsDuplicate(false);
+    setError(null);
     extractPhotoMeta(file).then(setMeta);
-    return () => URL.revokeObjectURL(url);
-  }, [file]);
+    let alive = true;
+    setCheckingDup(true);
+    computePhotoFingerprints(file)
+      .then(async ({ fileHash, dhash }) => {
+        if (!alive) return;
+        setPhotoHash(fileHash);
+        setPhotoDhash(dhash);
+        const authorName = user?.name?.trim() || user?.email?.split('@')[0] || 'Viajero';
+        const dup = await checkDuplicatePhoto(fileHash, dhash, authorName);
+        if (!alive) return;
+        if (dup.isDuplicate) {
+          setIsDuplicate(true);
+          setError(
+            dup.sameUser
+              ? (lang === 'EUS' ? 'Argazki hau lehendik argitaratu duzu.' : 'Ya has publicado esta misma foto anteriormente.')
+              : (lang === 'EUS'
+                ? `Argazki hau @${dup.author ?? ''} erabiltzaileak argitaratu du lehendik.`
+                : `Esta foto ya fue publicada en Ezetu por @${dup.author ?? 'otro usuario'}.`),
+          );
+        }
+      })
+      .catch(() => {})
+      .finally(() => { if (alive) setCheckingDup(false); });
+    return () => { alive = false; URL.revokeObjectURL(url); };
+  }, [file, user?.name, user?.email, lang]);
 
   const nearbySpots = useMemo(() => {
     if (meta.lat === undefined || meta.lng === undefined) return [];
