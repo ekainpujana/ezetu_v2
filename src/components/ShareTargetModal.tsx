@@ -487,7 +487,7 @@ export function ShareTargetModal({ file, onClose }: { file: File; onClose: () =>
               </div>
             )}
 
-            {selectedSpot ? (
+            {isDuplicate && error && <p className="text-xs font-600 text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/50 rounded-xl p-3">{error}</p>} + {selectedSpot ? (
               <div className="space-y-4">
                 <div className="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-forest-50 dark:bg-slate2-850 border border-forest-200 dark:border-slate2-700">
                   <div className="flex items-center gap-2.5 min-w-0">
