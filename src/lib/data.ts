@@ -2132,6 +2132,42 @@ export async function backfillMissingSpotTranslations(
   return updatedCount;
 }
 
+export async function backfillExistingPhotoHashes(
+  onProgress?: (done: number, total: number) => void,
+): Promise<number> {
+  if (!hasSupabase) return 0;
+  const { data, error } = await supabase
+    .from('photos')
+    .select('id, image_url')
+    .or('dhash.is.null,file_hash.is.null')
+    .limit(500);
+  if (error) throw error;
+  const rows = (data ?? []) as { id: string; image_url: string }[];
+  let updated = 0;
+
+  for (let i = 0; i < rows.length; i++) {
+    const row = rows[i];
+    onProgress?.(i + 1, rows.length);
+    if (!row.image_url) continue;
+    try {
+      const res = await fetch(row.image_url);
+      if (!res.ok) continue;
+      const blob = await res.blob();
+      const file = new File([blob], 'photo.jpg', { type: blob.type || 'image/jpeg' });
+      const { fileHash, dhash } = await computePhotoFingerprints(file);
+      const { error: rpcErr } = await supabase.rpc('set_photo_hashes_admin', {
+        p_photo_id: row.id,
+        p_file_hash: fileHash,
+        p_dhash: dhash || null,
+      });
+      if (!rpcErr) updated++;
+    } catch {
+      /* si alguna imagen externa bloquea CORS, sigue con la siguiente */
+    }
+  }
+  return updated;
+}
+
 export function computeStats(visits: Visit[], spotsById: Map<string, Spot>): Stats {
   let cities = 0, villages = 0, nature = 0;
   const countries = new Set<string>();
