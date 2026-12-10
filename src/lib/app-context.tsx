@@ -226,7 +226,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
     return saved ?? 'auto';
   });
   const [theme, setTheme] = useState<ResolvedTheme>(() => resolveTheme(localStorage.getItem(THEME_KEY) as ThemeMode | null ?? 'auto'));
-  const [lang, setLangState] = useState<LangCode>(() => (localStorage.getItem(LANG_KEY) as LangCode) ?? 'ES');
+  const [lang, setLangState] = useState<LangCode>(resolveInitialLang);
+
+  useEffect(() => {
+    const seg = window.location.pathname.replace(/^\/+|\/+$/g, '').toLowerCase();
+    if (URL_LANG_MAP[seg]) {
+      window.history.replaceState({}, '', `/${window.location.search}`);
+    }
+  }, []);
   const [tab, setTabState] = useState<ViewTab>('gallery');
   const [galleryMode, setGalleryMode] = useState<'feed' | 'best'>('feed');
 
