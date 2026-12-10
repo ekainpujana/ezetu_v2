@@ -113,7 +113,9 @@ export function QuickRateModal({ spot, onClose, startEditing = false }: QuickRat
     }
   };
 
-  return (
+  if (typeof document === 'undefined') return null;
+
+  return createPortal(
     <div className="fixed inset-0 z-[99999] grid place-items-center p-4 animate-fadeIn">
       <div className="absolute inset-0 bg-black/75 backdrop-blur-sm" onClick={() => !saving && onClose()} />
 
