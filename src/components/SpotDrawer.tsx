@@ -138,7 +138,7 @@ const CREATOR_UI: Record<string, {
 export function SpotDrawer({ spot, allSpots, onClose, onVisitedChange, onWishlistChange, inline = false }: SpotDetailProps) {
   const {
     t, lang, setTab, openLightbox, visitedSpotIds, toggleVisited, isSaved, toggleSaved: toggleSavedCtx, setFocusedSpotId,
-    deletedTipIds, deletedPhotoIds, bannedUsers, saveUserReview, addUserTip, bumpSpotsRefresh,
+    deletedTipIds, deletedPhotoIds, bannedUsers, userReviews, addUserTip, bumpSpotsRefresh,
     isAuthenticated, setAuthOpen, isAdmin, user, showToast, pioneerSpotIds,
   } = useApp();
   const [adminEditOpen, setAdminEditOpen] = useState(false);
