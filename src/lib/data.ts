@@ -1006,7 +1006,8 @@ export async function insertSpotWithPhoto(
     ?? (place.country_code?.toUpperCase() === 'FR'
       ? inferIparraldeProvince(place.latitude, place.longitude, canonicalRegion)
       : null);
-  const prov = canonicalProvince(ehProvince ?? canonicalRegion);
+  const isFr = place.country_code?.toUpperCase() === 'FR';
+  const prov = canonicalProvince(isFr ? (canonicalRegion || 'Pirineos Atlánticos') : (ehProvince ?? canonicalRegion));
 
   const { data: spotData, error: spotErr } = await supabase
     .from('spots')
