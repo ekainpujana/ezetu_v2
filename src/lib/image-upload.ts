@@ -16,13 +16,34 @@ export async function computePhotoFingerprints(file: File): Promise<{ fileHash: 
     const img = new Image();
     img.onload = () => {
       try {
-        const canvas = document.createElement('canvas');
-        canvas.width = 9;
-        canvas.height = 8;
-        const ctx = canvas.getContext('2d');
-        if (!ctx) { resolve(''); return; }
-        ctx.drawImage(img, 0, 0, 9, 8);
-        const data = ctx.getImageData(0, 0, 9, 8).data;
+        const c1 = document.createElement('canvas');
+        c1.width = 128;
+        c1.height = 128;
+        const ctx1 = c1.getContext('2d');
+        if (!ctx1) { resolve(''); return; }
+        ctx1.imageSmoothingEnabled = true;
+        ctx1.imageSmoothingQuality = 'high';
+        ctx1.drawImage(img, 0, 0, 128, 128);
+
+        const c2 = document.createElement('canvas');
+        c2.width = 32;
+        c2.height = 32;
+        const ctx2 = c2.getContext('2d');
+        if (!ctx2) { resolve(''); return; }
+        ctx2.imageSmoothingEnabled = true;
+        ctx2.imageSmoothingQuality = 'high';
+        ctx2.drawImage(c1, 0, 0, 32, 32);
+
+        const c3 = document.createElement('canvas');
+        c3.width = 9;
+        c3.height = 8;
+        const ctx3 = c3.getContext('2d');
+        if (!ctx3) { resolve(''); return; }
+        ctx3.imageSmoothingEnabled = true;
+        ctx3.imageSmoothingQuality = 'high';
+        ctx3.drawImage(c2, 0, 0, 9, 8);
+
+        const data = ctx3.getImageData(0, 0, 9, 8).data;
         let bits = '';
         for (let y = 0; y < 8; y++) {
           for (let x = 0; x < 8; x++) {
