@@ -471,8 +471,8 @@ const helpIT: HelpContent = {
           a: 'Ogni mese, le fotografie meglio valutate dalla community competono per il riconoscimento di Foto del Mese. Le immagini messe in evidenza mensilmente entrano a far parte della selezione che concorrerà al premio annuale di Foto dell\'Anno su Ezetu.',
         },
         {
-          q: 'Come si guadagna esperienza (XP) e quali vantaggi offre salire di livello?',
-          a: 'Guadagni punti esperienza (XP) partecipando attivamente: caricando fotografie reali, proponendo nuovi luoghi, completando valutazioni e ricevendo riconoscimenti dalla community. Salire di livello fa evolvere il tuo Passaporto di viaggiatore, sblocca badge e riflette il tuo percorso come esploratore su Ezetu.',
+          q: 'Come si guadagnano punti esperienza e quali vantaggi offre salire di livello?',
+          a: 'Guadagni punti esperienza partecipando attivamente: caricando fotografie reali, proponendo nuovi luoghi, completando valutazioni e ricevendo riconoscimenti dalla community. Salire di livello fa evolvere il tuo Passaporto di viaggiatore, sblocca badge e riflette il tuo percorso come esploratore su Ezetu.',
         },
         {
           q: 'Come segnalo una foto falsa, generata con IA o inappropriata?',
@@ -560,8 +560,8 @@ const helpDE: HelpContent = {
           a: 'Jeden Monat konkurrieren die von der Community am besten bewerteten Fotografien um die Anerkennung als Foto des Monats. Die monatlich hervorgehobenen Bilder werden Teil der Auswahl, die um den jährlichen Preis Foto des Jahres auf Ezetu wetteifern wird.',
         },
         {
-          q: 'Wie verdient man Erfahrung (XP) und welche Vorteile hat das Aufsteigen im Level?',
-          a: 'Sie verdienen Erfahrungspunkte (XP) durch aktive Teilnahme: das Hochladen echter Fotografien, das Einbringen neuer Orte, das Ausfüllen von Bewertungen und das Erhalten von Anerkennungen der Community. Das Aufsteigen im Level entwickelt Ihren Reisepass weiter, schaltet Abzeichen frei und spiegelt Ihren Werdegang als Entdecker auf Ezetu wider.',
+          q: 'Wie verdient man Erfahrungspunkte und welche Vorteile hat das Aufsteigen im Level?',
+          a: 'Sie verdienen Erfahrungspunkte durch aktive Teilnahme: das Hochladen echter Fotografien, das Einbringen neuer Orte, das Ausfüllen von Bewertungen und das Erhalten von Anerkennungen der Community. Das Aufsteigen im Level entwickelt Ihren Reisepass weiter, schaltet Abzeichen frei und spiegelt Ihren Werdegang als Entdecker auf Ezetu wider.',
         },
         {
           q: 'Wie melde ich ein gefälschtes, KI-generiertes oder unangemessenes Foto?',
