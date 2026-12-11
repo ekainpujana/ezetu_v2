@@ -382,8 +382,8 @@ const helpFR: HelpContent = {
           a: 'Chaque mois, les photographies les mieux notées par la communauté concourent pour la reconnaissance de Photo du Mois. Les images mises en avant chaque mois font partie de la sélection qui concourra pour le prix annuel de Photo de l\'Année sur Ezetu.',
         },
         {
-          q: 'Comment gagne-t-on des points d'expérience (XP) et quels sont les avantages de monter de niveau ?',
-          a: 'Vous gagnez des points d\'expérience (XP) en participant activement : en téléversant de vraies photographies, en proposant de nouveaux lieux, en complétant des évaluations et en recevant des reconnaissances de la communauté. Monter de niveau fait évoluer votre Passeport de voyageur, débloque des badges et reflète votre parcours en tant qu\'explorateur sur Ezetu.',
+          q: 'Comment gagne-t-on des points d\'expérience et quels sont les avantages de monter de niveau ?',
+          a: 'Vous gagnez des points d\'expérience en participant activement : en téléversant de vraies photographies, en proposant de nouveaux lieux, en complétant des évaluations et en recevant des reconnaissances de la communauté. Monter de niveau fait évoluer votre Passeport de voyageur, débloque des badges et reflète votre parcours en tant qu\'explorateur sur Ezetu.',
         },
         {
           q: 'Comment signaler une fausse photo, générée par IA ou inappropriée ?',
