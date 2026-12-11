@@ -115,8 +115,8 @@ const helpEUS: HelpContent = {
           a: 'Hilero, komunitateak hobekien baloratutako argazkiek Hileko Argazkiaren aitortza lortzeko lehiatzen dute. Irudi horiek Ezetun Urteko Argazkiaren saria lortzeko hautagai izango den aukeraketaren parte izatera pasatzen dira.',
         },
         {
-          q: 'Nola irabazten da esperientzia (XP) eta zer abantaila ditu mailaz igotzeak?',
-          a: 'Esperientzia-puntuak (XP) irabazten dituzu aktiboki parte hartzean: benetako argazkiak igotzen, leku berriak proposatzen, balorazioak osatzen eta komunitatearen aitortzak jasotzen. Mailaz igotzeak zure bidaiari-pasaportea eboluzionarazten du eta intsigniak desblokeatzen ditu.',
+          q: 'Nola irabazten dira esperientzia puntuak eta zer abantaila ditu mailaz igotzeak?',
+          a: 'Esperientzia-puntuak irabazten dituzu aktiboki parte hartzean: benetako argazkiak igotzen, leku berriak proposatzen, balorazioak osatzen eta komunitatearen aitortzak jasotzen. Mailaz igotzeak zure bidaiari-pasaportea eboluzionarazten du eta intsigniak desblokeatzen ditu.',
         },
         {
           q: 'Nola salatu argazki faltsu bat, IA bidez sortua edo desegokia?',
@@ -204,8 +204,8 @@ const helpES: HelpContent = {
           a: 'Cada mes, las fotografías más valoradas por la comunidad compiten por el reconocimiento a la Foto del Mes. Las imágenes destacadas mensualmente pasan a formar parte de la selección que optará al galardón anual de Foto del Año en Ezetu.',
         },
         {
-          q: '¿Cómo se gana experiencia (XP) y qué ventajas tiene subir de nivel?',
-          a: 'Ganas puntos de experiencia (XP) al participar activamente: subiendo fotografías reales, aportando nuevos lugares, completando valoraciones y recibiendo reconocimientos de la comunidad. Subir de nivel hace evolucionar tu Pasaporte de viajero, desbloquea insignias y refleja tu trayectoria como explorador dentro de Ezetu.',
+          q: '¿Cómo se ganan puntos de experiencia y qué ventajas tiene subir de nivel?',
+          a: 'Ganas puntos de experiencia al participar activamente: subiendo fotografías reales, aportando nuevos lugares, completando valoraciones y recibiendo reconocimientos de la comunidad. Subir de nivel hace evolucionar tu Pasaporte de viajero, desbloquea insignias y refleja tu trayectoria como explorador dentro de Ezetu.',
         },
         {
           q: '¿Cómo denuncio una foto falsa, generada por IA o inapropiada?',
@@ -293,8 +293,8 @@ const helpEN: HelpContent = {
           a: 'Each month, the highest-rated photographs by the community compete for the Photo of the Month recognition. The images highlighted monthly become part of the selection that will compete for the annual Photo of the Year award in Ezetu.',
         },
         {
-          q: 'How do you earn experience (XP) and what are the advantages of leveling up?',
-          a: 'You earn experience points (XP) by participating actively: uploading real photographs, contributing new places, completing ratings and receiving community recognitions. Leveling up evolves your traveler Passport, unlocks badges and reflects your track record as an explorer within Ezetu.',
+          q: 'How do you earn experience points and what are the advantages of leveling up?',
+          a: 'You earn experience points by participating actively: uploading real photographs, contributing new places, completing ratings and receiving community recognitions. Leveling up evolves your traveler Passport, unlocks badges and reflects your track record as an explorer within Ezetu.',
         },
         {
           q: 'How do I report a fake, AI-generated or inappropriate photo?',
@@ -382,7 +382,7 @@ const helpFR: HelpContent = {
           a: 'Chaque mois, les photographies les mieux notées par la communauté concourent pour la reconnaissance de Photo du Mois. Les images mises en avant chaque mois font partie de la sélection qui concourra pour le prix annuel de Photo de l\'Année sur Ezetu.',
         },
         {
-          q: 'Comment gagne-t-on de l\'expérience (XP) et quels sont les avantages de monter de niveau ?',
+          q: 'Comment gagne-t-on des points d'expérience (XP) et quels sont les avantages de monter de niveau ?',
           a: 'Vous gagnez des points d\'expérience (XP) en participant activement : en téléversant de vraies photographies, en proposant de nouveaux lieux, en complétant des évaluations et en recevant des reconnaissances de la communauté. Monter de niveau fait évoluer votre Passeport de voyageur, débloque des badges et reflète votre parcours en tant qu\'explorateur sur Ezetu.',
         },
         {
