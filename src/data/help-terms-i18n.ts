@@ -649,8 +649,8 @@ const helpPT: HelpContent = {
           a: 'Todos os meses, as fotografias mais votadas pela comunidade competem pelo reconhecimento de Foto do Mês. As imagens destacadas mensalmente passam a fazer parte da seleção que concorrerá ao prémio anual de Foto do Ano no Ezetu.',
         },
         {
-          q: 'Como se ganha experiência (XP) e que vantagens tem subir de nível?',
-          a: 'Ganhas pontos de experiência (XP) ao participar ativamente: carregando fotografias reais, sugerindo novos locais, completando avaliações e recebendo reconhecimentos da comunidade. Subir de nível faz evoluir o teu Passaporte de viajante, desbloqueia medalhas e reflete o teu percurso como explorador no Ezetu.',
+          q: 'Como se ganhan pontos de experiência e que vantagens tem subir de nível?',
+          a: 'Ganhas pontos de experiência ao participar ativamente: carregando fotografias reais, sugerindo novos locais, completando avaliações e recebendo reconhecimentos da comunidade. Subir de nível faz evoluir o teu Passaporte de viajante, desbloqueia medalhas e reflete o teu percurso como explorador no Ezetu.',
         },
         {
           q: 'Como denuncio uma foto falsa, gerada por IA ou inapropriada?',
