@@ -218,9 +218,17 @@ export function ShareTargetModal({ file, onClose }: { file: File; onClose: () =>
     setError(null);
     extractPhotoMeta(file).then(setMeta);
     let alive = true;
-    setCheckingDup(true);
-    computePhotoFingerprints(file)
-      .then(async ({ fileHash, dhash }) => {
+   setCheckingDup(true);
+    (async () => {
+      try {
+        const guard = await checkPhotoContent(file, lang);
+        if (!alive) return;
+        if (!guard.ok) {
+          setIsDuplicate(true);
+          setError(guard.reason ?? 'Foto no permitida');
+          return;
+        }
+        const { fileHash, dhash } = await computePhotoFingerprints(file);
         if (!alive) return;
         setPhotoHash(fileHash);
         setPhotoDhash(dhash);
@@ -237,9 +245,10 @@ export function ShareTargetModal({ file, onClose }: { file: File; onClose: () =>
                 : `Esta foto ya fue publicada en Ezetu por @${dup.author ?? 'otro usuario'}.`),
           );
         }
-      })
-      .catch(() => {})
-      .finally(() => { if (alive) setCheckingDup(false); });
+      } catch { /* ignorar */ } finally {
+        if (alive) setCheckingDup(false);
+      }
+    })();
     return () => { alive = false; URL.revokeObjectURL(url); };
   }, [file, user?.name, user?.email, lang]);
 
