@@ -512,7 +512,7 @@ export function MapView({ refreshKey }: { refreshKey?: number }) {
         markersRef.current.set(s.id, mk);
       }
     });
-  }, [pinSpots, hovered, focusedSpotId, selected?.id, visitedIds, savedIds, setFocusedSpotId, lang, pinMode, boundsVersion]);
+  }, [pinSpots, hovered, focusedSpotId, selected?.id, visitedIds, savedIds, setFocusedSpotId, lang, pinMode, collectorMode, mapLayer, boundsVersion]);
 
   useEffect(() => {
     if (mapLayer === 'all' || !map.current) return;
