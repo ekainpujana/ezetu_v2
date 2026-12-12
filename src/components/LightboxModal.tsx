@@ -148,7 +148,7 @@ export function LightboxModal({ photos, spot, startIndex, onClose, photoSpots, o
           />
 
           <div className="absolute bottom-4 right-4 z-20 bg-black/50 backdrop-blur-md text-white/90 text-xs px-3 py-1.5 rounded-full border border-white/15 shadow-lg select-none pointer-events-none">
-            © {photo.author} · Ezetu · {copyrightText}
+            © {photo.author} · Ezetuz · {copyrightText}
           </div>
 
           {photos.length > 1 && (
