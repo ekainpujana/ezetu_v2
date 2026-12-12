@@ -1006,10 +1006,23 @@ export function MapView({ refreshKey }: { refreshKey?: number }) {
         <div className="pointer-events-auto flex items-center gap-1.5 sm:gap-2 px-1.5 sm:px-2 py-1 sm:py-1.5 rounded-full bg-white/90 dark:bg-slate-900/90 backdrop-blur border border-slate-200 dark:border-slate-800 shadow-soft">
           <span className="text-[11px] font-600 text-forest-700/60 dark:text-sand-300/60 hidden sm:inline px-1">{t('pinStyle')}:</span>
           <div className="flex gap-0.5 rounded-full bg-forest-50 dark:bg-slate2-800 p-0.5">
+            {mapLayer === 'visited' && (
+              <button
+                onClick={() => setCollectorMode(true)}
+                className={`flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-600 transition-all whitespace-nowrap ${
+                  collectorMode
+                    ? 'bg-[#0284C7] text-white shadow-soft'
+                    : 'text-forest-700/60 dark:text-sand-300/60 hover:text-forest-800 dark:hover:text-sand-100'
+                }`}
+              >
+                <Sparkles className="w-3 h-3" />
+                <span>{lang === 'EUS' ? 'Argiak' : lang === 'EN' ? 'Lights' : lang === 'PT' ? 'Luzes' : lang === 'FR' ? 'Lumières' : lang === 'DE' ? 'Lichter' : lang === 'IT' ? 'Luci' : 'Luces'}</span>
+              </button>
+            )}
             <button
-              onClick={() => setPinMode('flags')}
+              onClick={() => { setCollectorMode(false); setPinMode('flags'); }}
               className={`flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-600 transition-all whitespace-nowrap ${
-                pinMode === 'flags'
+                (mapLayer !== 'visited' || !collectorMode) && pinMode === 'flags'
                   ? 'bg-forest-600 text-white shadow-soft'
                   : 'text-forest-700/60 dark:text-sand-300/60 hover:text-forest-800 dark:hover:text-sand-100'
               }`}
@@ -1018,9 +1031,9 @@ export function MapView({ refreshKey }: { refreshKey?: number }) {
               {t('flagsMode')}
             </button>
             <button
-              onClick={() => setPinMode('icons')}
+              onClick={() => { setCollectorMode(false); setPinMode('icons'); }}
               className={`flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-600 transition-all whitespace-nowrap ${
-                pinMode === 'icons'
+                (mapLayer !== 'visited' || !collectorMode) && pinMode === 'icons'
                   ? 'bg-forest-600 text-white shadow-soft'
                   : 'text-forest-700/60 dark:text-sand-300/60 hover:text-forest-800 dark:hover:text-sand-100'
               }`}
@@ -1032,12 +1045,22 @@ export function MapView({ refreshKey }: { refreshKey?: number }) {
         </div>
 
         {mapLayer !== 'all' && (
-          <div className={`pointer-events-auto flex items-center gap-2 px-3 py-1.5 rounded-full text-white shadow-lift ${mapLayer === 'visited' ? 'bg-[#0284C7]' : 'bg-emerald-600'}`}>
+          <div className={`pointer-events-auto flex items-center gap-1.5 px-3 py-1.5 rounded-full text-white shadow-lift ${mapLayer === 'visited' ? 'bg-[#0284C7]' : 'bg-emerald-600'}`}>
             {mapLayer === 'visited' ? <ConqueredIcon className="w-3.5 h-3.5" variant="mono" /> : <WishlistIcon className="w-3.5 h-3.5" variant="mono" />}
             <span className="text-[11px] font-600">{mapLayer === 'visited' ? t('visitedLayer') : t('savedLayer')} ({mapLayer === 'visited' ? visitedSpots.length : savedSpots.length})</span>
+            {mapLayer === 'visited' && visitedSpots.length > 0 && (
+              <button
+                type="button"
+                onClick={() => { setSelected(null); setFocusedSpotId(null); fitLayerBounds(visitedSpots); }}
+                title={lang === 'EUS' ? 'Ikusi bidai guztiak' : lang === 'EN' ? 'Fit all visited places' : 'Ver todos mis viajes'}
+                className="ml-0.5 grid place-items-center w-5 h-5 rounded-full bg-white/20 hover:bg-white/30 transition-colors"
+              >
+                <Maximize2 className="w-3 h-3" />
+              </button>
+            )}
             <button
               onClick={() => setMapLayer('all')}
-              className="ml-1 grid place-items-center w-5 h-5 rounded-full bg-white/20 hover:bg-white/30 transition-colors"
+              className="grid place-items-center w-5 h-5 rounded-full bg-white/20 hover:bg-white/30 transition-colors"
             >
               <X className="w-3 h-3" />
             </button>
