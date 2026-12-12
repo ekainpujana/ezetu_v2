@@ -97,6 +97,28 @@ function buildPinHtml(spot: Spot, mode: PinMode, size: number, isActive: boolean
   ">${flagSvg}</div>`;
 }
 
+const COLLECTOR_DOT_COLORS: Record<string, { fill: string; glow: string }> = {
+  nature: { fill: '#22c55e', glow: 'rgba(34, 197, 94, 0.78)' },
+  village: { fill: '#f59e0b', glow: 'rgba(245, 158, 11, 0.78)' },
+  city: { fill: '#38bdf8', glow: 'rgba(56, 189, 248, 0.82)' },
+  heritage: { fill: '#818cf8', glow: 'rgba(129, 140, 248, 0.82)' },
+};
+
+function buildCollectorDotHtml(spot: Spot, isActive: boolean): string {
+  const c = COLLECTOR_DOT_COLORS[spot.category] ?? { fill: '#38bdf8', glow: 'rgba(56, 189, 248, 0.82)' };
+  const size = isActive ? 20 : 12;
+  const ring = isActive ? '2.5px solid #ffffff' : '1.5px solid rgba(255,255,255,0.92)';
+  const shadow = isActive
+    ? `0 0 0 4px ${c.glow}, 0 0 18px ${c.glow}`
+    : `0 0 7px ${c.glow}, 0 0 14px ${c.glow}`;
+  return `<div style="
+    width:${size}px;height:${size}px;border-radius:50%;
+    background:${c.fill};border:${ring};
+    box-shadow:${shadow};
+    transition:transform 0.15s ease;
+  "></div>`;
+}
+
 const PROXIMITY_THRESHOLD_PX = 55;
 
 function weightedCentroid(coords: [number, number][]): [number, number] {
