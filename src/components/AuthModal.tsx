@@ -286,7 +286,7 @@ export function AuthModal({ onClose }: { onClose: () => void }) {
             </span>
             <div>
               <h2 className="font-display text-xl font-700">{headerTitle}</h2>
-              <p className="text-xs text-white/70">Ezetu</p>
+              <p className="text-xs text-white/70">Ezetuz</p>
             </div>
           </div>
         </div>
