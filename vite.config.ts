@@ -67,7 +67,7 @@ function localizedOgPagesPlugin(): Plugin {
       if (!fs.existsSync(indexPath)) return;
       const baseHtml = fs.readFileSync(indexPath, 'utf8');
       const ogUrlMatch = baseHtml.match(/<meta\s+property=["']og:url["'][^>]*\scontent=(["'])([^"']+)\1/i);
-      const baseUrl = (ogUrlMatch?.[2] ?? 'https://ezetu-web-aza24-azken.vercel.app/').replace(/\/+$/, '');
+     const baseUrl = (ogUrlMatch?.[2] ?? 'https://ezetuz.com/').replace(/\/+$/, '');
 
       for (const [slug, meta] of Object.entries(OG_LOCALES)) {
         let html = baseHtml
