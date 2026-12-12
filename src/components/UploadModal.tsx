@@ -367,6 +367,12 @@ export function UploadModal({ onClose, onUploaded }: { onClose: () => void; onUp
 
     setCheckingDup(true);
     try {
+      const guard = await checkPhotoContent(file, lang);
+      if (!guard.ok) {
+        setIsDuplicate(true);
+        setError(guard.reason ?? ui.onlyImages);
+        return;
+      }
       const { fileHash, dhash } = await computePhotoFingerprints(file);
       setPhotoHash(fileHash);
       setPhotoDhash(dhash);
