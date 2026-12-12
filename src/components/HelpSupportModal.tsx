@@ -46,7 +46,7 @@ export function HelpSupportModal({ onClose }: { onClose: () => void }) {
         <h2 className="font-display text-xl sm:text-2xl font-700 leading-tight pr-10 text-sand-100">{content.title}</h2>
         <p className="text-xs sm:text-sm text-slate-400 mt-1">{content.subtitle}</p>
 
-        {/* Pestañas temáticas con color Ezetu */}
+        {/* Pestañas temáticas con color Ezetuz */}
         <div className="flex gap-1.5 mt-4 overflow-x-auto no-scrollbar pb-1 -mx-1 px-1">
           {content?.tabs?.map((tb) => {
             const Icon = TAB_ICONS[tb.id] ?? Camera;
