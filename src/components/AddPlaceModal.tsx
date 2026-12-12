@@ -7,6 +7,7 @@ import {
   type AutocompletePlace, type BroadRegion,
 } from '@/lib/data';
 import { compressAndUploadPhoto, computePhotoFingerprints } from '@/lib/image-upload';
+import { checkPhotoContent } from '@/lib/photo-guard';
 import { getLocalizedCountry, localizedSpotName } from '@/lib/utils';
 import { saveRatingOverride, computeWeightedVote } from '@/lib/rating-overrides';
 import { addPioneerSpotId } from '@/lib/pioneer-spots';
