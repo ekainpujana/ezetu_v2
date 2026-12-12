@@ -3,7 +3,7 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import {
   Star, ShieldAlert, BadgeCheck, Footprints, MapPin, Camera,
-  Navigation, Flag, Mountain, X, ChevronUp, ChevronDown, Lock,
+  Navigation, Flag, Mountain, X, ChevronUp, ChevronDown, Lock, Sparkles, Maximize2,
 } from 'lucide-react';
 import { MapNavIcon } from './NavIcons';
 import { ProtectedPhoto } from './ProtectedPhoto';
