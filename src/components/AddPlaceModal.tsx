@@ -279,6 +279,12 @@ export function AddPlaceModal({ onClose, onCreated, withPhoto = false }: { onClo
 
     setCheckingDup(true);
     try {
+      const guard = await checkPhotoContent(file, lang);
+      if (!guard.ok) {
+        setIsDuplicate(true);
+        setError(guard.reason ?? 'Foto no permitida');
+        return;
+      }
       const { fileHash, dhash } = await computePhotoFingerprints(file);
       setPhotoHash(fileHash);
       setPhotoDhash(dhash);
