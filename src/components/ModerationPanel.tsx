@@ -699,7 +699,7 @@ export function ModerationPanel() {
                         </button>
                         {m.user_email && (
                           <a
-                            href={`mailto:${m.user_email}?subject=${encodeURIComponent(`Ezetu: ${m.place_query || 'Tu propuesta'}`)}&body=${encodeURIComponent(`¡Hola${m.user_name ? ` ${m.user_name}` : ''}!\n\nYa tienes habilitado «${m.place_query || 'el lugar'}» en el buscador de Ezetu para que puedas estrenarlo con tu foto y sumar +100 puntos de Pionero.\n\n¡Un saludo!`)}`}
+                            href={`mailto:${m.user_email}?subject=${encodeURIComponent(`Ezetuz: ${m.place_query || 'Tu propuesta'}`)}&body=${encodeURIComponent(`¡Hola${m.user_name ? ` ${m.user_name}` : ''}!\n\nYa tienes habilitado «${m.place_query || 'el lugar'}» en el buscador de Ezetuz para que puedas estrenarlo con tu foto y sumar +100 puntos de Pionero.\n\n¡Un saludo!`)}`}
                             className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-amber-500/15 text-amber-700 dark:text-amber-300 text-xs font-700 hover:bg-amber-500/25 transition-colors"
                           >
                             <Mail className="w-3.5 h-3.5" />
