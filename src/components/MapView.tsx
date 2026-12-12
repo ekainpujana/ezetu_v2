@@ -214,6 +214,7 @@ export function MapView({ refreshKey }: { refreshKey?: number }) {
   const [categoryFilter, setCategoryFilter] = useState<'all' | 'city' | 'village' | 'nature' | 'heritage'>('all');
   const [boundsVersion, setBoundsVersion] = useState(0);
   const [pinMode, setPinMode] = useState<PinMode>('flags');
+  const [collectorMode, setCollectorMode] = useState(true);
   const [visibleMapCount, setVisibleMapCount] = useState(12);
 
   // Responsive mobile bottom sheet state (starts in Vista Mixta 'half')
