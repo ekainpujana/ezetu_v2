@@ -514,11 +514,9 @@ export function MapView({ refreshKey }: { refreshKey?: number }) {
     });
   }, [pinSpots, hovered, focusedSpotId, selected?.id, visitedIds, savedIds, setFocusedSpotId, lang, pinMode, collectorMode, mapLayer, boundsVersion]);
 
-  useEffect(() => {
-    if (mapLayer === 'all' || !map.current) return;
-    const targetSpots = mapLayer === 'visited' ? visitedSpots : savedSpots;
-    if (targetSpots.length === 0) return;
+  const fitLayerBounds = useCallback((targetSpots: Spot[]) => {
     const m = map.current;
+    if (!m || targetSpots.length === 0) return;
     const bounds = L.latLngBounds(targetSpots.map((s) => [s.latitude, s.longitude] as [number, number]));
     const isMob = window.innerWidth < 768;
     const snap = sheetSnapRef.current;
@@ -531,7 +529,13 @@ export function MapView({ refreshKey }: { refreshKey?: number }) {
       paddingTopLeft: isMob ? [16, 52] : [32, 56],
       paddingBottomRight: isMob ? [16, sheetH + 18] : [32, 32],
     });
-  }, [mapLayer, visitedSpots, savedSpots]);
+  }, []);
+
+  useEffect(() => {
+    if (mapLayer === 'all') return;
+    const targetSpots = mapLayer === 'visited' ? visitedSpots : savedSpots;
+    fitLayerBounds(targetSpots);
+  }, [mapLayer, visitedSpots, savedSpots, fitLayerBounds]);
 
   useEffect(() => {
     if (!focusedSpotId || !map.current) return;
