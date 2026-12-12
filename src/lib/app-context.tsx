@@ -720,7 +720,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     document.documentElement.lang = lang.toLowerCase();
-    document.title = `Ezetu · ${t('tagline')}`;
+    document.title = `Ezetuz · ${t('tagline')}`;
   }, [lang, t]);
 
   const toggleTheme = useCallback(() => setThemeMode(themeMode === 'dark' ? 'light' : 'dark'), [themeMode, setThemeMode]);
