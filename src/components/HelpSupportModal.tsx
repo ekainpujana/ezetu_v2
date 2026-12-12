@@ -99,7 +99,7 @@ export function HelpSupportModal({ onClose }: { onClose: () => void }) {
             <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">{content.contactText}</p>
           </div>
           <a
-            href="mailto:info@ezetu.com"
+            href="mailto:info@ezetuz.com"
             className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#0284C7] hover:bg-[#0369a1] text-white text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors shadow-soft"
           >
             <Mail className="w-4 h-4 shrink-0" />
