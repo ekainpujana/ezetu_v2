@@ -42,19 +42,19 @@ type Lang = LangCode;
 
 const helpEUS: HelpContent = {
   title: 'Laguntza eta euskarria',
-  subtitle: 'Ezeturen laguntza zentroa',
+  subtitle: 'Ezetuzen laguntza zentroa',
   tabs: [
     {
       id: 'foto',
       label: 'Argazkigintza eta benetakotasuna',
       faqs: [
         {
-          q: 'Zein argazki mota igo ditzaket Ezetura?',
+          q: 'Zein argazki mota igo ditzaket Ezetuzera?',
           a: 'Zuk zeuk ateratako bidaia, paisaia, natura, arkitektura edo txoko berezien benetako argazkiak. Guztiz debekatuta daude Adimen Artifizialak sortutako irudiak, internetetik deskargatutakoak edo irudi-bankuetakoak.',
         },
         {
           q: 'Sakelako telefonoarekin ateratako argazkiak onartzen dira?',
-          a: 'Bai, noski. Ezetun begirada, argia eta unearen benetakotasuna baloratzen ditugu, ez kameraren prezioa. Bai kamera profesionalekin bai mugikorrekin egindako argazkiak ongi etorriak dira, betiere kalitate eta zorroztasun onekoak badira.',
+          a: 'Bai, noski. Ezetuzen begirada, argia eta unearen benetakotasuna baloratzen ditugu, ez kameraren prezioa. Bai kamera profesionalekin bai mugikorrekin egindako argazkiak ongi etorriak dira, betiere kalitate eta zorroztasun onekoak badira.',
         },
         {
           q: 'Baimenduta al dago argazkiak editatzea (Lightroom, Photoshop)?',
@@ -76,11 +76,11 @@ const helpEUS: HelpContent = {
         },
         {
           q: 'Zer gertatzen da leku bat bi lurralderen arteko mugan badago?',
-          a: 'Mugarri geografiko jakin batzuk, hala nola Tre Cime di Lavaredo (Dolomitetan, Belluno eta Bolzano artean) edo Everest mendia (Nepal eta Txina banatzen dituena), ofizialki bi lurraldeetakoak dira. Ezetun modu partekatuan lotuta daude eta justizia osoz agertzen dira mugaren bi aldeetako sailkapenetan.',
+          a: 'Mugarri geografiko jakin batzuk, hala nola Tre Cime di Lavaredo (Dolomitetan, Belluno eta Bolzano artean) edo Everest mendia (Nepal eta Txina banatzen dituena), ofizialki bi lurraldeetakoak dira. Ezetuzen modu partekatuan lotuta daude eta justizia osoz agertzen dira mugaren bi aldeetako sailkapenetan.',
         },
         {
           q: 'Zergatik biltzen ditu mapak lekuak zenbaki dinamikoetan?',
-          a: 'Ezetuk taldekatze kartografiko adimenduneko sistema bat du: mapa urrun dagoenean, gertuko puntuak zenbaki-burbuiletan biltzen dira pantaila garbi mantentzeko. Zooma hurbiltzean, zirkulua leunki zabaltzen da eta banakako txokoak erakusten ditu.',
+          a: 'Ezetuzek taldekatze kartografiko adimenduneko sistema bat du: mapa urrun dagoenean, gertuko puntuak zenbaki-burbuiletan biltzen dira pantaila garbi mantentzeko. Zooma hurbiltzean, zirkulua leunki zabaltzen da eta banakako txokoak erakusten ditu.',
         },
         {
           q: 'Zertarako balio du "Joan nahi dut" zerrendak?',
@@ -112,7 +112,7 @@ const helpEUS: HelpContent = {
       faqs: [
         {
           q: 'Nola funtzionatzen du Hileko eta Urteko Argazkiaren lehiaketak?',
-          a: 'Hilero, komunitateak hobekien baloratutako argazkiek Hileko Argazkiaren aitortza lortzeko lehiatzen dute. Irudi horiek Ezetun Urteko Argazkiaren saria lortzeko hautagai izango den aukeraketaren parte izatera pasatzen dira.',
+          a: 'Hilero, komunitateak hobekien baloratutako argazkiek Hileko Argazkiaren aitortza lortzeko lehiatzen dute. Irudi horiek Ezetuzen Urteko Argazkiaren saria lortzeko hautagai izango den aukeraketaren parte izatera pasatzen dira.',
         },
         {
           q: 'Nola irabazten dira esperientzia puntuak eta zer abantaila ditu mailaz igotzeak?',
@@ -120,30 +120,30 @@ const helpEUS: HelpContent = {
         },
         {
           q: 'Nola salatu argazki faltsu bat, IA bidez sortua edo desegokia?',
-          a: 'IA bidez sortutako, lapurtutako edo arauak betetzen ez dituen irudiren bat ikusten baduzu, argazkiaren bertako salaketa-botoitik salatu dezakezu zuzenean, edo mezu bat idatziz info@ezetu.com helbidera, esteka edo lekuaren izena adieraziz.',
+          a: 'IA bidez sortutako, lapurtutako edo arauak betetzen ez dituen irudiren bat ikusten baduzu, argazkiaren bertako salaketa-botoitik salatu dezakezu zuzenean, edo mezu bat idatziz info@ezetuz.com helbidera, esteka edo lekuaren izena adieraziz.',
         },
       ],
     },
   ],
   contactText: 'Ez duzu bilatzen ari zarena aurkitzen? Gure taldea hemen dago edozein zalantza tekniko, iradokizun edo arazorekin laguntzeko.',
-  contactButton: 'Harremanetan jarri: info@ezetu.com',
+  contactButton: 'Harremanetan jarri: info@ezetuz.com',
 };
 
 const helpES: HelpContent = {
   title: 'Ayuda y soporte',
-  subtitle: 'Centro de ayuda de Ezetu',
+  subtitle: 'Centro de ayuda de Ezetuz',
   tabs: [
     {
       id: 'foto',
       label: 'Fotografía y autenticidad',
       faqs: [
         {
-          q: '¿Qué tipo de fotos puedo subir a Ezetu?',
+          q: '¿Qué tipo de fotos puedo subir a Ezetuz?',
           a: 'Fotografías reales de viajes, paisajes, naturaleza, arquitectura o rincones especiales tomadas por ti mismo. No están permitidas imágenes generadas por Inteligencia Artificial, fotos descargadas de internet ni material de bancos de imágenes.',
         },
         {
           q: '¿Se permiten fotos tomadas con el teléfono móvil?',
-          a: 'Sí, por supuesto. En Ezetu valoramos la mirada, la luz y la autenticidad del momento, no el precio de la cámara. Tanto fotografías tomadas con cámara profesional como con smartphone son bienvenidas siempre que tengan buena calidad y nitidez.',
+          a: 'Sí, por supuesto. En Ezetuz valoramos la mirada, la luz y la autenticidad del momento, no el precio de la cámara. Tanto fotografías tomadas con cámara profesional como con smartphone son bienvenidas siempre que tengan buena calidad y nitidez.',
         },
         {
           q: '¿Está permitido editar las fotos (Lightroom, Photoshop)?',
@@ -165,11 +165,11 @@ const helpES: HelpContent = {
         },
         {
           q: '¿Qué pasa si un lugar está en la frontera entre dos territorios?',
-          a: 'Hitos geográficos concretos como las Tre Cime di Lavaredo (en los Dolomitas, justo en la frontera entre las provincias de Belluno y Bolzano) o el Monte Everest (cuya cima divide Nepal y China) pertenecen oficialmente a ambos territorios. En Ezetu están vinculados de forma compartida y aparecen con total justicia en los rankings de ambos lados de la frontera.',
+          a: 'Hitos geográficos concretos como las Tre Cime di Lavaredo (en los Dolomitas, justo en la frontera entre las provincias de Belluno y Bolzano) o el Monte Everest (cuya cima divide Nepal y China) pertenecen oficialmente a ambos territorios. En Ezetuz están vinculados de forma compartida y aparecen con total justicia en los rankings de ambos lados de la frontera.',
         },
         {
           q: '¿Por qué el mapa agrupa los lugares en números dinámicos?',
-          a: 'Ezetu incorpora un sistema de agrupación cartográfica inteligente: cuando el mapa está alejado, los puntos cercanos se condensan en burbujas numéricas para mantener la pantalla limpia y no saturar de chinchetas. Al hacer clic sobre cualquier número o acercar el zoom, el círculo se expande suavemente y despliega los rincones individuales.',
+          a: 'Ezetuz incorpora un sistema de agrupación cartográfica inteligente: cuando el mapa está alejado, los puntos cercanos se condensan en burbujas numéricas para mantener la pantalla limpia y no saturar de chinchetas. Al hacer clic sobre cualquier número o acercar el zoom, el círculo se expande suavemente y despliega los rincones individuales.',
         },
         {
           q: '¿Para qué sirve la lista "Quiero ir" (Joan nahi dut)?',
@@ -201,38 +201,38 @@ const helpES: HelpContent = {
       faqs: [
         {
           q: '¿Cómo funciona el concurso de la Foto del Mes y del Año?',
-          a: 'Cada mes, las fotografías más valoradas por la comunidad compiten por el reconocimiento a la Foto del Mes. Las imágenes destacadas mensualmente pasan a formar parte de la selección que optará al galardón anual de Foto del Año en Ezetu.',
+          a: 'Cada mes, las fotografías más valoradas por la comunidad compiten por el reconocimiento a la Foto del Mes. Las imágenes destacadas mensualmente pasan a formar parte de la selección que optará al galardón anual de Foto del Año en Ezetuz.',
         },
         {
           q: '¿Cómo se ganan puntos de experiencia y qué ventajas tiene subir de nivel?',
-          a: 'Ganas puntos de experiencia al participar activamente: subiendo fotografías reales, aportando nuevos lugares, completando valoraciones y recibiendo reconocimientos de la comunidad. Subir de nivel hace evolucionar tu Pasaporte de viajero, desbloquea insignias y refleja tu trayectoria como explorador dentro de Ezetu.',
+          a: 'Ganas puntos de experiencia al participar activamente: subiendo fotografías reales, aportando nuevos lugares, completando valoraciones y recibiendo reconocimientos de la comunidad. Subir de nivel hace evolucionar tu Pasaporte de viajero, desbloquea insignias y refleja tu trayectoria como explorador dentro de Ezetuz.',
         },
         {
           q: '¿Cómo denuncio una foto falsa, generada por IA o inapropiada?',
-          a: 'Si detectas una imagen generada por IA, robada de otro autor o que incumple las normas de la comunidad, puedes reportarla directamente desde la opción de denuncia de la propia fotografía o escribiéndonos a info@ezetu.com indicando el enlace o el nombre del lugar.',
+          a: 'Si detectas una imagen generada por IA, robada de otro autor o que incumple las normas de la comunidad, puedes reportarla directamente desde la opción de denuncia de la propia fotografía o escribiéndonos a info@ezetuz.com indicando el enlace o el nombre del lugar.',
         },
       ],
     },
   ],
   contactText: '¿No encuentras lo que buscas? Nuestro equipo está aquí para ayudarte con cualquier duda técnica, sugerencia o incidencia.',
-  contactButton: 'Contactar: info@ezetu.com',
+  contactButton: 'Contactar: info@ezetuz.com',
 };
 
 const helpEN: HelpContent = {
   title: 'Help & Support',
-  subtitle: 'Ezetu Help Center',
+  subtitle: 'Ezetuz Help Center',
   tabs: [
     {
       id: 'foto',
       label: 'Photography & authenticity',
       faqs: [
         {
-          q: 'What kind of photos can I upload to Ezetu?',
+          q: 'What kind of photos can I upload to Ezetuz?',
           a: 'Real photographs of travels, landscapes, nature, architecture or special spots taken by you. AI-generated images, photos downloaded from the internet or stock-image material are strictly prohibited.',
         },
         {
           q: 'Are photos taken with a mobile phone allowed?',
-          a: 'Yes, of course. At Ezetu we value the eye, the light and the authenticity of the moment, not the price of the camera. Both professional-camera and smartphone photos are welcome, as long as they have good quality and sharpness.',
+          a: 'Yes, of course. At Ezetuz we value the eye, the light and the authenticity of the moment, not the price of the camera. Both professional-camera and smartphone photos are welcome, as long as they have good quality and sharpness.',
         },
         {
           q: 'Is editing photos allowed (Lightroom, Photoshop)?',
@@ -254,11 +254,11 @@ const helpEN: HelpContent = {
         },
         {
           q: 'What happens if a place is on the border between two territories?',
-          a: 'Specific geographical landmarks such as the Tre Cime di Lavaredo (in the Dolomites, right on the border between the provinces of Belluno and Bolzano) or Mount Everest (whose summit divides Nepal and China) officially belong to both territories. In Ezetu they are linked in a shared way and appear with full fairness in the rankings on both sides of the border.',
+          a: 'Specific geographical landmarks such as the Tre Cime di Lavaredo (in the Dolomites, right on the border between the provinces of Belluno and Bolzano) or Mount Everest (whose summit divides Nepal and China) officially belong to both territories. In Ezetuz they are linked in a shared way and appear with full fairness in the rankings on both sides of the border.',
         },
         {
           q: 'Why does the map group places into dynamic numbers?',
-          a: 'Ezetu has an intelligent cartographic clustering system: when the map is zoomed out, nearby points condense into numbered bubbles to keep the screen clean and avoid cluttering it with pins. When you click on any number or zoom in, the circle smoothly expands and reveals the individual spots.',
+          a: 'Ezetuz has an intelligent cartographic clustering system: when the map is zoomed out, nearby points condense into numbered bubbles to keep the screen clean and avoid cluttering it with pins. When you click on any number or zoom in, the circle smoothly expands and reveals the individual spots.',
         },
         {
           q: 'What is the "Want to go" list for?',
@@ -290,38 +290,38 @@ const helpEN: HelpContent = {
       faqs: [
         {
           q: 'How does the Photo of the Month and Photo of the Year contest work?',
-          a: 'Each month, the highest-rated photographs by the community compete for the Photo of the Month recognition. The images highlighted monthly become part of the selection that will compete for the annual Photo of the Year award in Ezetu.',
+          a: 'Each month, the highest-rated photographs by the community compete for the Photo of the Month recognition. The images highlighted monthly become part of the selection that will compete for the annual Photo of the Year award in Ezetuz.',
         },
         {
           q: 'How do you earn experience points and what are the advantages of leveling up?',
-          a: 'You earn experience points by participating actively: uploading real photographs, contributing new places, completing ratings and receiving community recognitions. Leveling up evolves your traveler Passport, unlocks badges and reflects your track record as an explorer within Ezetu.',
+          a: 'You earn experience points by participating actively: uploading real photographs, contributing new places, completing ratings and receiving community recognitions. Leveling up evolves your traveler Passport, unlocks badges and reflects your track record as an explorer within Ezetuz.',
         },
         {
           q: 'How do I report a fake, AI-generated or inappropriate photo?',
-          a: 'If you spot an AI-generated, stolen or rule-breaking image, you can report it directly from the report button on the photo itself, or by writing to us at info@ezetu.com indicating the link or the name of the place.',
+          a: 'If you spot an AI-generated, stolen or rule-breaking image, you can report it directly from the report button on the photo itself, or by writing to us at info@ezetuz.com indicating the link or the name of the place.',
         },
       ],
     },
   ],
   contactText: 'Can\'t find what you\'re looking for? Our team is here to help you with any technical question, suggestion or issue.',
-  contactButton: 'Contact us: info@ezetu.com',
+  contactButton: 'Contact us: info@ezetuz.com',
 };
 
 const helpFR: HelpContent = {
   title: 'Aide et support',
-  subtitle: "Centre d'aide d'Ezetu",
+  subtitle: "Centre d'aide d'Ezetuz",
   tabs: [
     {
       id: 'foto',
       label: 'Photographie et authenticité',
       faqs: [
         {
-          q: 'Quel type de photos puis-je téléverser sur Ezetu ?',
+          q: 'Quel type de photos puis-je téléverser sur Ezetuz ?',
           a: 'De vraies photographies de voyages, de paysages, de nature, d\'architecture ou de coins spéciaux prises par vous-même. Les images générées par intelligence artificielle, les photos téléchargées depuis internet ou le matériel de banques d\'images sont strictement interdits.',
         },
         {
           q: 'Les photos prises avec un téléphone mobile sont-elles acceptées ?',
-          a: 'Oui, bien sûr. Sur Ezetu, nous valorisons le regard, la lumière et l\'authenticité du moment, pas le prix de l\'appareil. Les photos prises avec un appareil professionnel ou un smartphone sont les bienvenues, à condition qu\'elles soient de bonne qualité et nettes.',
+          a: 'Oui, bien sûr. Sur Ezetuz, nous valorisons le regard, la lumière et l\'authenticité du moment, pas le prix de l\'appareil. Les photos prises avec un appareil professionnel ou un smartphone sont les bienvenues, à condition qu\'elles soient de bonne qualité et nettes.',
         },
         {
           q: 'L\'édition des photos est-elle autorisée (Lightroom, Photoshop) ?',
@@ -343,11 +343,11 @@ const helpFR: HelpContent = {
         },
         {
           q: 'Que se passe-t-il si un lieu se trouve à la frontière entre deux territoires ?',
-          a: 'Des repères géographiques précis comme les Tre Cime di Lavaredo (dans les Dolomites, juste à la frontière entre les provinces de Belluno et Bolzano) ou le mont Everest (dont le sommet sépare le Népal et la Chine) appartiennent officiellement aux deux territoires. Sur Ezetu, ils sont liés de manière partagée et apparaissent avec une totale équité dans les classements des deux côtés de la frontière.',
+          a: 'Des repères géographiques précis comme les Tre Cime di Lavaredo (dans les Dolomites, juste à la frontière entre les provinces de Belluno et Bolzano) ou le mont Everest (dont le sommet sépare le Népal et la Chine) appartiennent officiellement aux deux territoires. Sur Ezetuz, ils sont liés de manière partagée et apparaissent avec une totale équité dans les classements des deux côtés de la frontière.',
         },
         {
           q: 'Pourquoi la carte regroupe-t-elle les lieux en nombres dynamiques ?',
-          a: 'Ezetu dispose d\'un système de regroupement cartographique intelligent : lorsque la carte est dézoomée, les points proches se condensent en bulles numérotées pour garder l\'écran propre et éviter la saturation de marqueurs. Quand vous cliquez sur un nombre ou zoomez, le cercle s\'agrandit en douceur et révèle les lieux individuels.',
+          a: 'Ezetuz dispose d\'un système de regroupement cartographique intelligent : lorsque la carte est dézoomée, les points proches se condensent en bulles numérotées pour garder l\'écran propre et éviter la saturation de marqueurs. Quand vous cliquez sur un nombre ou zoomez, le cercle s\'agrandit en douceur et révèle les lieux individuels.',
         },
         {
           q: 'À quoi sert la liste « Envie d\'y aller » ?',
@@ -379,38 +379,38 @@ const helpFR: HelpContent = {
       faqs: [
         {
           q: 'Comment fonctionne le concours Photo du Mois et Photo de l\'Année ?',
-          a: 'Chaque mois, les photographies les mieux notées par la communauté concourent pour la reconnaissance de Photo du Mois. Les images mises en avant chaque mois font partie de la sélection qui concourra pour le prix annuel de Photo de l\'Année sur Ezetu.',
+          a: 'Chaque mois, les photographies les mieux notées par la communauté concourent pour la reconnaissance de Photo du Mois. Les images mises en avant chaque mois font partie de la sélection qui concourra pour le prix annuel de Photo de l\'Année sur Ezetuz.',
         },
         {
           q: 'Comment gagne-t-on des points d\'expérience et quels sont les avantages de monter de niveau ?',
-          a: 'Vous gagnez des points d\'expérience en participant activement : en téléversant de vraies photographies, en proposant de nouveaux lieux, en complétant des évaluations et en recevant des reconnaissances de la communauté. Monter de niveau fait évoluer votre Passeport de voyageur, débloque des badges et reflète votre parcours en tant qu\'explorateur sur Ezetu.',
+          a: 'Vous gagnez des points d\'expérience en participant activement : en téléversant de vraies photographies, en proposant de nouveaux lieux, en complétant des évaluations et en recevant des reconnaissances de la communauté. Monter de niveau fait évoluer votre Passeport de voyageur, débloque des badges et reflète votre parcours en tant qu\'explorateur sur Ezetuz.',
         },
         {
           q: 'Comment signaler une fausse photo, générée par IA ou inappropriée ?',
-          a: 'Si vous repérez une image générée par IA, volée ou qui enfreint les règles de la communauté, vous pouvez la signaler directement depuis le bouton de signalement de la photo elle-même, ou en nous écrivant à info@ezetu.com en indiquant le lien ou le nom du lieu.',
+          a: 'Si vous repérez une image générée par IA, volée ou qui enfreint les règles de la communauté, vous pouvez la signaler directement depuis le bouton de signalement de la photo elle-même, ou en nous écrivant à info@ezetuz.com en indiquant le lien ou le nom du lieu.',
         },
       ],
     },
   ],
   contactText: 'Vous ne trouvez pas ce que vous cherchez ? Notre équipe est là pour vous aider avec toute question technique, suggestion ou incident.',
-  contactButton: 'Nous contacter : info@ezetu.com',
+  contactButton: 'Nous contacter : info@ezetuz.com',
 };
 
 const helpIT: HelpContent = {
   title: 'Aiuto e supporto',
-  subtitle: 'Centro assistenza di Ezetu',
+  subtitle: 'Centro assistenza di Ezetuz',
   tabs: [
     {
       id: 'foto',
       label: 'Fotografia e autenticità',
       faqs: [
         {
-          q: 'Che tipo di foto posso caricare su Ezetu?',
+          q: 'Che tipo di foto posso caricare su Ezetuz?',
           a: 'Fotografie reali di viaggi, paesaggi, natura, architettura o angoli speciali scattate da te. Le immagini generate da intelligenza artificiale, le foto scaricate da internet o materiale di banche immagini sono rigorosamente proibite.',
         },
         {
           q: 'Le foto scattate con il telefono cellulare sono accettate?',
-          a: 'Sì, certo. Su Ezetu valorizziamo lo sguardo, la luce e l\'autenticità del momento, non il prezzo della fotocamera. Sia le foto scattate con fotocamere professionali sia con smartphone sono benvenute, purché siano di buona qualità e nitide.',
+          a: 'Sì, certo. Su Ezetuz valorizziamo lo sguardo, la luce e l\'autenticità del momento, non il prezzo della fotocamera. Sia le foto scattate con fotocamere professionali sia con smartphone sono benvenute, purché siano di buona qualità e nitide.',
         },
         {
           q: 'È permesso modificare le foto (Lightroom, Photoshop)?',
@@ -432,11 +432,11 @@ const helpIT: HelpContent = {
         },
         {
           q: 'Cosa succede se un luogo si trova al confine tra due territori?',
-          a: 'Specifici punti di riferimento geografici come le Tre Cime di Lavaredo (nelle Dolomiti, proprio al confine tra le province di Belluno e Bolzano) o il Monte Everest (la cui vetta divide Nepal e Cina) appartengono ufficialmente a entrambi i territori. Su Ezetu sono collegati in modo condiviso e appaiono con piena equità nelle classifiche di entrambi i lati del confine.',
+          a: 'Specifici punti di riferimento geografici come le Tre Cime di Lavaredo (nelle Dolomiti, proprio al confine tra le province di Belluno e Bolzano) o il Monte Everest (la cui vetta divide Nepal e Cina) appartengono ufficialmente a entrambi i territori. Su Ezetuz sono collegati in modo condiviso e appaiono con piena equità nelle classifiche di entrambi i lati del confine.',
         },
         {
           q: 'Perché la mappa raggruppa i luoghi in numeri dinamici?',
-          a: 'Ezetu dispone di un sistema intelligente di raggruppamento cartografico: quando la mappa è rimpicciolita, i punti vicini si condensano in bolle numerate per mantenere lo schermo pulito e non saturarlo di spilli. Quando si clicca su un numero o si zooma, il cerchio si espande dolcemente e rivela i singoli luoghi.',
+          a: 'Ezetuz dispone di un sistema intelligente di raggruppamento cartografico: quando la mappa è rimpicciolita, i punti vicini si condensano in bolle numerate per mantenere lo schermo pulito e non saturarlo di spilli. Quando si clicca su un numero o si zooma, il cerchio si espande dolcemente e rivela i singoli luoghi.',
         },
         {
           q: 'A cosa serve la lista "Vorrei andare"?',
@@ -468,38 +468,38 @@ const helpIT: HelpContent = {
       faqs: [
         {
           q: 'Come funziona il concorso Foto del Mese e Foto dell\'Anno?',
-          a: 'Ogni mese, le fotografie meglio valutate dalla community competono per il riconoscimento di Foto del Mese. Le immagini messe in evidenza mensilmente entrano a far parte della selezione che concorrerà al premio annuale di Foto dell\'Anno su Ezetu.',
+          a: 'Ogni mese, le fotografie meglio valutate dalla community competono per il riconoscimento di Foto del Mese. Le immagini messe in evidenza mensilmente entrano a far parte della selezione che concorrerà al premio annuale di Foto dell\'Anno su Ezetuz.',
         },
         {
           q: 'Come si guadagnano punti esperienza e quali vantaggi offre salire di livello?',
-          a: 'Guadagni punti esperienza partecipando attivamente: caricando fotografie reali, proponendo nuovi luoghi, completando valutazioni e ricevendo riconoscimenti dalla community. Salire di livello fa evolvere il tuo Passaporto di viaggiatore, sblocca badge e riflette il tuo percorso come esploratore su Ezetu.',
+          a: 'Guadagni punti esperienza partecipando attivamente: caricando fotografie reali, proponendo nuovi luoghi, completando valutazioni e ricevendo riconoscimenti dalla community. Salire di livello fa evolvere il tuo Passaporto di viaggiatore, sblocca badge e riflette il tuo percorso come esploratore su Ezetuz.',
         },
         {
           q: 'Come segnalo una foto falsa, generata con IA o inappropriata?',
-          a: 'Se individui un\'immagine generata con IA, rubata o che viola le regole della community, puoi segnalarla direttamente dal pulsante di segnalazione della foto stessa, oppure scrivendoci a info@ezetu.com indicando il link o il nome del luogo.',
+          a: 'Se individui un\'immagine generata con IA, rubata o che viola le regole della community, puoi segnalarla direttamente dal pulsante di segnalazione della foto stessa, oppure scrivendoci a info@ezetuz.com indicando il link o il nome del luogo.',
         },
       ],
     },
   ],
   contactText: 'Non trovi quello che cerchi? Il nostro team è qui per aiutarti con qualsiasi dubbio tecnico, suggerimento o problema.',
-  contactButton: 'Contattaci: info@ezetu.com',
+  contactButton: 'Contattaci: info@ezetuz.com',
 };
 
 const helpDE: HelpContent = {
   title: 'Hilfe & Support',
-  subtitle: 'Ezetu Hilfe-Center',
+  subtitle: 'Ezetuz Hilfe-Center',
   tabs: [
     {
       id: 'foto',
       label: 'Fotografie & Authentizität',
       faqs: [
         {
-          q: 'Welche Art von Fotos kann ich auf Ezetu hochladen?',
+          q: 'Welche Art von Fotos kann ich auf Ezetuz hochladen?',
           a: 'Echte Fotografien von Reisen, Landschaften, Natur, Architektur oder besonderen Orten, die von Ihnen selbst aufgenommen wurden. KI-generierte Bilder, aus dem Internet heruntergeladene Fotos oder Stockbild-Material sind strengstens verboten.',
         },
         {
           q: 'Sind Fotos erlaubt, die mit dem Handy aufgenommen wurden?',
-          a: 'Ja, natürlich. Bei Ezetu schätzen wir den Blick, das Licht und die Authentizität des Moments, nicht den Preis der Kamera. Sowohl Fotos mit professionellen Kameras als auch mit Smartphones sind willkommen, solange sie gute Qualität und Schärfe aufweisen.',
+          a: 'Ja, natürlich. Bei Ezetuz schätzen wir den Blick, das Licht und die Authentizität des Moments, nicht den Preis der Kamera. Sowohl Fotos mit professionellen Kameras als auch mit Smartphones sind willkommen, solange sie gute Qualität und Schärfe aufweisen.',
         },
         {
           q: 'Ist das Bearbeiten von Fotos erlaubt (Lightroom, Photoshop)?',
@@ -521,11 +521,11 @@ const helpDE: HelpContent = {
         },
         {
           q: 'Was passiert, wenn ein Ort an der Grenze zwischen zwei Gebieten liegt?',
-          a: 'Bestimmte geografische Wahrzeichen wie die Tre Cime di Lavaredo (in den Dolomiten, genau an der Grenze zwischen den Provinzen Belluno und Bozen) oder der Mount Everest (dessen Gipfel Nepal und China trennt) gehören offiziell zu beiden Gebieten. Auf Ezetu sind sie auf geteilte Weise verknüpft und erscheinen mit völliger Fairness in den Rankings auf beiden Seiten der Grenze.',
+          a: 'Bestimmte geografische Wahrzeichen wie die Tre Cime di Lavaredo (in den Dolomiten, genau an der Grenze zwischen den Provinzen Belluno und Bozen) oder der Mount Everest (dessen Gipfel Nepal und China trennt) gehören offiziell zu beiden Gebieten. Auf Ezetuz sind sie auf geteilte Weise verknüpft und erscheinen mit völliger Fairness in den Rankings auf beiden Seiten der Grenze.',
         },
         {
           q: 'Warum gruppiert die Karte Orte in dynamische Zahlen?',
-          a: 'Ezetu verfügt über ein intelligentes kartografisches Cluster-System: Wenn die Karte herausgezoomt ist, verdichten sich nahegelegene Punkte zu nummerierten Blasen, um den Bildschirm sauber zu halten und eine Überladung mit Stecknadeln zu vermeiden. Wenn Sie auf eine Zahl klicken oder hineinzoomen, erweitert sich der Kreis sanft und zeigt die einzelnen Orte.',
+          a: 'Ezetuz verfügt über ein intelligentes kartografisches Cluster-System: Wenn die Karte herausgezoomt ist, verdichten sich nahegelegene Punkte zu nummerierten Blasen, um den Bildschirm sauber zu halten und eine Überladung mit Stecknadeln zu vermeiden. Wenn Sie auf eine Zahl klicken oder hineinzoomen, erweitert sich der Kreis sanft und zeigt die einzelnen Orte.',
         },
         {
           q: 'Wozu dient die Liste „Möchte ich hin“?',
@@ -557,38 +557,38 @@ const helpDE: HelpContent = {
       faqs: [
         {
           q: 'Wie funktioniert der Wettbewerb Foto des Monats und Foto des Jahres?',
-          a: 'Jeden Monat konkurrieren die von der Community am besten bewerteten Fotografien um die Anerkennung als Foto des Monats. Die monatlich hervorgehobenen Bilder werden Teil der Auswahl, die um den jährlichen Preis Foto des Jahres auf Ezetu wetteifern wird.',
+          a: 'Jeden Monat konkurrieren die von der Community am besten bewerteten Fotografien um die Anerkennung als Foto des Monats. Die monatlich hervorgehobenen Bilder werden Teil der Auswahl, die um den jährlichen Preis Foto des Jahres auf Ezetuz wetteifern wird.',
         },
         {
           q: 'Wie verdient man Erfahrungspunkte und welche Vorteile hat das Aufsteigen im Level?',
-          a: 'Sie verdienen Erfahrungspunkte durch aktive Teilnahme: das Hochladen echter Fotografien, das Einbringen neuer Orte, das Ausfüllen von Bewertungen und das Erhalten von Anerkennungen der Community. Das Aufsteigen im Level entwickelt Ihren Reisepass weiter, schaltet Abzeichen frei und spiegelt Ihren Werdegang als Entdecker auf Ezetu wider.',
+          a: 'Sie verdienen Erfahrungspunkte durch aktive Teilnahme: das Hochladen echter Fotografien, das Einbringen neuer Orte, das Ausfüllen von Bewertungen und das Erhalten von Anerkennungen der Community. Das Aufsteigen im Level entwickelt Ihren Reisepass weiter, schaltet Abzeichen frei und spiegelt Ihren Werdegang als Entdecker auf Ezetuz wider.',
         },
         {
           q: 'Wie melde ich ein gefälschtes, KI-generiertes oder unangemessenes Foto?',
-          a: 'Wenn Sie ein KI-generiertes, gestohlenes oder regelbrechendes Bild erkennen, können Sie es direkt über die Meldefunktion des Fotos selbst melden oder uns unter info@ezetu.com schreiben und dabei den Link oder den Namen des Ortes angeben.',
+          a: 'Wenn Sie ein KI-generiertes, gestohlenes oder regelbrechendes Bild erkennen, können Sie es direkt über die Meldefunktion des Fotos selbst melden oder uns unter info@ezetuz.com schreiben und dabei den Link oder den Namen des Ortes angeben.',
         },
       ],
     },
   ],
   contactText: 'Sie finden nicht, was Sie suchen? Unser Team ist hier, um Ihnen bei technischen Fragen, Vorschlägen oder Problemen zu helfen.',
-  contactButton: 'Kontakt: info@ezetu.com',
+  contactButton: 'Kontakt: info@ezetuz.com',
 };
 
 const helpPT: HelpContent = {
   title: 'Ajuda e suporte',
-  subtitle: 'Centro de ajuda do Ezetu',
+  subtitle: 'Centro de ajuda do Ezetuz',
   tabs: [
     {
       id: 'foto',
       label: 'Fotografia e autenticidade',
       faqs: [
         {
-          q: 'Que tipo de fotos posso carregar para o Ezetu?',
+          q: 'Que tipo de fotos posso carregar para o Ezetuz?',
           a: 'Fotografias reais de viagens, paisagens, natureza, arquitetura ou recantos especiais tiradas por ti mesmo. Não são permitidas imagens geradas por Inteligência Artificial, fotos descarregadas da internet nem material de bancos de imagens.',
         },
         {
           q: 'São permitidas fotos tiradas com o telemóvel?',
-          a: 'Sim, claro. No Ezetu valorizamos o olhar, a luz e a autenticidade do momento, não o preço da câmara. Tanto fotografias tiradas com câmara profissional como com smartphone são bem-vindas, desde que tenham boa qualidade e nitidez.',
+          a: 'Sim, claro. No Ezetuz valorizamos o olhar, a luz e a autenticidade do momento, não o preço da câmara. Tanto fotografias tiradas com câmara profissional como com smartphone são bem-vindas, desde que tenham boa qualidade e nitidez.',
         },
         {
           q: 'É permitido editar as fotos (Lightroom, Photoshop)?',
@@ -610,11 +610,11 @@ const helpPT: HelpContent = {
         },
         {
           q: 'O que acontece se um local estiver na fronteira entre dois territórios?',
-          a: 'Marcos geográficos concretos como as Tre Cime di Lavaredo (nas Dolomitas, mesmo na fronteira entre as províncias de Belluno e Bolzano) ou o Monte Evereste (cujo cume divide o Nepal e a China) pertencem oficialmente a ambos os territórios. No Ezetu estão ligados de forma partilhada e aparecem com total justiça nos rankings de ambos os lados da fronteira.',
+          a: 'Marcos geográficos concretos como as Tre Cime di Lavaredo (nas Dolomitas, mesmo na fronteira entre as províncias de Belluno e Bolzano) ou o Monte Evereste (cujo cume divide o Nepal e a China) pertencem oficialmente a ambos os territórios. No Ezetuz estão ligados de forma partilhada e aparecem com total justiça nos rankings de ambos os lados da fronteira.',
         },
         {
           q: 'Porque é que o mapa agrupa os locais em números dinâmicos?',
-          a: 'O Ezetu integra um sistema inteligente de agrupamento cartográfico: quando o mapa está afastado, os pontos próximos condensam-se em bolhas numéricas para manter o ecrã limpo e não saturar com marcadores. Ao clicar sobre qualquer número ou aproximar o zoom, o círculo expande-se suavemente e revela os recantos individuais.',
+          a: 'O Ezetuz integra um sistema inteligente de agrupamento cartográfico: quando o mapa está afastado, os pontos próximos condensam-se em bolhas numéricas para manter o ecrã limpo e não saturar com marcadores. Ao clicar sobre qualquer número ou aproximar o zoom, o círculo expande-se suavemente e revela os recantos individuais.',
         },
         {
           q: 'Para que serve a lista "Quero ir"?',
@@ -646,43 +646,43 @@ const helpPT: HelpContent = {
       faqs: [
         {
           q: 'Como funciona o concurso da Foto do Mês e do Ano?',
-          a: 'Todos os meses, as fotografias mais votadas pela comunidade competem pelo reconhecimento de Foto do Mês. As imagens destacadas mensalmente passam a fazer parte da seleção que concorrerá ao prémio anual de Foto do Ano no Ezetu.',
+          a: 'Todos os meses, as fotografias mais votadas pela comunidade competem pelo reconhecimento de Foto do Mês. As imagens destacadas mensalmente passam a fazer parte da seleção que concorrerá ao prémio anual de Foto do Ano no Ezetuz.',
         },
         {
           q: 'Como se ganhan pontos de experiência e que vantagens tem subir de nível?',
-          a: 'Ganhas pontos de experiência ao participar ativamente: carregando fotografias reais, sugerindo novos locais, completando avaliações e recebendo reconhecimentos da comunidade. Subir de nível faz evoluir o teu Passaporte de viajante, desbloqueia medalhas e reflete o teu percurso como explorador no Ezetu.',
+          a: 'Ganhas pontos de experiência ao participar ativamente: carregando fotografias reais, sugerindo novos locais, completando avaliações e recebendo reconhecimentos da comunidade. Subir de nível faz evoluir o teu Passaporte de viajante, desbloqueia medalhas e reflete o teu percurso como explorador no Ezetuz.',
         },
         {
           q: 'Como denuncio uma foto falsa, gerada por IA ou inapropriada?',
-          a: 'Se detetares uma imagem gerada por IA, roubada de outro autor ou que incumpra as regras da comunidade, podes denunciá-la diretamente através da opção de denúncia na própria fotografia ou escrevendo-nos para info@ezetu.com indicando a ligação ou o nome do local.',
+          a: 'Se detetares uma imagem gerada por IA, roubada de outro autor ou que incumpra as regras da comunidade, podes denunciá-la diretamente através da opção de denúncia na própria fotografia ou escrevendo-nos para info@ezetuz.com indicando a ligação ou o nome do local.',
         },
       ],
     },
   ],
   contactText: 'Não encontras o que procuras? A nossa equipa está aqui para te ajudar com qualquer dúvida técnica, sugestão ou problema.',
-  contactButton: 'Contactar: info@ezetu.com',
+  contactButton: 'Contactar: info@ezetuz.com',
 };
 
 /* ───────────── TERMS CONTENT ───────────── */
 
 const termsEUS: TermsContent = {
   title: 'Baldintzak eta pribatutasuna',
-  subtitle: 'Ezetu komunitate bidezko eta benetakoa izaten laguntzen duten baldintzak.',
+  subtitle: 'Ezetuz komunitate bidezko eta benetakoa izaten laguntzen duten baldintzak.',
   blocks: [
     {
       title: 'Jabetza intelektuala (% 100 egilearena)',
       points: [
         {
           title: 'Zure argazkiak zureak dira',
-          text: 'Une oro gordetzen dituzu Ezetura igotzen dituzun argazkien gaineko egile-eskubideen eta jabetza intelektualaren % 100.',
+          text: 'Une oro gordetzen dituzu Ezetuzera igotzen dituzun argazkien gaineko egile-eskubideen eta jabetza intelektualaren % 100.',
         },
         {
           title: 'Bistaratze-lizentzia',
-          text: 'Irudi bat argitaratzean, Ezeturi lizentzia doakoa, ez-esklusiboa eta ezeztagarria ematen diozu plataformaren barruan erakusteko, betiere zure egiletza aitortuz.',
+          text: 'Irudi bat argitaratzean, Ezetuzeri lizentzia doakoa, ez-esklusiboa eta ezeztagarria ematen diozu plataformaren barruan erakusteko, betiere zure egiletza aitortuz.',
         },
         {
           title: 'Hirugarrenei saldu gabe',
-          text: 'Ezetuk ez dizkie inoiz zure argazkiak salduko edo lagako irudi-bankuei edo hirugarrenei zure baimenik gabe.',
+          text: 'Ezetuzek ez dizkie inoiz zure argazkiak salduko edo lagako irudi-bankuei edo hirugarrenei zure baimenik gabe.',
         },
       ],
     },
@@ -699,7 +699,7 @@ const termsEUS: TermsContent = {
         },
         {
           title: 'Moderazioa',
-          text: 'Ezetuk arauak hausten dituen edukia kentzeko eskubidea du.',
+          text: 'Ezetuzek arauak hausten dituen edukia kentzeko eskubidea du.',
         },
       ],
     },
@@ -720,11 +720,11 @@ const termsEUS: TermsContent = {
         },
         {
           title: 'Cookieak eta biltegiratze teknikoa',
-          text: 'Ezetuk ez du publizitate-cookierik edo hirugarrenen jarraitzaile komertzialik erabiltzen. Zure saioa, hizkuntza eta itxura-hobespenak gordetzeko funtsezko biltegiratze teknikoa baino ez dugu erabiltzen.',
+          text: 'Ezetuzek ez du publizitate-cookierik edo hirugarrenen jarraitzaile komertzialik erabiltzen. Zure saioa, hizkuntza eta itxura-hobespenak gordetzeko funtsezko biltegiratze teknikoa baino ez dugu erabiltzen.',
         },
         {
           title: 'Zure eskubideak',
-          text: 'Edonoiz balia ditzakezu eskubideak info@ezetu.com helbidera idatziz.',
+          text: 'Edonoiz balia ditzakezu eskubideak info@ezetuz.com helbidera idatziz.',
         },
       ],
     },
@@ -734,22 +734,22 @@ const termsEUS: TermsContent = {
 
 const termsES: TermsContent = {
   title: 'Términos y privacidad',
-  subtitle: 'Las condiciones que hacen de Ezetu una comunidad justa y auténtica.',
+  subtitle: 'Las condiciones que hacen de Ezetuz una comunidad justa y auténtica.',
   blocks: [
     {
       title: 'Propiedad Intelectual (100 % del autor)',
       points: [
         {
           title: 'Tus fotos son tuyas',
-          text: 'Conservas en todo momento el 100 % de los derechos de autor y la propiedad intelectual sobre las fotografías que subas a Ezetu.',
+          text: 'Conservas en todo momento el 100 % de los derechos de autor y la propiedad intelectual sobre las fotografías que subas a Ezetuz.',
         },
         {
           title: 'Licencia de visualización',
-          text: 'Al publicar una imagen, únicamente concedes a Ezetu una licencia gratuita, no exclusiva y revocable para mostrarla dentro de la plataforma (galerías, mapas, rankings, concursos y menciones de la comunidad), siempre reconociendo tu autoría.',
+          text: 'Al publicar una imagen, únicamente concedes a Ezetuz una licencia gratuita, no exclusiva y revocable para mostrarla dentro de la plataforma (galerías, mapas, rankings, concursos y menciones de la comunidad), siempre reconociendo tu autoría.',
         },
         {
           title: 'Sin venta a terceros',
-          text: 'Ezetu nunca venderá ni cederá tus fotografías a bancos de imágenes o terceros sin tu consentimiento expreso. Si decides eliminar una fotografía o cerrar tu cuenta, se retirará de la plataforma.',
+          text: 'Ezetuz nunca venderá ni cederá tus fotografías a bancos de imágenes o terceros sin tu consentimiento expreso. Si decides eliminar una fotografía o cerrar tu cuenta, se retirará de la plataforma.',
         },
       ],
     },
@@ -758,7 +758,7 @@ const termsES: TermsContent = {
       points: [
         {
           title: 'Autenticidad ante todo',
-          text: 'Ezetu es una comunidad de fotografía real de viajes y naturaleza. Queda estrictamente prohibido subir imágenes generadas total o parcialmente mediante Inteligencia Artificial, fotomontajes engañosos o fotografías de las que no seas el autor legítimo.',
+          text: 'Ezetuz es una comunidad de fotografía real de viajes y naturaleza. Queda estrictamente prohibido subir imágenes generadas total o parcialmente mediante Inteligencia Artificial, fotomontajes engañosos o fotografías de las que no seas el autor legítimo.',
         },
         {
           title: 'Respeto y convivencia',
@@ -766,7 +766,7 @@ const termsES: TermsContent = {
         },
         {
           title: 'Moderación',
-          text: 'Ezetu se reserva el derecho de retirar cualquier contenido que incumpla estas normas y de suspender las cuentas que infrinjan reiteradamente el compromiso de autenticidad.',
+          text: 'Ezetuz se reserva el derecho de retirar cualquier contenido que incumpla estas normas y de suspender las cuentas que infrinjan reiteradamente el compromiso de autenticidad.',
         },
       ],
     },
@@ -787,11 +787,11 @@ const termsES: TermsContent = {
         },
         {
           title: 'Cookies y almacenamiento técnico',
-          text: 'Ezetu no utiliza cookies publicitarias ni rastreadores comerciales de terceros. Únicamente empleamos almacenamiento técnico esencial del navegador para mantener tu sesión activa, tu idioma y tus preferencias visuales.',
+          text: 'Ezetuz no utiliza cookies publicitarias ni rastreadores comerciales de terceros. Únicamente empleamos almacenamiento técnico esencial del navegador para mantener tu sesión activa, tu idioma y tus preferencias visuales.',
         },
         {
           title: 'Tus derechos',
-          text: 'Puedes ejercer en cualquier momento tus derechos de acceso, rectificación, supresión (derecho al olvido), limitación, oposición y portabilidad escribiéndonos a info@ezetu.com.',
+          text: 'Puedes ejercer en cualquier momento tus derechos de acceso, rectificación, supresión (derecho al olvido), limitación, oposición y portabilidad escribiéndonos a info@ezetuz.com.',
         },
       ],
     },
@@ -801,22 +801,22 @@ const termsES: TermsContent = {
 
 const termsEN: TermsContent = {
   title: 'Terms & Privacy',
-  subtitle: 'The conditions that make Ezetu a fair and authentic community.',
+  subtitle: 'The conditions that make Ezetuz a fair and authentic community.',
   blocks: [
     {
       title: 'Intellectual Property (100% the author\'s)',
       points: [
         {
           title: 'Your photos are yours',
-          text: 'You retain at all times 100% of the copyright and intellectual property over the photographs you upload to Ezetu.',
+          text: 'You retain at all times 100% of the copyright and intellectual property over the photographs you upload to Ezetuz.',
         },
         {
           title: 'Display license',
-          text: 'By publishing an image, you only grant Ezetu a free, non-exclusive and revocable license to display it within the platform (galleries, maps, rankings, contests and community mentions), always acknowledging your authorship.',
+          text: 'By publishing an image, you only grant Ezetuz a free, non-exclusive and revocable license to display it within the platform (galleries, maps, rankings, contests and community mentions), always acknowledging your authorship.',
         },
         {
           title: 'No sale to third parties',
-          text: 'Ezetu will never sell or transfer your photographs to stock-image banks or third parties without your express consent. If you decide to delete a photograph or close your account, it will be removed from the platform.',
+          text: 'Ezetuz will never sell or transfer your photographs to stock-image banks or third parties without your express consent. If you decide to delete a photograph or close your account, it will be removed from the platform.',
         },
       ],
     },
@@ -825,7 +825,7 @@ const termsEN: TermsContent = {
       points: [
         {
           title: 'Authenticity above all',
-          text: 'Ezetu is a community of real travel and nature photography. It is strictly prohibited to upload images generated totally or partially by Artificial Intelligence, deceptive photomontages or photographs of which you are not the legitimate author.',
+          text: 'Ezetuz is a community of real travel and nature photography. It is strictly prohibited to upload images generated totally or partially by Artificial Intelligence, deceptive photomontages or photographs of which you are not the legitimate author.',
         },
         {
           title: 'Respect and coexistence',
@@ -833,7 +833,7 @@ const termsEN: TermsContent = {
         },
         {
           title: 'Moderation',
-          text: 'Ezetu reserves the right to remove any content that breaches these rules and to suspend accounts that repeatedly violate the authenticity commitment.',
+          text: 'Ezetuz reserves the right to remove any content that breaches these rules and to suspend accounts that repeatedly violate the authenticity commitment.',
         },
       ],
     },
@@ -854,11 +854,11 @@ const termsEN: TermsContent = {
         },
         {
           title: 'Cookies and technical storage',
-          text: 'Ezetu does not use advertising cookies or third-party commercial trackers. We only use essential technical browser storage to keep your session active, your language and your visual preferences.',
+          text: 'Ezetuz does not use advertising cookies or third-party commercial trackers. We only use essential technical browser storage to keep your session active, your language and your visual preferences.',
         },
         {
           title: 'Your rights',
-          text: 'You may exercise at any time your rights of access, rectification, erasure (right to be forgotten), restriction, objection and portability by writing to us at info@ezetu.com.',
+          text: 'You may exercise at any time your rights of access, rectification, erasure (right to be forgotten), restriction, objection and portability by writing to us at info@ezetuz.com.',
         },
       ],
     },
@@ -868,22 +868,22 @@ const termsEN: TermsContent = {
 
 const termsFR: TermsContent = {
   title: 'Conditions et confidentialité',
-  subtitle: 'Les conditions qui font d\'Ezetu une communauté juste et authentique.',
+  subtitle: 'Les conditions qui font d\'Ezetuz une communauté juste et authentique.',
   blocks: [
     {
       title: 'Propriété intellectuelle (100 % à l\'auteur)',
       points: [
         {
           title: 'Vos photos sont les vôtres',
-          text: 'Vous conservez à tout moment 100 % des droits d\'auteur et de la propriété intellectuelle sur les photographies que vous téléversez sur Ezetu.',
+          text: 'Vous conservez à tout moment 100 % des droits d\'auteur et de la propriété intellectuelle sur les photographies que vous téléversez sur Ezetuz.',
         },
         {
           title: 'Licence d\'affichage',
-          text: 'En publiant une image, vous accordez uniquement à Ezetu une licence gratuite, non exclusive et révocable pour l\'afficher dans la plateforme (galeries, cartes, classements, concours et mentions de la communauté), en reconnaissant toujours votre paternité.',
+          text: 'En publiant une image, vous accordez uniquement à Ezetuz une licence gratuite, non exclusive et révocable pour l\'afficher dans la plateforme (galeries, cartes, classements, concours et mentions de la communauté), en reconnaissant toujours votre paternité.',
         },
         {
           title: 'Pas de vente à des tiers',
-          text: 'Ezetu ne vendra ni ne cédera jamais vos photographies à des banques d\'images ou à des tiers sans votre consentement exprès. Si vous décidez de supprimer une photographie ou de fermer votre compte, elle sera retirée de la plateforme.',
+          text: 'Ezetuz ne vendra ni ne cédera jamais vos photographies à des banques d\'images ou à des tiers sans votre consentement exprès. Si vous décidez de supprimer une photographie ou de fermer votre compte, elle sera retirée de la plateforme.',
         },
       ],
     },
@@ -892,7 +892,7 @@ const termsFR: TermsContent = {
       points: [
         {
           title: 'L\'authenticité avant tout',
-          text: 'Ezetu est une communauté de photographie réelle de voyages et de nature. Il est strictement interdit de téléverser des images générées totalement ou partiellement par intelligence artificielle, des photomontages trompeurs ou des photographies dont vous n\'êtes pas l\'auteur légitime.',
+          text: 'Ezetuz est une communauté de photographie réelle de voyages et de nature. Il est strictement interdit de téléverser des images générées totalement ou partiellement par intelligence artificielle, des photomontages trompeurs ou des photographies dont vous n\'êtes pas l\'auteur légitime.',
         },
         {
           title: 'Respect et coexistence',
@@ -900,7 +900,7 @@ const termsFR: TermsContent = {
         },
         {
           title: 'Modération',
-          text: 'Ezetu se réserve le droit de retirer tout contenu enfreignant ces règles et de suspendre les comptes qui enfreignent à plusieurs reprises l\'engagement d\'authenticité.',
+          text: 'Ezetuz se réserve le droit de retirer tout contenu enfreignant ces règles et de suspendre les comptes qui enfreignent à plusieurs reprises l\'engagement d\'authenticité.',
         },
       ],
     },
@@ -921,11 +921,11 @@ const termsFR: TermsContent = {
         },
         {
           title: 'Cookies et stockage technique',
-          text: 'Ezetu n\'utilise ni cookies publicitaires ni traceurs commerciaux tiers. Nous utilisons uniquement le stockage technique essentiel du navigateur pour maintenir votre session active, votre langue et vos préférences d\'affichage.',
+          text: 'Ezetuz n\'utilise ni cookies publicitaires ni traceurs commerciaux tiers. Nous utilisons uniquement le stockage technique essentiel du navigateur pour maintenir votre session active, votre langue et vos préférences d\'affichage.',
         },
         {
           title: 'Vos droits',
-          text: 'Vous pouvez exercer à tout moment vos droits d\'accès, de rectification, d\'effacement (droit à l\'oubli), de limitation, d\'opposition et de portabilité en nous écrivant à info@ezetu.com.',
+          text: 'Vous pouvez exercer à tout moment vos droits d\'accès, de rectification, d\'effacement (droit à l\'oubli), de limitation, d\'opposition et de portabilité en nous écrivant à info@ezetuz.com.',
         },
       ],
     },
@@ -935,22 +935,22 @@ const termsFR: TermsContent = {
 
 const termsIT: TermsContent = {
   title: 'Termini e privacy',
-  subtitle: 'Le condizioni che fanno di Ezetu una community equa e autentica.',
+  subtitle: 'Le condizioni che fanno di Ezetuz una community equa e autentica.',
   blocks: [
     {
       title: 'Proprietà Intellettuale (100% dell\'autore)',
       points: [
         {
           title: 'Le tue foto sono tue',
-          text: 'Conservi in ogni momento il 100% dei diritti d\'autore e della proprietà intellettuale sulle fotografie che carichi su Ezetu.',
+          text: 'Conservi in ogni momento il 100% dei diritti d\'autore e della proprietà intellettuale sulle fotografie che carichi su Ezetuz.',
         },
         {
           title: 'Licenza di visualizzazione',
-          text: 'Pubblicando un\'immagine, concedi solo a Ezetu una licenza gratuita, non esclusiva e revocabile per mostrarla all\'interno della piattaforma (gallerie, mappe, classifiche, concorsi e menzioni della community), riconoscendo sempre la tua paternità.',
+          text: 'Pubblicando un\'immagine, concedi solo a Ezetuz una licenza gratuita, non esclusiva e revocabile per mostrarla all\'interno della piattaforma (gallerie, mappe, classifiche, concorsi e menzioni della community), riconoscendo sempre la tua paternità.',
         },
         {
           title: 'Nessuna vendita a terzi',
-          text: 'Ezetu non venderà mai né cederà le tue fotografie a banche immagini o a terzi senza il tuo esplicito consenso. Se decidi di eliminare una fotografia o chiudere il tuo account, verrà rimossa dalla piattaforma.',
+          text: 'Ezetuz non venderà mai né cederà le tue fotografie a banche immagini o a terzi senza il tuo esplicito consenso. Se decidi di eliminare una fotografia o chiudere il tuo account, verrà rimossa dalla piattaforma.',
         },
       ],
     },
@@ -959,7 +959,7 @@ const termsIT: TermsContent = {
       points: [
         {
           title: 'Autenticità prima di tutto',
-          text: 'Ezetu è una community di fotografia reale di viaggi e natura. È severamente proibito caricare immagini generate totalmente o parzialmente mediante Intelligenza Artificiale, fotomontaggi ingannevoli o fotografie di cui non sei il legittimo autore.',
+          text: 'Ezetuz è una community di fotografia reale di viaggi e natura. È severamente proibito caricare immagini generate totalmente o parzialmente mediante Intelligenza Artificiale, fotomontaggi ingannevoli o fotografie di cui non sei il legittimo autore.',
         },
         {
           title: 'Rispetto e convivenza',
@@ -967,7 +967,7 @@ const termsIT: TermsContent = {
         },
         {
           title: 'Moderazione',
-          text: 'Ezetu si riserva il diritto di rimuovere qualsiasi contenuto che violi queste regole e di sospendere gli account che infrangono ripetutamente l\'impegno di autenticità.',
+          text: 'Ezetuz si riserva il diritto di rimuovere qualsiasi contenuto che violi queste regole e di sospendere gli account che infrangono ripetutamente l\'impegno di autenticità.',
         },
       ],
     },
@@ -988,11 +988,11 @@ const termsIT: TermsContent = {
         },
         {
           title: 'Cookie e archiviazione tecnica',
-          text: 'Ezetu non utilizza cookie pubblicitari né traccianti commerciali di terze parti. Utilizziamo esclusivamente l\'archiviazione tecnica essenziale del browser per mantenere attiva la sessione, la lingua e le preferenze visive.',
+          text: 'Ezetuz non utilizza cookie pubblicitari né traccianti commerciali di terze parti. Utilizziamo esclusivamente l\'archiviazione tecnica essenziale del browser per mantenere attiva la sessione, la lingua e le preferenze visive.',
         },
         {
           title: 'I tuoi diritti',
-          text: 'Puoi esercitare in qualsiasi momento i tuoi diritti di accesso, rettifica, cancellazione (diritto all\'oblio), limitazione, opposizione e portabilità scrivendoci a info@ezetu.com.',
+          text: 'Puoi esercitare in qualsiasi momento i tuoi diritti di accesso, rettifica, cancellazione (diritto all\'oblio), limitazione, opposizione e portabilità scrivendoci a info@ezetuz.com.',
         },
       ],
     },
@@ -1002,22 +1002,22 @@ const termsIT: TermsContent = {
 
 const termsDE: TermsContent = {
   title: 'Nutzungsbedingungen & Datenschutz',
-  subtitle: 'Die Bedingungen, die Ezetu zu einer fairen und authentischen Community machen.',
+  subtitle: 'Die Bedingungen, die Ezetuz zu einer fairen und authentischen Community machen.',
   blocks: [
     {
       title: 'Urheberrecht (100 % des Autors)',
       points: [
         {
           title: 'Ihre Fotos gehören Ihnen',
-          text: 'Sie behalten jederzeit 100 % der Urheberrechte und des geistigen Eigentums an den Fotografien, die Sie auf Ezetu hochladen.',
+          text: 'Sie behalten jederzeit 100 % der Urheberrechte und des geistigen Eigentums an den Fotografien, die Sie auf Ezetuz hochladen.',
         },
         {
           title: 'Anzeigelizenz',
-          text: 'Durch die Veröffentlichung eines Bildes räumen Sie Ezetu lediglich eine kostenlose, nicht-exklusive und widerrufbare Lizenz ein, es innerhalb der Plattform anzuzeigen (Galerien, Karten, Rankings, Wettbewerbe und Community-Nennungen), wobei stets Ihre Urheberschaft anerkannt wird.',
+          text: 'Durch die Veröffentlichung eines Bildes räumen Sie Ezetuz lediglich eine kostenlose, nicht-exklusive und widerrufbare Lizenz ein, es innerhalb der Plattform anzuzeigen (Galerien, Karten, Rankings, Wettbewerbe und Community-Nennungen), wobei stets Ihre Urheberschaft anerkannt wird.',
         },
         {
           title: 'Kein Verkauf an Dritte',
-          text: 'Ezetu wird Ihre Fotografien niemals ohne Ihre ausdrückliche Zustimmung an Stockbild-Banken oder Dritte verkaufen oder übertragen. Wenn Sie sich entscheiden, eine Fotografie zu löschen oder Ihr Konto zu schließen, wird sie von der Plattform entfernt.',
+          text: 'Ezetuz wird Ihre Fotografien niemals ohne Ihre ausdrückliche Zustimmung an Stockbild-Banken oder Dritte verkaufen oder übertragen. Wenn Sie sich entscheiden, eine Fotografie zu löschen oder Ihr Konto zu schließen, wird sie von der Plattform entfernt.',
         },
       ],
     },
@@ -1026,7 +1026,7 @@ const termsDE: TermsContent = {
       points: [
         {
           title: 'Authentizität vor allem',
-          text: 'Ezetu ist eine Community für echte Reise- und Naturfotografie. Es ist strengstens verboten, Bilder hochzuladen, die ganz oder teilweise durch Künstliche Intelligenz generiert wurden, irreführende Fotomontagen oder Fotografien, deren rechtmäßiger Autor Sie nicht sind.',
+          text: 'Ezetuz ist eine Community für echte Reise- und Naturfotografie. Es ist strengstens verboten, Bilder hochzuladen, die ganz oder teilweise durch Künstliche Intelligenz generiert wurden, irreführende Fotomontagen oder Fotografien, deren rechtmäßiger Autor Sie nicht sind.',
         },
         {
           title: 'Respekt und Zusammenleben',
@@ -1034,7 +1034,7 @@ const termsDE: TermsContent = {
         },
         {
           title: 'Moderation',
-          text: 'Ezetu behält sich das Recht vor, alle Inhalte zu entfernen, die gegen diese Regeln verstoßen, und Konten zu sperren, die wiederholt gegen die Authentizitätsverpflichtung verstoßen.',
+          text: 'Ezetuz behält sich das Recht vor, alle Inhalte zu entfernen, die gegen diese Regeln verstoßen, und Konten zu sperren, die wiederholt gegen die Authentizitätsverpflichtung verstoßen.',
         },
       ],
     },
@@ -1055,11 +1055,11 @@ const termsDE: TermsContent = {
         },
         {
           title: 'Cookies und technische Speicherung',
-          text: 'Ezetu verwendet keine Werbe-Cookies und keine kommerziellen Tracker von Drittanbietern. Wir nutzen ausschließlich die technisch notwendige Speicherung Ihres Browsers, um Ihre Sitzung, Sprache und Darstellungseinstellungen beizubehalten.',
+          text: 'Ezetuz verwendet keine Werbe-Cookies und keine kommerziellen Tracker von Drittanbietern. Wir nutzen ausschließlich die technisch notwendige Speicherung Ihres Browsers, um Ihre Sitzung, Sprache und Darstellungseinstellungen beizubehalten.',
         },
         {
           title: 'Ihre Rechte',
-          text: 'Sie können jederzeit Ihre Rechte auf Zugang, Berichtigung, Löschung (Recht auf Vergessenwerden), Einschränkung, Widerspruch und Übertragbarkeit ausüben, indem Sie uns unter info@ezetu.com schreiben.',
+          text: 'Sie können jederzeit Ihre Rechte auf Zugang, Berichtigung, Löschung (Recht auf Vergessenwerden), Einschränkung, Widerspruch und Übertragbarkeit ausüben, indem Sie uns unter info@ezetuz.com schreiben.',
         },
       ],
     },
@@ -1069,22 +1069,22 @@ const termsDE: TermsContent = {
 
 const termsPT: TermsContent = {
   title: 'Termos e privacidade',
-  subtitle: 'As condições que fazem do Ezetu uma comunidade justa e autêntica.',
+  subtitle: 'As condições que fazem do Ezetuz uma comunidade justa e autêntica.',
   blocks: [
     {
       title: 'Propriedade Intelectual (100% do autor)',
       points: [
         {
           title: 'As tuas fotos são tuas',
-          text: 'Conservas em todo o momento 100% dos direitos de autor e a propriedade intelectual sobre as fotografias que carregas para o Ezetu.',
+          text: 'Conservas em todo o momento 100% dos direitos de autor e a propriedade intelectual sobre as fotografias que carregas para o Ezetuz.',
         },
         {
           title: 'Licença de exibição',
-          text: 'Ao publicar uma imagem, apenas concedes ao Ezetu uma licença gratuita, não exclusiva e revogável para a exibir na plataforma (galerias, mapas, rankings, concursos e menções da comunidade), reconhecendo sempre a tua autoria.',
+          text: 'Ao publicar uma imagem, apenas concedes ao Ezetuz uma licença gratuita, não exclusiva e revogável para a exibir na plataforma (galerias, mapas, rankings, concursos e menções da comunidade), reconhecendo sempre a tua autoria.',
         },
         {
           title: 'Sem venda a terceiros',
-          text: 'O Ezetu nunca venderá nem cederá as tuas fotografias a bancos de imagens ou terceiros sem o teu consentimento expresso. Se decidires eliminar uma fotografia ou encerrar a tua conta, será retirada da plataforma.',
+          text: 'O Ezetuz nunca venderá nem cederá as tuas fotografias a bancos de imagens ou terceiros sem o teu consentimento expresso. Se decidires eliminar uma fotografia ou encerrar a tua conta, será retirada da plataforma.',
         },
       ],
     },
@@ -1093,7 +1093,7 @@ const termsPT: TermsContent = {
       points: [
         {
           title: 'Autenticidade acima de tudo',
-          text: 'O Ezetu é uma comunidade de fotografia real de viagens e natureza. É estritamente proibido carregar imagens geradas total ou parcialmente por Inteligência Artificial, fotomontagens enganosas ou fotografias das quais não sejas o autor legítimo.',
+          text: 'O Ezetuz é uma comunidade de fotografia real de viagens e natureza. É estritamente proibido carregar imagens geradas total ou parcialmente por Inteligência Artificial, fotomontagens enganosas ou fotografias das quais não sejas o autor legítimo.',
         },
         {
           title: 'Respeito e convivência',
@@ -1101,7 +1101,7 @@ const termsPT: TermsContent = {
         },
         {
           title: 'Moderação',
-          text: 'O Ezetu reserva-se o direito de retirar qualquer conteúdo que incumpra estas regras e de suspender as contas que infrinjam reiteradamente o compromisso de autenticidade.',
+          text: 'O Ezetuz reserva-se o direito de retirar qualquer conteúdo que incumpra estas regras e de suspender as contas que infrinjam reiteradamente o compromisso de autenticidade.',
         },
       ],
     },
@@ -1122,11 +1122,11 @@ const termsPT: TermsContent = {
         },
         {
           title: 'Cookies e armazenamento técnico',
-          text: 'O Ezetu não utiliza cookies publicitários nem rastreadores comerciais de terceiros. Utilizamos apenas armazenamento técnico essencial do navegador para manter a tua sessão ativa, o idioma e as tuas preferências visuais.',
+          text: 'O Ezetuz não utiliza cookies publicitários nem rastreadores comerciais de terceiros. Utilizamos apenas armazenamento técnico essencial do navegador para manter a tua sessão ativa, o idioma e as tuas preferências visuais.',
         },
         {
           title: 'Os teus direitos',
-          text: 'Podes exercer em qualquer momento os teus direitos de acesso, retificação, apagamento (direito ao esquecimento), limitação, oposição e portabilidade escrevendo-nos para info@ezetu.com.',
+          text: 'Podes exercer em qualquer momento os teus direitos de acesso, retificação, apagamento (direito ao esquecimento), limitação, oposição e portabilidade escrevendo-nos para info@ezetuz.com.',
         },
       ],
     },
