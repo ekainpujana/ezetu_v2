@@ -140,14 +140,14 @@ useEffect(() => {
         <footer className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 py-6 pb-24 md:pb-6 text-center">
           <p className="font-normal">
             {({
-              ES: '© 2026 Ezetu. Todos los derechos reservados.',
-              EUS: '© 2026 Ezetu. Eskubide guztiak erreserbatuta.',
-              EN: '© 2026 Ezetu. All rights reserved.',
-              FR: '© 2026 Ezetu. Tous droits réservés.',
-              DE: '© 2026 Ezetu. Alle Rechte vorbehalten.',
-              IT: '© 2026 Ezetu. Tutti i diritti riservati.',
-              PT: '© 2026 Ezetu. Todos os direitos reservados.',
-            } as Record<LangCode, string>)[lang] ?? '© 2026 Ezetu.'}
+              ES: '© 2026 Ezetuz. Todos los derechos reservados.',
+              EUS: '© 2026 Ezetuz. Eskubide guztiak erreserbatuta.',
+              EN: '© 2026 Ezetuz. All rights reserved.',
+              FR: '© 2026 Ezetuz. Tous droits réservés.',
+              DE: '© 2026 Ezetuz. Alle Rechte vorbehalten.',
+              IT: '© 2026 Ezetuz. Tutti i diritti riservati.',
+              PT: '© 2026 Ezetuz. Todos os direitos reservados.',
+            } as Record<LangCode, string>)[lang] ?? '© 2026 Ezetuz.'}
           </p>
         </footer>
       )}
