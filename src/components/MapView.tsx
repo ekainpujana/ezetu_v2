@@ -303,7 +303,7 @@ export function MapView({ refreshKey }: { refreshKey?: number }) {
     };
     m.on('moveend', onMove);
     m.on('zoomend', onMove);
-    m.on('click', () => { setSelected(null); setFocusedSpotId(null); });
+    m.on('click', () => { prevViewRef.current = null; setSelected(null); setFocusedSpotId(null); });
 
     return () => {
       clearTimeout(resizeTimer);
