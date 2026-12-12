@@ -5,7 +5,7 @@ export default {
   theme: {
     extend: {
       colors: {
-        // La gama de Azul Océano y Azul Marino de Ezetu
+        // La gama de Azul Océano y Azul Marino de Ezetuz
         forest: {
           50: '#f0f7fc',
           100: '#e0effa',
