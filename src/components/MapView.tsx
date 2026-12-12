@@ -466,18 +466,27 @@ export function MapView({ refreshKey }: { refreshKey?: number }) {
       numericClusterMarkersRef.current.push(mk);
     }
 
+    const currentZoom = m ? m.getZoom() : INITIAL_ZOOM;
+    const useCollectorDots = mapLayer === 'visited' && collectorMode && currentZoom < 8.5;
+
     singletons.forEach((s) => {
       const existing = markersRef.current.get(s.id);
       const isActive = hovered === s.id || focusedSpotId === s.id;
       const isVisited = visitedIds.has(s.id);
       const isSaved = savedIds.has(s.id);
-      const size = isActive ? 40 : 30;
-      const pinHtml = buildPinHtml(s, pinMode, size, isActive, lang);
-      const visitedBadge = isVisited
-        ? `<span style="position:absolute;top:-6px;right:-6px;width:17px;height:17px;border-radius:50%;background:#ffffff;border:1px solid rgba(2,132,199,0.3);box-shadow:0 1px 4px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:2">${getConqueredIconHtml(13)}</span>` : '';
-      const savedBadge = isSaved
-        ? `<span style="position:absolute;top:-6px;left:-6px;width:17px;height:17px;border-radius:50%;background:#ffffff;border:1px solid rgba(16,185,129,0.35);box-shadow:0 1px 4px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:2">${getWishlistIconHtml(12)}</span>` : '';
-      const html = `<div style="position:relative">${pinHtml}${visitedBadge}${savedBadge}</div>`;
+      const size = useCollectorDots ? (isActive ? 20 : 12) : (isActive ? 40 : 30);
+
+      const html = useCollectorDots
+        ? buildCollectorDotHtml(s, isActive)
+        : (() => {
+            const pinHtml = buildPinHtml(s, pinMode, size, isActive, lang);
+            const visitedBadge = isVisited
+              ? `<span style="position:absolute;top:-6px;right:-6px;width:17px;height:17px;border-radius:50%;background:#ffffff;border:1px solid rgba(2,132,199,0.3);box-shadow:0 1px 4px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:2">${getConqueredIconHtml(13)}</span>` : '';
+            const savedBadge = isSaved
+              ? `<span style="position:absolute;top:-6px;left:-6px;width:17px;height:17px;border-radius:50%;background:#ffffff;border:1px solid rgba(16,185,129,0.35);box-shadow:0 1px 4px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:2">${getWishlistIconHtml(12)}</span>` : '';
+            return `<div style="position:relative">${pinHtml}${visitedBadge}${savedBadge}</div>`;
+          })();
+
       const icon = L.divIcon({
         className: '',
         html: `<div class="ezetu-pin ${s.category} ${isActive ? 'active' : ''} ${isVisited ? 'visited' : ''}" style="width:${size}px;height:${size}px">${html}</div>`,
@@ -486,8 +495,9 @@ export function MapView({ refreshKey }: { refreshKey?: number }) {
       });
       if (existing) {
         existing.setIcon(icon);
+        existing.setZIndexOffset(isActive ? 1000 : 0);
       } else {
-        const mk = L.marker([s.latitude, s.longitude], { icon }).addTo(group);
+        const mk = L.marker([s.latitude, s.longitude], { icon, zIndexOffset: isActive ? 1000 : 0 }).addTo(group);
         const label = localizedSpotName(s, lang);
         mk.bindPopup(`<div style="font-weight:600;font-size:13px">${label}<br/><span style="font-weight:400;font-size:11px;opacity:.7">${getLocalizedCountry(s, lang).name}</span></div>`);
         mk.on('click', () => {
