@@ -305,8 +305,8 @@ export function AddPlaceModal({ onClose, onCreated, withPhoto = false }: { onClo
             lang === 'EUS'
               ? `Argazki hau @${dup.author} erabiltzaileak argitaratu du lehendik. Bakoitzak bere argazkiak igo behar ditu.`
               : lang === 'EN'
-              ? `This photo was already published on Ezetu by @${dup.author}. Please upload your own original shot.`
-              : `Esta foto ya fue publicada en Ezetu por @${dup.author}. Cada explorador debe subir sus propias capturas originales.`
+              ? `This photo was already published on Ezetuz by @${dup.author}. Please upload your own original shot.`
+              : `Esta foto ya fue publicada en Ezetuz por @${dup.author}. Cada explorador debe subir sus propias capturas originales.`
           );
         }
       }
@@ -440,7 +440,7 @@ export function AddPlaceModal({ onClose, onCreated, withPhoto = false }: { onClo
           {/* STEP 1: Search place */}
           {step === 1 && (
             <div className="space-y-3">
-              {/* Tarjeta de Filosofía Ezetu */}
+              {/* Tarjeta de Filosofía Ezetuz */}
               <div className="p-3.5 rounded-2xl bg-sky-500/10 dark:bg-sky-500/15 border border-[#0284C7]/25 dark:border-sky-400/25">
                 <div className="flex items-center gap-1.5 text-xs font-bold text-[#0284C7] dark:text-sky-300 mb-1">
                   <Sparkles className="w-3.5 h-3.5 shrink-0" />
@@ -548,12 +548,12 @@ export function AddPlaceModal({ onClose, onCreated, withPhoto = false }: { onClo
                     </p>
                     <p>
                       {lang === 'EUS'
-                        ? `Ezetun hirietako monumentuak ez dira aparte erregistratzen (${blockedUrban.city} barruan sartzen dira). Bilatu "${blockedUrban.city}" edo igo argazkia hiri horretara.`
+                        ? `Ezetuzen hirietako monumentuak ez dira aparte erregistratzen (${blockedUrban.city} barruan sartzen dira). Bilatu "${blockedUrban.city}" edo igo argazkia hiri horretara.`
                         : lang === 'EN'
-                        ? `In Ezetu, monuments inside cities don't get separate pins (they belong to ${blockedUrban.city}). Search "${blockedUrban.city}" or upload your photo directly to that city.`
+                        ? `In Ezetuz, monuments inside cities don't get separate pins (they belong to ${blockedUrban.city}). Search "${blockedUrban.city}" or upload your photo directly to that city.`
                         : lang === 'PT'
-                        ? `No Ezetu, monumentos dentro de cidades não têm marcador próprio (pertencem a ${blockedUrban.city}). Pesquisa "${blockedUrban.city}" ou carrega a foto nessa cidade.`
-                        : `En Ezetu los monumentos dentro de ciudades no llevan chincheta aparte (van dentro de ${blockedUrban.city}). Busca "${blockedUrban.city}" o sube tu foto directamente a esa ciudad.`}
+                        ? `No Ezetuz, monumentos dentro de cidades não têm marcador próprio (pertencem a ${blockedUrban.city}). Pesquisa "${blockedUrban.city}" ou carrega a foto nessa cidade.`
+                        : `En Ezetuz los monumentos dentro de ciudades no llevan chincheta aparte (van dentro de ${blockedUrban.city}). Busca "${blockedUrban.city}" o sube tu foto directamente a esa ciudad.`}
                     </p>
                   </div>
                 ) : blockedBroad ? (
