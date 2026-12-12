@@ -619,6 +619,11 @@ export function MapView({ refreshKey }: { refreshKey?: number }) {
   const backToList = useCallback(() => {
     setSelected(null);
     setFocusedSpotId(null);
+    const prev = prevViewRef.current;
+    prevViewRef.current = null;
+    if (prev && map.current) {
+      map.current.flyTo(prev.center, prev.zoom, { duration: 0.55 });
+    }
   }, [setFocusedSpotId]);
 
   const stepUp = () => setSheetSnap((s) => (s === 'collapsed' ? 'half' : 'full'));
