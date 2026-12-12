@@ -714,6 +714,11 @@ export function AddPlaceModal({ onClose, onCreated, withPhoto = false }: { onClo
                 </span>
               </label>
 
+              {checkingDup && (
+                <p className="text-xs font-600 text-sky-600 dark:text-sky-400 animate-pulse">
+                  {lang === 'EUS' ? 'Argazkia aztertzen...' : lang === 'EN' ? 'Checking photo...' : 'Comprobando foto...'}
+                </p>
+              )}
               {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
 
               <div className="flex gap-2">
