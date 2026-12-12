@@ -591,6 +591,9 @@ export function MapView({ refreshKey }: { refreshKey?: number }) {
 
   const onCardHover = useCallback((id: string | null) => setHovered(id), []);
   const onCardClick = useCallback((s: Spot) => {
+    if (!selectedRef.current && !prevViewRef.current && map.current) {
+      prevViewRef.current = { center: map.current.getCenter(), zoom: map.current.getZoom() };
+    }
     setSelected(s);
     setFocusedSpotId(s.id);
     if (window.innerWidth < 768 && sheetSnapRef.current === 'collapsed') {
