@@ -71,7 +71,7 @@ async function getDetectors(): Promise<{ face: FaceDetector; object: ObjectDetec
         FaceDetector.createFromOptions(vision, {
           baseOptions: { modelAssetPath: FACE_MODEL_URL, delegate: 'CPU' },
           runningMode: 'IMAGE',
-          minDetectionConfidence: 0.55,
+          minDetectionConfidence: 0.48,
         }),
         ObjectDetector.createFromOptions(vision, {
           baseOptions: { modelAssetPath: OBJECT_MODEL_URL, delegate: 'CPU' },
