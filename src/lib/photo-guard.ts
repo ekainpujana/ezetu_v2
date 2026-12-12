@@ -143,20 +143,22 @@ export async function checkPhotoContent(file: File, lang: LangCode): Promise<Pho
 
     const imgArea = width * height;
 
-    // 1. Revisar caras (selfies o retratos cercanos)
+    // 1. Revisar caras (selfies, retratos o gente posando mirando a cámara)
     const faceRes = detectors.face.detect(canvas);
+    let hasSmallFace = false;
     for (const det of faceRes.detections) {
       const box = det.boundingBox;
       if (!box || box.width <= 0 || box.height <= 0) continue;
       const wRatio = box.width / width;
       const hRatio = box.height / height;
       const areaRatio = (box.width * box.height) / imgArea;
-      if (areaRatio >= 0.0045 || wRatio >= 0.065 || hRatio >= 0.08) {
+      if (areaRatio >= 0.0009 || wRatio >= 0.025 || hRatio >= 0.032) {
         return { ok: false, reason: msgs.face };
       }
+      hasSmallFace = true;
     }
 
-    // 2. Revisar personas grandes en primer plano y objetos domésticos de casa
+    // 2. Revisar personas en primer plano (incluso de espaldas) y objetos de casa
     const objRes = detectors.object.detect(canvas);
     let totalPeopleArea = 0;
     let peopleCount = 0;
@@ -175,7 +177,14 @@ export async function checkPhotoContent(file: File, lang: LangCode): Promise<Pho
       if (label === 'person' && box && box.width > 0 && box.height > 0) {
         const areaRatio = (box.width * box.height) / imgArea;
         const heightRatio = box.height / height;
-        if (areaRatio >= 0.14 || heightRatio >= 0.48) {
+        const bottomRatio = (box.originY + box.height) / height;
+
+        if (
+          areaRatio >= 0.075 ||
+          heightRatio >= 0.33 ||
+          (heightRatio >= 0.24 && bottomRatio >= 0.90) ||
+          (hasSmallFace && heightRatio >= 0.22)
+        ) {
           return { ok: false, reason: msgs.foregroundPerson };
         }
         totalPeopleArea += areaRatio;
@@ -184,7 +193,7 @@ export async function checkPhotoContent(file: File, lang: LangCode): Promise<Pho
       }
     }
 
-    if (peopleCount >= 2 && totalPeopleArea >= 0.24 && maxPersonHeight >= 0.30) {
+    if (peopleCount >= 2 && totalPeopleArea >= 0.12 && maxPersonHeight >= 0.22) {
       return { ok: false, reason: msgs.foregroundPerson };
     }
 
