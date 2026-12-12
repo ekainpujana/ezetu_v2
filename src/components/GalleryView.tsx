@@ -150,14 +150,23 @@ export function GalleryView(_: { refreshKey?: number }) {
     return () => window.removeEventListener('resize', update);
   }, []);
 
-  // Reparto matemático sin columnas vacías
+  // Reparto inteligente en la columna más corta para evitar huecos
   const masonryColumns = useMemo(() => {
     const visible = filtered.slice(0, visiblePhotosCount);
     const targetCols = Math.min(colCount, Math.max(1, visible.length));
     const cols: (Photo & { spot?: Spot })[][] = Array.from({ length: targetCols }, () => []);
-    visible.forEach((p, idx) => {
-      cols[idx % targetCols].push(p);
-    });
+    const heights = Array.from({ length: targetCols }, () => 0);
+
+    for (const p of visible) {
+      let minIdx = 0;
+      for (let i = 1; i < targetCols; i++) {
+        if (heights[i] < heights[minIdx]) minIdx = i;
+      }
+      cols[minIdx].push(p);
+      const ratio = p.width > 0 && p.height > 0 ? p.height / p.width : 0.75;
+      const clampedRatio = Math.min(2, Math.max(0.45, ratio));
+      heights[minIdx] += clampedRatio + 0.05;
+    }
     return cols;
   }, [filtered, visiblePhotosCount, colCount]);
 
