@@ -178,12 +178,15 @@ export async function checkPhotoContent(file: File, lang: LangCode): Promise<Pho
         const areaRatio = (box.width * box.height) / imgArea;
         const heightRatio = box.height / height;
         const bottomRatio = (box.originY + box.height) / height;
+        const centerX = (box.originX + box.width / 2) / width;
+        const isCenteredSubject = centerX >= 0.28 && centerX <= 0.72 && heightRatio >= 0.21;
 
         if (
           areaRatio >= 0.075 ||
           heightRatio >= 0.33 ||
           (heightRatio >= 0.24 && bottomRatio >= 0.90) ||
-          (hasSmallFace && heightRatio >= 0.22)
+          (hasSmallFace && heightRatio >= 0.22) ||
+          isCenteredSubject
         ) {
           return { ok: false, reason: msgs.foregroundPerson };
         }
