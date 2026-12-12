@@ -829,7 +829,7 @@ const fr: Dict = {
   searchWorldwide: 'Cherche une commune, ville ou site naturel',
   selectCategory: 'Confirme la catégorie',
   initialReview: 'Évaluation initiale',
-  placeUnlocked: 'Lieu débloqué ! Tu es le premier explorateur à enregistrer ce lieu sur Ezetu.',
+  placeUnlocked: 'Lieu débloqué ! Tu es le premier explorateur à enregistrer ce lieu sur Ezetuz.',
   emptyComarca: 'Cette comarque n\'a pas encore de lieux enregistrés.',
   beFirst: 'Sois le premier à enregistrer un lieu',
   contributePlace: '+ Ajouter',
