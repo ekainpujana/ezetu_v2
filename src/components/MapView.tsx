@@ -504,6 +504,9 @@ export function MapView({ refreshKey }: { refreshKey?: number }) {
         const label = localizedSpotName(s, lang);
         mk.bindPopup(`<div style="font-weight:600;font-size:13px">${label}<br/><span style="font-weight:400;font-size:11px;opacity:.7">${getLocalizedCountry(s, lang).name}</span></div>`);
         mk.on('click', () => {
+          if (!selectedRef.current && !prevViewRef.current && map.current) {
+            prevViewRef.current = { center: map.current.getCenter(), zoom: map.current.getZoom() };
+          }
           setSelected(s);
           setFocusedSpotId(s.id);
           if (window.innerWidth < 768) {
