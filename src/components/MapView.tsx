@@ -776,6 +776,17 @@ export function MapView({ refreshKey }: { refreshKey?: number }) {
                 {t('savedLayer')} ({savedSpots.length})
               </button>
             </div>
+
+            {mapLayer === 'visited' && visitedSpots.length > 0 && (
+              <div className="flex items-center justify-between gap-2 flex-wrap px-2.5 py-1.5 rounded-xl bg-sky-50 dark:bg-sky-950/35 border border-sky-200/80 dark:border-sky-800/60 text-[11px] font-600 text-[#0284C7] dark:text-sky-300">
+                <span>
+                  ✨ {visitedSpots.length} {placesWord} · {collectorStats.countries} {t('countries')}
+                </span>
+                <span className="text-[10px] opacity-85">
+                  🏙️ {collectorStats.cities} · 🏡 {collectorStats.villages} · 🌲 {collectorStats.nature} · 🏰 {collectorStats.heritage}
+                </span>
+              </div>
+            )}
           </div>
         </div>
       </div>
