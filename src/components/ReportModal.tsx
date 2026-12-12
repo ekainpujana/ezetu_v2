@@ -59,17 +59,17 @@ export const REPORT_I18N = {
   spot: {
     title: { es: 'Reportar este rincón', eu: 'Txoko hau salatu', en: 'Report this spot' },
     subtitle: {
-      es: 'Ayúdanos a mantener el mapa de Ezetu riguroso y con lugares concretos.',
-      eu: 'Lagundu Ezetuko mapa zehatza eta kalitatezkoa mantentzen.',
-      en: 'Help us keep Ezetu’s map accurate with specific, real spots.',
+      es: 'Ayúdanos a mantener el mapa de Ezetuz riguroso y con lugares concretos.',
+      eu: 'Lagundu Ezetuzen mapa zehatza eta kalitatezkoa mantentzen.',
+      en: 'Help us keep Ezetuz’s map accurate with specific, real spots.',
     },
   },
   photo: {
     title: { es: 'Denunciar fotografía', eu: 'Argazkia salatu', en: 'Report photo' },
     subtitle: {
-      es: 'Ayúdanos a mantener Ezetu libre de imágenes falsas o trampas.',
-      eu: 'Lagundu Ezetu irudi faltsurik eta tranparik gabe mantentzen.',
-      en: 'Help us keep Ezetu free of fake images or spam.',
+      es: 'Ayúdanos a mantener Ezetuz libre de imágenes falsas o trampas.',
+      eu: 'Lagundu Ezetuz irudi faltsurik eta tranparik gabe mantentzen.',
+      en: 'Help us keep Ezetuz free of fake images or spam.',
     },
   },
   tip: {
