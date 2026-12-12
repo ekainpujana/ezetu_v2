@@ -235,6 +235,9 @@ export function MapView({ refreshKey }: { refreshKey?: number }) {
   const numericClusterMarkersRef = useRef<L.Marker[]>([]);
   const sheetSnapRef = useRef<SheetSnap>(sheetSnap);
   sheetSnapRef.current = sheetSnap;
+  const selectedRef = useRef<SpotWithRelations | null>(null);
+  selectedRef.current = selected;
+  const prevViewRef = useRef<{ center: L.LatLng; zoom: number } | null>(null);
   const lastNonFullSnapRef = useRef<'collapsed' | 'half'>('half');
   if (sheetSnap !== 'full') lastNonFullSnapRef.current = sheetSnap;
 
