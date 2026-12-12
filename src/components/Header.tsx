@@ -32,7 +32,7 @@ const { t, tab, setTab, setUploadOpen, isAuthenticated, setAuthOpen } = useApp()
         {/* LEFT: Logo — versión claro/oscuro automática */}
         <button
           onClick={() => setTab('gallery')}
-          aria-label="Ezetu"
+          aria-label="Ezetuz"
           className="flex items-center shrink-0 group focus:outline-none"
         >
           <img
