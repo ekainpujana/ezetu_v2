@@ -37,7 +37,7 @@ const { t, tab, setTab, setUploadOpen, isAuthenticated, setAuthOpen } = useApp()
         >
           <img
             src="/logo-light.svg"
-            alt="Ezetu"
+            alt="Ezetuz"
             draggable={false}
             className="block dark:hidden h-8 sm:h-9 w-auto max-w-[150px] sm:max-w-[180px] object-contain group-hover:scale-[1.03] transition-transform"
           />
