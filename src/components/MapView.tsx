@@ -418,7 +418,7 @@ export function MapView({ refreshKey }: { refreshKey?: number }) {
     }
   }, [validSpots]);
 
-  // Proximity clustering + pins
+  // Proximity clustering + pins (en Visitados no se agrupa nunca)
   useEffect(() => {
     const group = markersGroupRef.current;
     const m = map.current;
@@ -428,7 +428,8 @@ export function MapView({ refreshKey }: { refreshKey?: number }) {
     numericClusterMarkersRef.current = [];
 
     const activeSpotId = selected?.id ?? focusedSpotId;
-    const { clusters: proxClusters, singletons } = m
+    const shouldCluster = mapLayer !== 'visited';
+    const { clusters: proxClusters, singletons } = m && shouldCluster
       ? buildProximityClusters(pinSpots, m, PROXIMITY_THRESHOLD_PX, activeSpotId)
       : { clusters: [], singletons: pinSpots };
 
