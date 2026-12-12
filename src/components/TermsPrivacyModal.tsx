@@ -71,11 +71,11 @@ export function TermsPrivacyModal({ onClose }: { onClose: () => void }) {
         <div className="mt-6 rounded-2xl border border-[#0284C7]/25 bg-[#0284C7]/10 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <p className="flex-1 text-xs sm:text-[13px] text-slate-200 leading-relaxed">{content.contactText}</p>
           <a
-            href="mailto:info@ezetu.com"
+            href="mailto:info@ezetuz.com"
             className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#0284C7] hover:bg-[#0369a1] text-white text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors shadow-soft"
           >
             <Mail className="w-4 h-4 shrink-0" />
-            <span>info@ezetu.com</span>
+            <span>info@ezetuz.com</span>
           </a>
         </div>
       </div>
