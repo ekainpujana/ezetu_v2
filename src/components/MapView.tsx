@@ -330,6 +330,21 @@ export function MapView({ refreshKey }: { refreshKey?: number }) {
     [validSpots, savedIds, categoryFilter],
   );
 
+  const collectorStats = useMemo(() => {
+    const countries = new Set(visitedSpots.map((s) => s.country_code).filter(Boolean)).size;
+    let cities = 0;
+    let villages = 0;
+    let nature = 0;
+    let heritage = 0;
+    for (const s of visitedSpots) {
+      if (s.category === 'city') cities++;
+      else if (s.category === 'village') villages++;
+      else if (s.category === 'heritage') heritage++;
+      else nature++;
+    }
+    return { countries, cities, villages, nature, heritage };
+  }, [visitedSpots]);
+
   const pinSpots = useMemo(() => {
     if (loading) return [];
     const byCat = (s: Spot) => categoryFilter === 'all' || s.category === categoryFilter;
