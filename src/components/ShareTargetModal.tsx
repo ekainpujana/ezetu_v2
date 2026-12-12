@@ -8,6 +8,7 @@ import {
   deviceId, type AutocompletePlace, type SpotWithRelations,
 } from '@/lib/data';
 import { compressAndUploadPhoto, computePhotoFingerprints } from '@/lib/image-upload';
+import { checkPhotoContent } from '@/lib/photo-guard';
 import { extractPhotoMeta, type ExtractedPhotoMeta } from '@/lib/share-target';
 import { getDistanceKm, spotProvinceLabel } from '@/lib/geo';
 import { localizedSpotName, getLocalizedCountry } from '@/lib/utils';
