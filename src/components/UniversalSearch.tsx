@@ -103,7 +103,7 @@ function getPioneerCopy(lang: string, rawQuery: string) {
   switch (lang) {
     case 'EUS':
       return {
-        notFoundTitle: `«${q}» ez dago oraindik Ezetun`,
+        notFoundTitle: `«${q}» ez dago oraindik Ezetuzen`,
         notFoundSub: 'Hemen izan zara? Izan zaitez lehena mapan desblokeatzen eta puntuak irabazten.',
         registerBtn: `Erregistratu «${q}»`,
         footerHint: `«${q}» izeneko beste leku baten bila?`,
@@ -111,7 +111,7 @@ function getPioneerCopy(lang: string, rawQuery: string) {
       };
     case 'EN':
       return {
-        notFoundTitle: `“${q}” isn’t on Ezetu yet`,
+        notFoundTitle: `“${q}” isn’t on Ezetuz yet`,
         notFoundSub: 'Been here? Be the pioneer to unlock it on the map and earn Passport points.',
         registerBtn: `Register “${q}”`,
         footerHint: `Looking for another place called “${q}”?`,
@@ -119,7 +119,7 @@ function getPioneerCopy(lang: string, rawQuery: string) {
       };
     case 'FR':
       return {
-        notFoundTitle: `« ${q} » n’est pas encore sur Ezetu`,
+        notFoundTitle: `« ${q} » n’est pas encore sur Ezetuz`,
         notFoundSub: 'Vous y êtes allé ? Soyez le premier à le débloquer sur la carte.',
         registerBtn: `Enregistrer « ${q} »`,
         footerHint: `Vous cherchez un autre lieu nommé « ${q} » ?`,
@@ -127,7 +127,7 @@ function getPioneerCopy(lang: string, rawQuery: string) {
       };
     case 'IT':
       return {
-        notFoundTitle: `«${q}» non è ancora su Ezetu`,
+        notFoundTitle: `«${q}» non è ancora su Ezetuz`,
         notFoundSub: 'Ci sei stato? Sii il primo a sbloccarlo sulla mappa.',
         registerBtn: `Registra «${q}»`,
         footerHint: `Cerchi un altro luogo chiamato «${q}»?`,
@@ -135,7 +135,7 @@ function getPioneerCopy(lang: string, rawQuery: string) {
       };
     case 'DE':
       return {
-        notFoundTitle: `„${q}“ ist noch nicht auf Ezetu`,
+        notFoundTitle: `„${q}“ ist noch nicht auf Ezetuz`,
         notFoundSub: 'Schon dort gewesen? Schalte den Ort als Erster auf der Karte frei.',
         registerBtn: `„${q}“ registrieren`,
         footerHint: `Einen anderen Ort namens „${q}“ gemeint?`,
@@ -143,7 +143,7 @@ function getPioneerCopy(lang: string, rawQuery: string) {
       };
     case 'PT':
       return {
-        notFoundTitle: `«${q}» ainda não está na Ezetu`,
+        notFoundTitle: `«${q}» ainda não está na Ezetuz`,
         notFoundSub: 'Já estiveste aqui? Sê o primeiro a desbloqueá-lo no mapa.',
         registerBtn: `Registar «${q}»`,
         footerHint: `Procuras outro local chamado «${q}»?`,
@@ -151,7 +151,7 @@ function getPioneerCopy(lang: string, rawQuery: string) {
       };
     default:
       return {
-        notFoundTitle: `«${q}» aún no está en Ezetu`,
+        notFoundTitle: `«${q}» aún no está en Ezetuz`,
         notFoundSub: '¿Has estado aquí? Sé el primero en desbloquearlo en el mapa y sumar puntos.',
         registerBtn: `Registrar «${q}»`,
         footerHint: `¿Buscas otro lugar llamado «${q}»?`,
