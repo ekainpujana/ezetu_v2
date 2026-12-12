@@ -1,8 +1,8 @@
 /*
-# Ezetu — Worldwide Outdoor Travel & Landscape Discovery
+# Ezetuz — Worldwide Outdoor Travel & Landscape Discovery
 
 ## Overview
-Single-tenant (no auth) schema for the Ezetu app. The app identifies a local
+Single-tenant (no auth) schema for the Ezetuz app. The app identifies a local
 device via a generated UUID stored in localStorage so a user's passport,
 wishlist, and contributed photos persist across sessions on the same device.
 
@@ -63,7 +63,7 @@ CREATE TABLE IF NOT EXISTS photos (
   image_url text NOT NULL,
   width integer NOT NULL DEFAULT 1200,
   height integer NOT NULL DEFAULT 800,
-  author text NOT NULL DEFAULT 'Ezetu',
+  author text NOT NULL DEFAULT 'Ezetuz',
   device_id text,
   season text NOT NULL CHECK (season IN ('spring','summer','autumn','winter')),
   likes integer NOT NULL DEFAULT 0,
