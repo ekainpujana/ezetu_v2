@@ -361,7 +361,7 @@ export function GalleryView(_: { refreshKey?: number }) {
 
               <div className="absolute inset-0 flex flex-col justify-end p-4 sm:p-10 text-white">
                 <h1 className="font-display text-2xl sm:text-5xl lg:text-6xl font-700 tracking-tight drop-shadow-lg max-w-3xl leading-tight">
-                  {heroSpot ? localizedSpotName(heroSpot, lang) : 'Ezetu'}
+                  {heroSpot ? localizedSpotName(heroSpot, lang) : 'Ezetuz'}
                 </h1>
                 {heroSpot && <PlaceBreadcrumb spot={heroSpot} tone="onDark" className="mt-1.5 sm:mt-3" />}
                 {heroDescription && (
