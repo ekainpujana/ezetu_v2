@@ -290,11 +290,18 @@ async function searchCustomPlacesInSupabase(query: string): Promise<Autocomplete
       .from('custom_places')
       .select('*')
       .order('created_at', { ascending: false })
-      .limit(200);
+      .limit(1000);
     if (error || !data) return [];
     return (data as CustomPlaceRow[])
       .filter((row) => stripAccents(row.name).includes(qNorm) || stripAccents(row.region).includes(qNorm))
-      .slice(0, 5)
+      .sort((a, b) => {
+        const aName = stripAccents(a.name);
+        const bName = stripAccents(b.name);
+        const aRank = aName === qNorm ? 0 : aName.startsWith(qNorm) ? 1 : 2;
+        const bRank = bName === qNorm ? 0 : bName.startsWith(qNorm) ? 1 : 2;
+        return aRank - bRank;
+      })
+      .slice(0, 8)
       .map((row) => ({
         name: row.name,
         country: row.country,
@@ -304,6 +311,7 @@ async function searchCustomPlacesInSupabase(query: string): Promise<Autocomplete
         latitude: row.latitude,
         longitude: row.longitude,
         category_hint: row.category_hint,
+        is_custom: true,
       }));
   } catch {
     return [];
