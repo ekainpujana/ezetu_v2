@@ -157,7 +157,6 @@ export function SpotDrawer({ spot, allSpots, onClose, onVisitedChange, onWishlis
   const isCreator = Boolean(
     isAuthenticated && user?.id && (spot.user_id === user.id || pioneerSpotIds.includes(spot.id)),
   );
-  const isFresh = !spot.created_at || (Date.now() - Date.parse(spot.created_at)) < 24 * 60 * 60 * 1000;
   const [photos, setPhotos] = useState<Photo[]>([]);
   const [tips, setTips] = useState<Tip[]>([]);
  const [tipText, setTipText] = useState('');
