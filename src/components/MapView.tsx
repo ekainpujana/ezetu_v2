@@ -474,7 +474,7 @@ export function MapView({ refreshKey }: { refreshKey?: number }) {
       const size = useCollectorDots ? (isActive ? 20 : 12) : (isActive ? 40 : 30);
 
       const html = useCollectorDots
-        ? buildCollectorDotHtml(s, isActive)
+        ? buildCollectorDotHtml(isActive)
         : (() => {
             const pinHtml = buildPinHtml(s, pinMode, size, isActive, lang);
             const visitedBadge = isVisited
