@@ -102,6 +102,7 @@ export interface AutocompletePlace {
   longitude: number;
   category_hint: Category;
   place_id?: string;
+  is_custom?: boolean;
 }
 
 const AUTOCOMPLETE_PLACES: AutocompletePlace[] = [
