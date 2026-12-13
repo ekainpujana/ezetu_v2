@@ -633,7 +633,7 @@ export function SpotDrawer({ spot, allSpots, onClose, onVisitedChange, onWishlis
                 <span>{cui.wrongPlace}</span>
               </button>
 
-              {isFresh && !confirmFreshDelete && (
+              {canDeleteOwnSpot && !confirmFreshDelete && (
                 <button
                   type="button"
                   onClick={() => setConfirmFreshDelete(true)}
@@ -645,7 +645,7 @@ export function SpotDrawer({ spot, allSpots, onClose, onVisitedChange, onWishlis
               )}
             </div>
 
-            {isFresh && confirmFreshDelete && (
+            {canDeleteOwnSpot && confirmFreshDelete && (
               <div className="p-3 rounded-xl bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/50 flex flex-wrap items-center justify-between gap-2">
                 <span className="text-xs font-600 text-red-700 dark:text-red-300">{cui.confirmMsg}</span>
                 <div className="flex gap-2">
