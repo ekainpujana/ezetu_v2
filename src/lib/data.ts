@@ -755,7 +755,14 @@ function shareDistinctiveRoot(aNames: string[], bNames: string[]): boolean {
   for (const a of tokensA) {
     for (const b of tokensB) {
       if (a === b) return true;
-      if (a.length >= 5 && b.length >= 5 && (a.includes(b) || b.includes(a))) return true;
+      if (
+        a.length >= 5 &&
+        b.length >= 5 &&
+        Math.abs(a.length - b.length) <= 3 &&
+        (a.includes(b) || b.includes(a))
+      ) {
+        return true;
+      }
     }
   }
   return false;
