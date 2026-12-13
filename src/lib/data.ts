@@ -423,8 +423,20 @@ export async function searchPlacesWorldwide(
     });
   }
 
+  const qNorm = stripAccents(q);
+  places.sort((a, b) => {
+    const aCustom = a.is_custom ? 0 : 1;
+    const bCustom = b.is_custom ? 0 : 1;
+    if (aCustom !== bCustom) return aCustom - bCustom;
+    const aNorm = stripAccents(a.name);
+    const bNorm = stripAccents(b.name);
+    const aRank = aNorm === qNorm ? 0 : aNorm.startsWith(qNorm) ? 1 : 2;
+    const bRank = bNorm === qNorm ? 0 : bNorm.startsWith(qNorm) ? 1 : 2;
+    return aRank - bRank;
+  });
+
   return {
-    places: places.slice(0, 8),
+    places: places.slice(0, 12),
     blockedBroadArea: customMatches.length === 0 && places.length === 0 && blockedBroad,
     blockedUrban: customMatches.length === 0 && places.length === 0 ? firstBlockedUrban : null,
   };
