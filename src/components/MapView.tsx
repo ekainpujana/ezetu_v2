@@ -113,7 +113,7 @@ function buildCollectorDotHtml(isActive: boolean): string {
   "></div>`;
 }
 
-const PROXIMITY_THRESHOLD_PX = 55;
+const PROXIMITY_THRESHOLD_PX = 30;
 
 function weightedCentroid(coords: [number, number][]): [number, number] {
   if (coords.length === 0) return [0, 0];
