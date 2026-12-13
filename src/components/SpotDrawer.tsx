@@ -298,6 +298,21 @@ export function SpotDrawer({ spot, allSpots, onClose, onVisitedChange, onWishlis
       ))
     : null;
 
+  const currentAuthor = (user?.name?.trim() || user?.email?.split('@')[0] || '').toLowerCase();
+  const hasOtherPhoto = photos.some((p) => {
+    const pUid = (p as Photo & { user_id?: string | null }).user_id;
+    if (pUid && user?.id) return pUid !== user.id;
+    return currentAuthor ? p.author.trim().toLowerCase() !== currentAuthor : true;
+  });
+  const hasOtherTip = tips.some((tp) => {
+    const tUid = (tp as Tip & { user_id?: string | null }).user_id;
+    if (tUid && user?.id) return tUid !== user.id;
+    return currentAuthor ? tp.author.trim().toLowerCase() !== currentAuthor : true;
+  });
+  const hasOwnRating = Boolean(userReviews[spot.id]) || savedRatings !== null;
+  const hasOtherRating = spot.ratings_count > (hasOwnRating ? 1 : 0);
+  const canDeleteOwnSpot = isCreator && !hasOtherPhoto && !hasOtherTip && !hasOtherRating;
+
   const close = () => {
     if (inline) { onClose(); return; }
     setOpen(false);
