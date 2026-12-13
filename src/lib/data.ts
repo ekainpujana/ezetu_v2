@@ -785,7 +785,7 @@ export interface DuplicateMatch {
 }
 
 export function findDuplicateSpot(
-  candidate: { name: string; country_code?: string; latitude: number; longitude: number; category_hint?: Category },
+  candidate: { name: string; country_code?: string; latitude: number; longitude: number; category_hint?: Category; is_custom?: boolean },
   existingSpots: SpotWithRelations[],
 ): DuplicateMatch | null {
   if (!Number.isFinite(candidate.latitude) || !Number.isFinite(candidate.longitude)) return null;
