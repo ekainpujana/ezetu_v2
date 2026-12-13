@@ -426,8 +426,9 @@ export function MapView({ refreshKey }: { refreshKey?: number }) {
 
     const activeSpotId = selected?.id ?? focusedSpotId;
     const shouldCluster = mapLayer !== 'visited';
+    const clusterThresholdPx = m && m.getZoom() >= 10 ? 20 : PROXIMITY_THRESHOLD_PX;
     const { clusters: proxClusters, singletons } = m && shouldCluster
-      ? buildProximityClusters(pinSpots, m, PROXIMITY_THRESHOLD_PX, activeSpotId)
+      ? buildProximityClusters(pinSpots, m, clusterThresholdPx, activeSpotId)
       : { clusters: [], singletons: pinSpots };
 
     const singletonIds = new Set(singletons.map((s) => s.id));
