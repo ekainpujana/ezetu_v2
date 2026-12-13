@@ -351,7 +351,18 @@ export function ShareTargetModal({ file, onClose }: { file: File; onClose: () =>
       }
     }
 
-    return out.slice(0, 10);
+    out.sort((a, b) => {
+      const aName = norm(a.kind === 'existing' ? localizedSpotName(a.spot, lang) : a.place.name);
+      const bName = norm(b.kind === 'existing' ? localizedSpotName(b.spot, lang) : b.place.name);
+      const aCustom = a.kind === 'new' && a.place.is_custom ? 0 : 1;
+      const bCustom = b.kind === 'new' && b.place.is_custom ? 0 : 1;
+      if (aCustom !== bCustom) return aCustom - bCustom;
+      const aRank = aName === q ? 0 : aName.startsWith(q) ? 1 : 2;
+      const bRank = bName === q ? 0 : bName.startsWith(q) ? 1 : 2;
+      return aRank - bRank;
+    });
+
+    return out.slice(0, 14);
   }, [spots, query, worldResults, lang]);
 
   const handlePublishExisting = async () => {
