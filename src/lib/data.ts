@@ -804,11 +804,14 @@ export function findDuplicateSpot(
     const isBothCity = s.category === 'city' && (!candidate.category_hint || candidate.category_hint === 'city');
     const sharedRoot = shareDistinctiveRoot([candidate.name], spotNames);
 
-    const isExact =
-      distM <= 450 ||
-      (isBothCity && distM <= 4000) ||
-      (exactNameMatch && sameCountry && distM <= 30000) ||
-      (sharedRoot && distM <= 3500);
+   const isExact = candidate.is_custom
+      ? (distM <= 150 || (exactNameMatch && sameCountry && distM <= 5000))
+      : (
+          distM <= 450 ||
+          (isBothCity && distM <= 4000) ||
+          (exactNameMatch && sameCountry && distM <= 30000) ||
+          (sharedRoot && (!candidate.category_hint || candidate.category_hint === s.category) && distM <= 3500)
+        );
 
     if (isExact) {
       if (!bestExact || distM < bestExact.distanceMeters) {
