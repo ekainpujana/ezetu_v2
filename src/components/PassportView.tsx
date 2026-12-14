@@ -367,7 +367,6 @@ export function PassportView({ refreshKey }: { refreshKey?: number }) {
               {([
                 ['photos', ownPhotos.length],
                 ['likes', likedWithSpots.length],
-                ['reviews', reviewedSpots.length],
               ] as const).map(([id, count]) => {
                 const active = activityTab === id;
                 return (
