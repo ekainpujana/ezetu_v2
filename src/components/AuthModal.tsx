@@ -397,6 +397,24 @@ export function AuthModal({ onClose }: { onClose: () => void }) {
               </div>
             )}
 
+            {mode === 'signup' && (
+              <div>
+                <label className="text-xs font-600 text-forest-700/70 dark:text-sand-300/70 mb-1.5 block">{rt.confirmEmailLabel}</label>
+                <div className="relative">
+                  <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-forest-500/50" />
+                  <input
+                    type="email"
+                    required
+                    autoComplete="off"
+                    value={confirmEmail}
+                    onChange={(e) => setConfirmEmail(e.target.value)}
+                    placeholder={rt.confirmEmailLabel}
+                    className="w-full pl-10 pr-3 py-2.5 rounded-xl border border-forest-100 dark:border-slate2-800 bg-forest-50/50 dark:bg-slate2-800/60 text-sm text-forest-800 dark:text-sand-100 placeholder:text-forest-700/40 dark:placeholder:text-sand-400/40 focus:outline-none focus:border-forest-400"
+                  />
+                </div>
+              </div>
+            )}
+
             {mode !== 'forgot' && (
               <div>
                 <label className="text-xs font-600 text-forest-700/70 dark:text-sand-300/70 mb-1.5 block">
