@@ -228,7 +228,7 @@ const helpEN: HelpContent = {
       faqs: [
         {
           q: 'What kind of photos can I upload to Ezetuz?',
-          a: 'Real photographs of travels, landscapes, nature, architecture or special spots taken by you. AI-generated images, photos downloaded from the internet or stock-image material are strictly prohibited.',
+          a: 'Real photographs of travels, landscapes, nature, architecture or special spots taken by you. AI-generated images, photos downloaded from the internet or stock-image material are strictly prohibited. Selfies, portraits, and people posing in the foreground (front or from behind) are also not allowed: the place itself must always be the subject, with only small distant passersby accepted when unavoidable.',
         },
         {
           q: 'Are photos taken with a mobile phone allowed?',
