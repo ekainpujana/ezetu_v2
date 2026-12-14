@@ -63,7 +63,7 @@ const ACTIVITY_I18N = {
   viewPlacePhotos: { es: 'Ver fotos del lugar', eu: 'Ikusi tokiko argazkiak', en: 'View place photos', pt: 'Ver fotos do local', fr: 'Voir les photos du lieu', de: 'Fotos des Ortes ansehen', it: 'Vedi le foto del luogo' },
 } as const;
 
-type ActivityTab = 'photos' | 'likes' | 'reviews';
+type ActivityTab = 'photos' | 'likes';
 type ActivityLang = keyof (typeof ACTIVITY_I18N)['tabs']['photos'];
 
 interface ReviewedSpot {
