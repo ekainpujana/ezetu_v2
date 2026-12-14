@@ -825,7 +825,7 @@ const termsEN: TermsContent = {
       points: [
         {
           title: 'Authenticity above all',
-          text: 'Ezetuz is a community of real travel and nature photography. It is strictly prohibited to upload images generated totally or partially by Artificial Intelligence, deceptive photomontages or photographs of which you are not the legitimate author.',
+          text: 'Ezetuz is a community of real travel and nature photography focused strictly on places. It is prohibited to upload AI-generated images, deceptive photomontages, photos of which you are not the author, or selfies, portraits and people posing (front or back).',
         },
         {
           title: 'Respect and coexistence',
