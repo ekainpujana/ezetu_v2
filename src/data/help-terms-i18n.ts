@@ -1026,7 +1026,7 @@ const termsDE: TermsContent = {
       points: [
         {
           title: 'Authentizität vor allem',
-          text: 'Ezetuz ist eine Community für echte Reise- und Naturfotografie. Es ist strengstens verboten, Bilder hochzuladen, die ganz oder teilweise durch Künstliche Intelligenz generiert wurden, irreführende Fotomontagen oder Fotografien, deren rechtmäßiger Autor Sie nicht sind.',
+          text: 'Ezetuz ist eine Community für echte Orts- und Landschaftsfotografie. Es ist strengstens verboten, KI-generierte Bilder, irreführende Fotomontagen, fremde Fotos sowie Selfies, Porträts und posierende Personen (von vorn oder von hinten) hochzuladen.',
         },
         {
           title: 'Respekt und Zusammenleben',
