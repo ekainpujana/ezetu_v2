@@ -495,7 +495,7 @@ const helpDE: HelpContent = {
       faqs: [
         {
           q: 'Welche Art von Fotos kann ich auf Ezetuz hochladen?',
-          a: 'Echte Fotografien von Reisen, Landschaften, Natur, Architektur oder besonderen Orten, die von Ihnen selbst aufgenommen wurden. KI-generierte Bilder, aus dem Internet heruntergeladene Fotos oder Stockbild-Material sind strengstens verboten.',
+          a: 'Echte Fotografien von Reisen, Landschaften, Natur, Architektur oder besonderen Orten, die von Ihnen selbst aufgenommen wurden. KI-generierte Bilder, aus dem Internet heruntergeladene Fotos oder Stockbild-Material sind strengstens verboten. Ebenso sind Selfies, Porträts und posierende Personen im Vordergrund (ob von vorn oder von hinten) nicht erlaubt: Im Mittelpunkt muss immer der Ort selbst stehen.',
         },
         {
           q: 'Sind Fotos erlaubt, die mit dem Handy aufgenommen wurden?',
