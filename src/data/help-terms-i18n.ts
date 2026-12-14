@@ -892,7 +892,7 @@ const termsFR: TermsContent = {
       points: [
         {
           title: 'L\'authenticité avant tout',
-          text: 'Ezetuz est une communauté de photographie réelle de voyages et de nature. Il est strictement interdit de téléverser des images générées totalement ou partiellement par intelligence artificielle, des photomontages trompeurs ou des photographies dont vous n\'êtes pas l\'auteur légitime.',
+          text: 'Ezetuz est une communauté de photographie réelle dédiée uniquement aux lieux. Il est strictement interdit de téléverser des images générées par IA, des photomontages trompeurs, des photos dont vous n\'êtes pas l\'auteur, ou des selfies, portraits et personnes posant (de face comme de dos).',
         },
         {
           title: 'Respect et coexistence',
