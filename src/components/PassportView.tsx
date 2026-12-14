@@ -392,7 +392,7 @@ export function PassportView({ refreshKey }: { refreshKey?: number }) {
                 return (
                   <button
                     key={id}
-                    onClick={() => { setActivityTab(id); setVisibleCount(6); }}
+                    onClick={() => { setActivityTab(id); setVisibleCount(12); }}
                     className={`inline-flex items-center gap-1.5 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-600 transition-colors ${active
                       ? 'bg-forest-700 text-white'
                       : 'bg-forest-50 dark:bg-slate2-900 text-forest-800 dark:text-sand-100 hover:bg-forest-100 dark:hover:bg-slate2-800'}`}
