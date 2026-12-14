@@ -691,7 +691,7 @@ const termsEUS: TermsContent = {
       points: [
         {
           title: 'Benetakotasuna ororen gainetik',
-          text: 'Erabat debekatuta dago Adimen Artifizial bidez sortutako irudiak, fotomuntaketa engainagarriak edo zuri ez dagozkizun argazkiak igotzea.',
+          text: 'Erabat debekatuta dago Adimen Artifizial bidez sortutako irudiak, fotomuntaketa engainagarriak, zuri ez dagozkizun argazkiak edo selfieak nahiz posatzen ari diren pertsonen argazkiak (aurrez edo bizkarrez) igotzea.',
         },
         {
           title: 'Errespetua eta bizikidetza',
