@@ -56,7 +56,7 @@ export function UserMenu() {
   const levelLabel = xpProgress.level.names[passLang];
 
   const userName = user?.name?.trim() || user?.email?.split('@')[0] || t('guest');
-  const userEmail = user?.email || 'explorer@ezetu.world';
+  const userEmail = user?.email || 'explorer@ezetuz.com';
   const avatarInitial = userName.charAt(0).toUpperCase();
 
   const themeModes: { value: 'light' | 'dark' | 'auto'; icon: typeof Sun; label: string }[] = [
