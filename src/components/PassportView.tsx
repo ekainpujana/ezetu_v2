@@ -109,7 +109,6 @@ export function PassportView({ refreshKey }: { refreshKey?: number }) {
   const [pioneerIds, setPioneerIds] = useState<string[]>(() => loadPioneerSpotIds());
   const [activityTab, setActivityTab] = useState<ActivityTab>('photos');
   const [visibleCount, setVisibleCount] = useState(12);
-  const [loadingPhotosId, setLoadingPhotosId] = useState<string | null>(null);
 
   useEffect(() => {
     if (!user?.id) return;
