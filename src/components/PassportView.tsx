@@ -460,9 +460,15 @@ export function PassportView({ refreshKey }: { refreshKey?: number }) {
                   ))}
                 </div>
                 {likedWithSpots.length > visibleCount && (
-                  <button onClick={() => setVisibleCount((p) => p + 6)} className="w-full py-2.5 mt-4 rounded-xl border border-slate-700 bg-slate-800/80 hover:bg-slate-700 text-slate-200 text-sm font-medium transition-all active:scale-[0.99]">
-                    ▾ {t('loadMore')} ({t('showingCounter', { current: visibleCount, total: likedWithSpots.length })})
-                  </button>
+                  <div className="flex justify-center">
+                    <button
+                      type="button"
+                      onClick={() => setVisibleCount((p) => p + 12)}
+                      className="px-6 py-3 my-6 mx-auto rounded-full bg-sky-500/10 hover:bg-sky-500/20 text-[#0284C7] dark:text-sky-300 border border-[#0284C7]/30 dark:border-sky-400/30 text-sm font-semibold shadow-soft flex items-center gap-2 transition-all active:scale-95"
+                    >
+                      ▾ {t('loadMore')} (+12) · {visibleCount} / {likedWithSpots.length}
+                    </button>
+                  </div>
                 )}
               </>
             ))}
