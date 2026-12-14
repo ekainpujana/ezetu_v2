@@ -416,7 +416,7 @@ export function PassportView({ refreshKey }: { refreshKey?: number }) {
             </div>
 
             {activityTab === 'photos' && (
-              <PortfolioBlock t={t} lang={passLang} photos={ownPhotos} awards={awards} onOpenPhoto={openPhoto} visibleCount={visibleCount} onLoadMore={() => setVisibleCount((p) => p + 6)} />
+              <PortfolioBlock t={t} lang={passLang} photos={ownPhotos} awards={awards} onOpenPhoto={openPhoto} visibleCount={visibleCount} onLoadMore={() => setVisibleCount((p) => p + 12)} />
             )}
 
             {activityTab === 'likes' && (likedWithSpots.length === 0 ? (
