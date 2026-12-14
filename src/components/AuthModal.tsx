@@ -21,6 +21,8 @@ const RECOVERY_TEXT: Record<LangCode, {
   mismatch: string;
   tooShort: string;
   updatedToast: string;
+  confirmEmailLabel: string;
+  emailMismatch: string;
 }> = {
   ES: {
     forgotLink: '¿Has olvidado tu contraseña?',
@@ -37,6 +39,8 @@ const RECOVERY_TEXT: Record<LangCode, {
     mismatch: 'Las contraseñas no coinciden.',
     tooShort: 'La contraseña debe tener al menos 6 caracteres.',
     updatedToast: 'Contraseña actualizada correctamente',
+    confirmEmailLabel: 'Repite tu correo electrónico',
+    emailMismatch: 'Los correos electrónicos no coinciden.',
   },
   EUS: {
     forgotLink: 'Pasahitza ahaztu duzu?',
@@ -53,6 +57,8 @@ const RECOVERY_TEXT: Record<LangCode, {
     mismatch: 'Pasahitzak ez datoz bat.',
     tooShort: 'Pasahitzak gutxienez 6 karaktere izan behar ditu.',
     updatedToast: 'Pasahitza ongi eguneratu da',
+    confirmEmailLabel: 'Errepikatu posta elektronikoa',
+    emailMismatch: 'Posta elektronikoak ez datoz bat.',
   },
   EN: {
     forgotLink: 'Forgot your password?',
@@ -69,6 +75,8 @@ const RECOVERY_TEXT: Record<LangCode, {
     mismatch: 'Passwords do not match.',
     tooShort: 'Password must be at least 6 characters.',
     updatedToast: 'Password updated successfully',
+    confirmEmailLabel: 'Confirm email',
+    emailMismatch: 'Email addresses do not match.',
   },
   PT: {
     forgotLink: 'Esqueceste-te da palavra-passe?',
@@ -85,6 +93,8 @@ const RECOVERY_TEXT: Record<LangCode, {
     mismatch: 'As palavras-passe não coincidem.',
     tooShort: 'A palavra-passe deve ter pelo menos 6 caracteres.',
     updatedToast: 'Palavra-passe atualizada',
+    confirmEmailLabel: 'Repete o teu e-mail',
+    emailMismatch: 'Os e-mails não coincidem.',
   },
   FR: {
     forgotLink: 'Mot de passe oublié ?',
@@ -101,6 +111,8 @@ const RECOVERY_TEXT: Record<LangCode, {
     mismatch: 'Les mots de passe ne correspondent pas.',
     tooShort: 'Le mot de passe doit contenir au moins 6 caractères.',
     updatedToast: 'Mot de passe mis à jour',
+    confirmEmailLabel: 'Confirmer l’e-mail',
+    emailMismatch: 'Les adresses e-mail ne correspondent pas.',
   },
   IT: {
     forgotLink: 'Hai dimenticato la password?',
@@ -117,6 +129,8 @@ const RECOVERY_TEXT: Record<LangCode, {
     mismatch: 'Le password non corrispondono.',
     tooShort: 'La password deve avere almeno 6 caratteri.',
     updatedToast: 'Password aggiornata',
+    confirmEmailLabel: 'Ripeti la tua email',
+    emailMismatch: 'Le email non corrispondono.',
   },
   DE: {
     forgotLink: 'Passwort vergessen?',
@@ -133,6 +147,8 @@ const RECOVERY_TEXT: Record<LangCode, {
     mismatch: 'Passwörter stimmen nicht überein.',
     tooShort: 'Das Passwort muss mindestens 6 Zeichen lang sein.',
     updatedToast: 'Passwort aktualisiert',
+    confirmEmailLabel: 'E-Mail bestätigen',
+    emailMismatch: 'Die E-Mail-Adressen stimmen nicht überein.',
   },
 };
 
