@@ -444,11 +444,15 @@ export function UserMenu() {
             >
               <LifeBuoy className="w-3.5 h-3.5 shrink-0" />
               <span>
-                {lang === 'EUS'
-                  ? 'Akats baten berri eman / Kontaktatu'
-                  : lang === 'EN'
-                    ? 'Report a bug / Contact admin'
-                    : 'Avisar de un fallo / Contactar'}
+                {({
+                  EUS: 'Akats baten berri eman / Kontaktatu',
+                  EN: 'Report a bug / Contact admin',
+                  FR: "Signaler un bug / Contacter l'admin",
+                  IT: 'Segnala un errore / Contatta admin',
+                  DE: 'Fehler melden / Kontakt',
+                  PT: 'Reportar um erro / Contactar',
+                  ES: 'Avisar de un fallo / Contactar',
+                }[lang] ?? 'Avisar de un fallo / Contactar')}
               </span>
             </button>
             <div className="flex gap-2 mb-3">
