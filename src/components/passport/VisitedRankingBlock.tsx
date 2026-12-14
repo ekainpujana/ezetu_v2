@@ -162,7 +162,7 @@ export function VisitedRankingBlock({ t, items, onViewOnMap }: VisitedRankingBlo
               <button
                 type="button"
                 onClick={() => setLimit((n) => n + PAGE_SIZE)}
-                className="px-6 py-3 my-6 mx-auto rounded-full bg-emerald-600/10 hover:bg-emerald-600/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 text-sm font-semibold shadow-lg flex items-center gap-2 transition-all active:scale-95"
+                className="px-6 py-3 my-6 mx-auto rounded-full bg-sky-500/10 hover:bg-sky-500/20 text-[#0284C7] dark:text-sky-300 border border-[#0284C7]/30 dark:border-sky-400/30 text-sm font-semibold shadow-soft flex items-center gap-2 transition-all active:scale-95"
               >
                 ▾ {t('loadMore')} (+{PAGE_SIZE}) · {shown.length} / {visible.length}
               </button>
