@@ -1,11 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Heart, Star, Camera } from 'lucide-react';
+import { Heart } from 'lucide-react';
 import { useApp } from '@/lib/app-context';
-import { useSpots, fetchPhotos, fetchPhotosByAuthor, fetchMyPhotos, fetchMyPioneerSpotIds, fetchMyTips, fetchPhotoAwards, fetchSpotGalleryPhotos } from '@/lib/data';
+import { useSpots, fetchPhotos, fetchPhotosByAuthor, fetchMyPhotos, fetchMyPioneerSpotIds, fetchMyTips, fetchPhotoAwards } from '@/lib/data';
 import { supabase, hasSupabase } from '@/lib/supabase';
 import { geoLabel, spotProvinceLabel } from '@/lib/geo';
 import { getSpotScore } from '@/lib/scoring';
-import { getOverride, computeWeightedVote } from '@/lib/rating-overrides';
 import { localizedSpotName, getLocalizedCountry } from '@/lib/utils';
 import { computeXp, levelProgress, mergeEarnedTiers, type RetoId } from '@/lib/passport-progress';
 import { buildConquest } from '@/lib/passport-conquest';
