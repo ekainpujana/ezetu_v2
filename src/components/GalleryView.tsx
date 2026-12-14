@@ -28,17 +28,20 @@ const FILTERS: { id: FilterId; icon: typeof Flame }[] = [
 ];
 
 const FILTER_LABELS: Record<FilterId, Record<string, string>> = {
-  trending: { ES: 'Tendencias', EUS: 'Joerak', EN: 'Trending', PT: 'Tendências' },
-  new: { ES: 'Nuevas', EUS: 'Berriak', EN: 'Newest', PT: 'Novas' },
-  month: { ES: 'Este mes', EUS: 'Hilabete honetan', EN: 'This Month', PT: 'Este Mês' },
-  historic: { ES: 'Histórico', EUS: 'Historikoa', EN: 'All-Time', PT: 'Histórico' },
-  following: { ES: 'Siguiendo', EUS: 'Jarraitzen', EN: 'Following', PT: 'A seguir' },
+  trending: { ES: 'Tendencias', EUS: 'Joerak', EN: 'Trending', FR: 'Tendances', IT: 'Tendenze', DE: 'Trends', PT: 'Tendências' },
+  new: { ES: 'Nuevas', EUS: 'Berriak', EN: 'Newest', FR: 'Nouvelles', IT: 'Nuove', DE: 'Neu', PT: 'Novas' },
+  month: { ES: 'Este mes', EUS: 'Hilabete honetan', EN: 'This Month', FR: 'Ce mois', IT: 'Questo mese', DE: 'Dieser Monat', PT: 'Este Mês' },
+  historic: { ES: 'Histórico', EUS: 'Historikoa', EN: 'All-Time', FR: 'Historique', IT: 'Storico', DE: 'Historisch', PT: 'Histórico' },
+  following: { ES: 'Siguiendo', EUS: 'Jarraitzen', EN: 'Following', FR: 'Abonnements', IT: 'Seguiti', DE: 'Folge ich', PT: 'A seguir' },
 };
 
 const FOLLOWING_EMPTY: Record<string, string> = {
   ES: 'Aún no sigues a ningún fotógrafo. Explora la galería y sigue a tus creadores favoritos.',
   EUS: 'Oraindik ez duzu argazkilaririk jarraitzen. Arakatu galeria eta jarraitu zure gogoko sortzaileei.',
   EN: "You're not following any photographers yet. Explore the gallery and follow your favorite creators.",
+  FR: "Vous ne suivez encore aucun photographe. Explorez la galerie et suivez vos créateurs préférés.",
+  IT: 'Non segui ancora nessun fotografo. Esplora la galleria e segui i tuoi creatori preferiti.',
+  DE: 'Du folgst noch keinem Fotografen. Entdecke die Galerie und folge deinen Lieblingsfotografen.',
   PT: 'Ainda não segues nenhum fotógrafo. Explora a galeria e segue os teus criadores favoritos.',
 };
 
