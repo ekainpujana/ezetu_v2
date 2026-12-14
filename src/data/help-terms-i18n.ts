@@ -50,7 +50,7 @@ const helpEUS: HelpContent = {
       faqs: [
         {
           q: 'Zein argazki mota igo ditzaket Ezetuzera?',
-          a: 'Zuk zeuk ateratako bidaia, paisaia, natura, arkitektura edo txoko berezien benetako argazkiak. Guztiz debekatuta daude Adimen Artifizialak sortutako irudiak, internetetik deskargatutakoak edo irudi-bankuetakoak.',
+          a: 'Zuk zeuk ateratako bidaia, paisaia, natura, arkitektura edo txoko berezien benetako argazkiak. Guztiz debekatuta daude Adimen Artifizialak sortutako irudiak, internetetik deskargatutakoak eta irudi-bankuetakoak. Era berean, ez dira onartzen selfieak, erretratuak edo lehen planoan posatzen ari diren pertsonak (ez aurrez ezta bizkarrez ere); protagonista lekua bera izan behar da beti (atzealdean saihestezina den jende txikia bakarrik onartzen da).',
         },
         {
           q: 'Sakelako telefonoarekin ateratako argazkiak onartzen dira?',
