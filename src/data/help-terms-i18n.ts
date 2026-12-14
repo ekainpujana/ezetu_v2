@@ -584,7 +584,7 @@ const helpPT: HelpContent = {
       faqs: [
         {
           q: 'Que tipo de fotos posso carregar para o Ezetuz?',
-          a: 'Fotografias reais de viagens, paisagens, natureza, arquitetura ou recantos especiais tiradas por ti mesmo. Não são permitidas imagens geradas por Inteligência Artificial, fotos descarregadas da internet nem material de bancos de imagens.',
+          a: 'Fotografias reais de viagens, paisagens, natureza, arquitetura ou recantos especiais tiradas por ti mesmo. Não são permitidas imagens geradas por Inteligência Artificial, fotos descarregadas da internet nem material de bancos de imagens. Também não são permitidas selfies, retratos nem pessoas a posar em primeiro plano (de frente ou de costas): o protagonista deve ser sempre o próprio local.',
         },
         {
           q: 'São permitidas fotos tiradas com o telemóvel?',
