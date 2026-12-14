@@ -228,6 +228,10 @@ export function AuthModal({ onClose }: { onClose: () => void }) {
     }
 
     if (!email || !password) return;
+    if (mode === 'signup' && email.trim().toLowerCase() !== confirmEmail.trim().toLowerCase()) {
+      setError(rt.emailMismatch);
+      return;
+    }
     setLoading(true);
     try {
       if (hasSupabase) {
