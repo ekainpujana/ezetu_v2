@@ -452,89 +452,9 @@ export function PassportView({ refreshKey }: { refreshKey?: number }) {
               </>
             ))}
 
-            {activityTab === 'reviews' && (reviewedSpots.length === 0 ? (
-              <EmptyHint text={ACTIVITY_I18N.empty.reviews[actLang]} />
-            ) : (
-              <>
-                <ul className="flex flex-col gap-3">
-                  {reviewedSpots.slice(0, visibleCount).map((r) => {
-                    const spot = spots.find((s) => s.id === r.spotId);
-                    return (
-                      <li
-                        key={r.spotId}
-                        className="flex flex-col sm:flex-row sm:items-center gap-4 p-4 rounded-2xl bg-forest-50 dark:bg-slate2-900 border border-forest-100 dark:border-slate2-800"
-                      >
-                        {r.image && (
-                          <button
-                            type="button"
-                            onClick={() => openSpotPhotos(r.spotId)}
-                            title={ACTIVITY_I18N.viewPlacePhotos[actLang]}
-                            className="group/thumb relative w-full sm:w-20 h-36 sm:h-20 rounded-xl overflow-hidden shrink-0 cursor-pointer focus:outline-none focus:ring-2 focus:ring-forest-500"
-                          >
-                            <img src={r.image} alt={r.spotName} className="w-full h-full object-cover transition-transform duration-300 group-hover/thumb:scale-110" loading="lazy" />
-                            <span className="absolute bottom-1.5 right-1.5 z-10 grid place-items-center w-5 h-5 rounded-md bg-black/55 backdrop-blur-sm text-white/95 opacity-85 group-hover/thumb:opacity-100 group-hover/thumb:bg-forest-600 transition-all">
-                              {loadingPhotosId === r.spotId ? (
-                                <span className="w-2.5 h-2.5 rounded-full border border-white/40 border-t-white animate-spin" />
-                              ) : (
-                                <Camera className="w-3 h-3" />
-                              )}
-                            </span>
-                          </button>
-                        )}
-                        <div className="min-w-0 flex-1">
-                          <p className="font-700 text-forest-800 dark:text-sand-100">{r.spotName}</p>
-                          <p className="text-xs text-forest-700/60 dark:text-sand-300/60 mt-0.5">{r.province}</p>
-                          <p className="text-sm text-amber-600 dark:text-amber-400 mt-1.5 font-700">
-                            ⭐ {r.weightedScore ?? Math.round(
-                              computeWeightedVote(
-                                r.overall,
-                                r.photogenic ?? getOverride(r.spotId)?.userVote?.photogenic ?? r.overall,
-                                r.tranquility ?? getOverride(r.spotId)?.userVote?.tranquility ?? r.overall,
-                                r.accessibility ?? getOverride(r.spotId)?.userVote?.accessibility ?? r.overall,
-                              ) * 20,
-                            )} / 100
-                          </p>
-                          {r.tip && <p className="text-sm text-forest-700/80 dark:text-sand-300/80 mt-2">“{r.tip}”</p>}
-                        </div>
-                        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0 sm:self-center">
-                          {spot && (
-                            <button
-                              type="button"
-                              onClick={() => setRatingSpot(spot)}
-                              className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-sm font-600 transition-colors text-center"
-                            >
-                              <Star className="w-4 h-4 fill-amber-400 text-amber-400" />
-                              {ACTIVITY_I18N.rerate[actLang]}
-                            </button>
-                          )}
-                          <button
-                            type="button"
-                            onClick={() => { if (spot) viewOnMap(spot); }}
-                            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-forest-600 text-white text-sm font-600 hover:bg-forest-700 transition-colors text-center"
-                          >
-                            🗺️ {ACTIVITY_I18N.viewOnMap[actLang]}
-                          </button>
-                        </div>
-                      </li>
-                    );
-                  })}
-                </ul>
-                {reviewedSpots.length > visibleCount && (
-                  <div className="flex justify-center">
-                    <button
-                      type="button"
-                      onClick={() => setVisibleCount((p) => p + 12)}
-                      className="px-6 py-3 my-6 mx-auto rounded-full bg-sky-500/10 hover:bg-sky-500/20 text-[#0284C7] dark:text-sky-300 border border-[#0284C7]/30 dark:border-sky-400/30 text-sm font-semibold shadow-soft flex items-center gap-2 transition-all active:scale-95"
-                    >
-                      ▾ {t('loadMore')} (+12) · {visibleCount} / {reviewedSpots.length}
-                    </button>
-                  </div>
-                )}
-              </>
-            ))}
-          </section>
+            </section>
 
-          <VisitedRankingBlock t={t} items={ranked} onViewOnMap={viewOnMap} />
+          <VisitedRankingBlock t={t} items={ranked} onViewOnMap={viewOnMap} onRateSpot={setRatingSpot} />
 
           {ratingSpot && (
             <QuickRateModal spot={ratingSpot} onClose={() => setRatingSpot(null)} />
