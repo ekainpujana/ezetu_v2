@@ -1093,7 +1093,7 @@ const termsPT: TermsContent = {
       points: [
         {
           title: 'Autenticidade acima de tudo',
-          text: 'O Ezetuz é uma comunidade de fotografia real de viagens e natureza. É estritamente proibido carregar imagens geradas total ou parcialmente por Inteligência Artificial, fotomontagens enganosas ou fotografias das quais não sejas o autor legítimo.',
+          text: 'O Ezetuz é uma comunidade de fotografia real dedicada exclusivamente aos locais. É estritamente proibido carregar imagens geradas por IA, fotomontagens enganosas, fotos de que não sejas autor, bem como selfies, retratos ou pessoas a posar (de frente ou de costas).',
         },
         {
           title: 'Respeito e convivência',
