@@ -317,7 +317,7 @@ const helpFR: HelpContent = {
       faqs: [
         {
           q: 'Quel type de photos puis-je téléverser sur Ezetuz ?',
-          a: 'De vraies photographies de voyages, de paysages, de nature, d\'architecture ou de coins spéciaux prises par vous-même. Les images générées par intelligence artificielle, les photos téléchargées depuis internet ou le matériel de banques d\'images sont strictement interdits.',
+          a: 'De vraies photographies de voyages, de paysages, de nature, d\'architecture ou de coins spéciaux prises par vous-même. Les images générées par intelligence artificielle, les photos téléchargées depuis internet ou le matériel de banques d\'images sont strictement interdits. Les selfies, portraits et personnes posant au premier plan (de face comme de dos) ne sont pas non plus acceptés : le lieu doit toujours rester le sujet principal.',
         },
         {
           q: 'Les photos prises avec un téléphone mobile sont-elles acceptées ?',
