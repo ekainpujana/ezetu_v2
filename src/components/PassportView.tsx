@@ -313,23 +313,6 @@ export function PassportView({ refreshKey }: { refreshKey?: number }) {
     });
   };
 
-  const openSpotPhotos = async (spotId: string) => {
-    const spot = spots.find((s) => s.id === spotId);
-    if (!spot) return;
-    setLoadingPhotosId(spotId);
-    try {
-      const photos = await fetchSpotGalleryPhotos(spot);
-      const list = photos.length > 0 ? photos : allPhotos.filter((p) => p.spot_id === spotId);
-      if (list.length > 0) {
-        openLightbox(list, spot, 0, { onViewSpot: viewOnMap });
-      } else {
-        viewOnMap(spot);
-      }
-    } finally {
-      setLoadingPhotosId((cur) => (cur === spotId ? null : cur));
-    }
-  };
-
   const handleUnlike = async (e: React.MouseEvent, photo: OwnedPhoto) => {
     e.stopPropagation();
     const isInCtx = likedPhotoIds.map(String).includes(String(photo.id));
