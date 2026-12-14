@@ -792,6 +792,11 @@ export function UploadModal({ onClose, onUploaded }: { onClose: () => void; onUp
             )}
             {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
 
+            <div className="p-3 rounded-2xl bg-amber-50/85 dark:bg-amber-950/25 border border-amber-200/80 dark:border-amber-800/50 text-xs leading-relaxed">
+              <p className="font-700 text-amber-900 dark:text-amber-200">{t('noPeopleRuleTitle')}</p>
+              <p className="text-amber-900/80 dark:text-amber-100/80 mt-0.5">{t('noPeopleRuleDesc')}</p>
+            </div>
+
             <label className={`flex items-start gap-3 p-3.5 rounded-2xl border-2 cursor-pointer transition-colors ${pledge ? 'border-emerald-400 bg-emerald-50 dark:bg-emerald-900/20' : 'border-forest-100 dark:border-slate2-800 bg-white dark:bg-slate2-850 hover:border-forest-300'}`}>
               <input
                 type="checkbox"
