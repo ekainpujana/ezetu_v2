@@ -388,7 +388,6 @@ export function PassportView({ refreshKey }: { refreshKey?: number }) {
                     {id === 'likes' && (
                       <Heart className={`w-4 h-4 shrink-0 ${active ? 'fill-terracotta-400 text-terracotta-400' : 'fill-terracotta-500 text-terracotta-500'}`} />
                     )}
-                    {id === 'reviews' && <span>⭐</span>}
                     <span>{ACTIVITY_I18N.tabs[id][actLang]} ({count})</span>
                   </button>
                 );
