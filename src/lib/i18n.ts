@@ -576,7 +576,7 @@ const eus: Dict = {
   coordinates: 'Koordenatuak',
   searchPlaceholder: 'Bilatu paisaia, herri, herrialde…',
   aboutSpot: 'Leku honi buruz',
-  gallerySubtitle: 'Planetako paisaiak benetakoak, iragazkirik gabe',
+  gallerySubtitle: 'Planetako benetako paisaiak, iragazkirik eta pertsonarik argazkirako jarri gabe',
   mapSubtitle: 'Esploratu mundua mapa interaktibo batean',
   passportSubtitle: 'Zure scratch-mapa pertsonala',
   storyReady: 'Laburpena partekatzeko prest!',
