@@ -406,7 +406,7 @@ const helpIT: HelpContent = {
       faqs: [
         {
           q: 'Che tipo di foto posso caricare su Ezetuz?',
-          a: 'Fotografie reali di viaggi, paesaggi, natura, architettura o angoli speciali scattate da te. Le immagini generate da intelligenza artificiale, le foto scaricate da internet o materiale di banche immagini sono rigorosamente proibite.',
+          a: 'Fotografie reali di viaggi, paesaggi, natura, architettura o angoli speciali scattate da te. Le immagini generate da intelligenza artificiale, le foto scaricate da internet o materiale di banche immagini sono rigorosamente proibite. Non sono inoltre ammessi selfie, ritratti o persone in posa in primo piano (né di fronte né di spalle): il protagonista deve essere sempre il luogo stesso.',
         },
         {
           q: 'Le foto scattate con il telefono cellulare sono accettate?',
