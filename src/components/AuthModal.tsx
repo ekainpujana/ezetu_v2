@@ -158,6 +158,7 @@ export function AuthModal({ onClose }: { onClose: () => void }) {
 
   const [mode, setMode] = useState<AuthMode>(() => (passwordRecovery ? 'reset' : 'signup'));
   const [email, setEmail] = useState('');
+  const [confirmEmail, setConfirmEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [name, setName] = useState('');
