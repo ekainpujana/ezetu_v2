@@ -5,6 +5,7 @@ import { useApp } from '@/lib/app-context';
 import { fetchSpotGalleryPhotos } from '@/lib/data';
 import { type PassportT } from '@/lib/passport-strings';
 import { getSpotScore } from '@/lib/scoring';
+import { getOverride, computeWeightedVote } from '@/lib/rating-overrides';
 import type { Category, Spot, SpotWithPhoto } from '@/lib/types';
 
 export interface RankedSpotItem {
@@ -20,6 +21,7 @@ interface VisitedRankingBlockProps {
   t: PassportT;
   items: RankedSpotItem[];
   onViewOnMap: (spot: Spot) => void;
+  onRateSpot: (spot: Spot) => void;
 }
 
 const PAGE_SIZE = 15;
@@ -32,8 +34,8 @@ const FILTERS: { id: CatFilter; labelKey: 'filterAll' | 'filterCities' | 'filter
   { id: 'heritage', labelKey: 'filterHeritage' },
 ];
 
-export function VisitedRankingBlock({ t, items, onViewOnMap }: VisitedRankingBlockProps) {
-  const { lang, openLightbox } = useApp();
+export function VisitedRankingBlock({ t, items, onViewOnMap, onRateSpot }: VisitedRankingBlockProps) {
+  const { lang, openLightbox, userReviews } = useApp();
   const [filter, setFilter] = useState<CatFilter>('all');
   const [limit, setLimit] = useState(PAGE_SIZE);
   const [loadingPhotosId, setLoadingPhotosId] = useState<string | null>(null);
@@ -55,6 +57,39 @@ export function VisitedRankingBlock({ t, items, onViewOnMap }: VisitedRankingBlo
       DE: 'Fotos des Ortes ansehen',
       ES: 'Ver fotos del lugar',
     }[lang] ?? 'Ver fotos del lugar';
+
+  const rerateLabel =
+    {
+      EUS: 'Berriro baloratu',
+      EN: 'Re-rate',
+      PT: 'Reavaliar',
+      FR: 'Réévaluer',
+      DE: 'Neu bewerten',
+      IT: 'Rivaluta',
+      ES: 'Revalorar',
+    }[lang] ?? 'Revalorar';
+
+  const rateLabel =
+    {
+      EUS: 'Baloratu',
+      EN: 'Rate',
+      PT: 'Avaliar',
+      FR: 'Noter',
+      DE: 'Bewerten',
+      IT: 'Valuta',
+      ES: 'Valorar',
+    }[lang] ?? 'Valorar';
+
+  const myVoteLabel =
+    {
+      EUS: 'Zure botoa',
+      EN: 'Your vote',
+      PT: 'O teu voto',
+      FR: 'Votre vote',
+      DE: 'Deine Stimme',
+      IT: 'Il tuo voto',
+      ES: 'Tu voto',
+    }[lang] ?? 'Tu voto';
 
   const openSpotPhotos = async (spot: SpotWithPhoto) => {
     setLoadingPhotosId(spot.id);
@@ -106,6 +141,19 @@ export function VisitedRankingBlock({ t, items, onViewOnMap }: VisitedRankingBlo
           <ul className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {shown.map((item) => {
               const sc = getSpotScore(item.spot);
+              const myReview = userReviews[item.spot.id];
+              const myScore = myReview
+                ? (myReview.weightedScore ??
+                    Math.round(
+                      computeWeightedVote(
+                        myReview.overall,
+                        myReview.photogenic ?? getOverride(item.spot.id)?.userVote?.photogenic ?? myReview.overall,
+                        myReview.tranquility ?? getOverride(item.spot.id)?.userVote?.tranquility ?? myReview.overall,
+                        myReview.accessibility ?? getOverride(item.spot.id)?.userVote?.accessibility ?? myReview.overall,
+                      ) * 20,
+                    ))
+                : null;
+
               return (
                 <li
                   key={item.spot.id}
@@ -136,21 +184,39 @@ export function VisitedRankingBlock({ t, items, onViewOnMap }: VisitedRankingBlo
                   <div className="flex-1 min-w-0 flex flex-col">
                     <h3 className="font-600 text-sm text-forest-800 dark:text-sand-100 truncate">{item.name}</h3>
                     <p className="text-xs text-forest-700/60 dark:text-sand-300/60 truncate">{item.place}</p>
-                    <p className="mt-1 inline-flex items-center gap-1 text-xs font-700 text-terracotta-600 dark:text-terracotta-300">
-                      <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
-                      {sc.displayScore !== null ? (
-                        <span>{sc.displayScore}<span className="text-[10px] font-600 opacity-60">/100</span></span>
-                      ) : (
-                        <span>—</span>
+                    <p className="mt-1 inline-flex items-center flex-wrap gap-x-1.5 gap-y-0.5 text-xs font-700 text-terracotta-600 dark:text-terracotta-300">
+                      <span className="inline-flex items-center gap-1">
+                        <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
+                        {sc.displayScore !== null ? (
+                          <span>{sc.displayScore}<span className="text-[10px] font-600 opacity-60">/100</span></span>
+                        ) : (
+                          <span>—</span>
+                        )}
+                      </span>
+                      {myScore !== null && (
+                        <span className="text-[11px] font-600 text-amber-600 dark:text-amber-400">
+                          · {myVoteLabel}: {myScore}
+                        </span>
                       )}
                     </p>
-                    <button
-                      onClick={() => onViewOnMap(item.spot)}
-                      className="mt-auto self-start inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-forest-100 dark:bg-slate2-800 text-forest-700 dark:text-sand-200 text-[11px] font-600 hover:bg-forest-200 dark:hover:bg-slate2-700 transition-colors"
-                    >
-                      <MapIcon className="w-3 h-3" />
-                      {t('viewOnMapBtn')}
-                    </button>
+                    <div className="mt-auto pt-1.5 flex flex-wrap items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => onViewOnMap(item.spot)}
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-forest-100 dark:bg-slate2-800 text-forest-700 dark:text-sand-200 text-[11px] font-600 hover:bg-forest-200 dark:hover:bg-slate2-700 transition-colors"
+                      >
+                        <MapIcon className="w-3 h-3" />
+                        {t('viewOnMapBtn')}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onRateSpot(item.spot)}
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-[11px] font-600 transition-colors"
+                      >
+                        <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
+                        {myReview ? rerateLabel : rateLabel}
+                      </button>
+                    </div>
                   </div>
                 </li>
               );
