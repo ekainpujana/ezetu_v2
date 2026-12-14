@@ -629,7 +629,7 @@ export function RankingsView({ refreshKey }: { refreshKey?: number }) {
             <div className="flex justify-center">
               <button
                 onClick={() => setVisibleCount((c) => c + 15)}
-                className="px-6 py-3 my-8 mx-auto rounded-full bg-emerald-600/10 hover:bg-emerald-600/20 text-emerald-400 border border-emerald-500/30 text-sm font-semibold shadow-lg flex items-center gap-2 transition-all cursor-pointer"
+                className="px-6 py-3 my-6 mx-auto rounded-full bg-sky-500/10 hover:bg-sky-500/20 text-[#0284C7] dark:text-sky-300 border border-[#0284C7]/30 dark:border-sky-400/30 text-sm font-semibold shadow-soft flex items-center gap-2 transition-all active:scale-95 disabled:opacity-60"
               >
                 ▾ {t('loadMore')} ({visibleCount} / {rankedSpots.length})
               </button>
