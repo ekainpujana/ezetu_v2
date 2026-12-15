@@ -799,13 +799,14 @@ export function ModerationPanel() {
                           Habilitar en buscador
                         </button>
                         {m.user_email && (
-                          <a
-                            href={`mailto:${m.user_email}?subject=${encodeURIComponent(`Ezetuz: ${m.place_query || 'Tu propuesta'}`)}&body=${encodeURIComponent(`¡Hola${m.user_name ? ` ${m.user_name}` : ''}!\n\nYa tienes habilitado «${m.place_query || 'el lugar'}» en el buscador de Ezetuz para que puedas estrenarlo con tu foto y sumar +100 puntos de Pionero.\n\n¡Un saludo!`)}`}
+                          <button
+                            type="button"
+                            onClick={() => openReplyBox(m)}
                             className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-amber-500/15 text-amber-700 dark:text-amber-300 text-xs font-700 hover:bg-amber-500/25 transition-colors"
                           >
                             <Mail className="w-3.5 h-3.5" />
                             Responder email
-                          </a>
+                          </button>
                         )}
                         <button
                           type="button"
@@ -817,6 +818,90 @@ export function ModerationPanel() {
                         </button>
                       </div>
                     </div>
+
+                    {replyingId === m.id && m.user_email && (
+                      <div className="mt-2 pt-3 border-t border-forest-100 dark:border-slate2-800 space-y-2.5">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex flex-wrap gap-1">
+                            {REPLY_LANGS.map((l) => (
+                              <button
+                                key={l}
+                                type="button"
+                                onClick={() => {
+                                  setReplyLang(l);
+                                  const tpl = m.topic === 'missing_place'
+                                    ? buildPlaceEnabledEmail(l, m.place_query, m.user_name)
+                                    : buildGeneralReplyEmail(l, m.user_name);
+                                  setReplySubject(tpl.subject);
+                                  setReplyBody(tpl.message);
+                                }}
+                                className={`px-2 py-1 rounded-lg text-[11px] font-700 transition-colors ${
+                                  replyLang === l
+                                    ? 'bg-[#0284C7] text-white'
+                                    : 'bg-white dark:bg-slate2-900 border border-forest-100 dark:border-slate2-700 text-forest-700/70 dark:text-sand-300/70'
+                                }`}
+                              >
+                                {l}
+                              </button>
+                            ))}
+                          </div>
+                          <div className="flex gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const tpl = buildPlaceEnabledEmail(replyLang, m.place_query, m.user_name);
+                                setReplySubject(tpl.subject);
+                                setReplyBody(tpl.message);
+                              }}
+                              className="px-2.5 py-1 rounded-lg bg-sky-500/15 text-[#0284C7] dark:text-sky-300 text-[11px] font-700 hover:bg-sky-500/25"
+                            >
+                              📍 Lugar habilitado
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const tpl = buildGeneralReplyEmail(replyLang, m.user_name);
+                                setReplySubject(tpl.subject);
+                                setReplyBody(tpl.message);
+                              }}
+                              className="px-2.5 py-1 rounded-lg bg-slate-200/70 dark:bg-slate2-800 text-slate-700 dark:text-sand-200 text-[11px] font-700"
+                            >
+                              💬 Respuesta libre
+                            </button>
+                          </div>
+                        </div>
+
+                        <input
+                          value={replySubject}
+                          onChange={(e) => setReplySubject(e.target.value)}
+                          placeholder="Asunto"
+                          className="w-full px-3 py-1.5 rounded-xl border border-forest-200 dark:border-slate2-700 bg-white dark:bg-slate2-900 text-xs font-600 text-forest-900 dark:text-sand-100 outline-none"
+                        />
+                        <textarea
+                          value={replyBody}
+                          onChange={(e) => setReplyBody(e.target.value)}
+                          rows={4}
+                          className="w-full px-3 py-2 rounded-xl border border-forest-200 dark:border-slate2-700 bg-white dark:bg-slate2-900 text-xs text-forest-900 dark:text-sand-100 outline-none resize-y"
+                        />
+                        <div className="flex justify-end gap-2">
+                          <button
+                            type="button"
+                            onClick={() => setReplyingId(null)}
+                            className="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate2-700 text-xs font-600 text-slate-600 dark:text-sand-300"
+                          >
+                            Cancelar
+                          </button>
+                          <button
+                            type="button"
+                            disabled={sendingReply || !replySubject.trim() || !replyBody.trim()}
+                            onClick={() => handleSendReply(m)}
+                            className="px-4 py-1.5 rounded-xl bg-[#0284C7] hover:bg-sky-700 disabled:opacity-50 text-white text-xs font-700 transition-colors"
+                          >
+                            {sendingReply ? 'Enviando...' : '✉️ Enviar desde info@ezetuz.com'}
+                          </button>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 ))
               )}
