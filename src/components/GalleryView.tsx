@@ -99,7 +99,7 @@ export function GalleryView(_: { refreshKey?: number }) {
       time: filter,
       authors: filter === 'following' ? followedNames : undefined,
       offset: 0,
-      limit: 48,
+      limit: 24,
     })
       .then((res) => {
         if (!alive) return;
