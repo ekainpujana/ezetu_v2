@@ -151,9 +151,9 @@ export function RankingsView({ refreshKey }: { refreshKey?: number }) {
       if (isEus && s.euskal_herria) {
         return norm(s.euskal_herria) === norm(province);
       }
-      const provs = s.provinces && s.provinces.length > 0
+      const provs = s.provinces && s.provinces.length > 1
         ? s.provinces
-        : (s.province ? [s.province] : []);
+        : (s.province ? [s.province] : (s.provinces ?? []));
       return provs.some((p) => norm(p) === norm(province));
     };
     return spots
