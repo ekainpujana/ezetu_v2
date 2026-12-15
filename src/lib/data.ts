@@ -1545,9 +1545,10 @@ export async function fetchTips(spotId: string): Promise<Tip[]> {
   return data ?? [];
 }
 
-export async function addTip(spotId: string, author: string, content: string): Promise<Tip | null> {
+export async function addTip(spotId: string, author: string, content: string, langKey?: string): Promise<Tip | null> {
   if (!hasSupabase) return null;
   const uid = await getAuthUserId();
+  const cleanKey = langKey ? langKey.toLowerCase().slice(0, 2) : null;
   const { data, error } = await supabase
     .from('tips').insert({
       ...(uid ? { user_id: uid } : {}),
@@ -1555,6 +1556,7 @@ export async function addTip(spotId: string, author: string, content: string): P
       device_id: getDeviceId(),
       author: author || 'Viajero',
       content,
+      ...(cleanKey ? { translations: { [cleanKey]: content } } : {}),
     })
     .select().single();
   if (error) throw error;
