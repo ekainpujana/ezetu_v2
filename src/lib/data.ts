@@ -2037,6 +2037,19 @@ export async function deleteSupportMessage(id: string): Promise<void> {
   const { error } = await supabase.from('support_messages').delete().eq('id', id);
   if (error) throw error;
 }
+export async function sendSupportReplyEmail(input: {
+  to: string;
+  subject: string;
+  message: string;
+  lang: string;
+}): Promise<void> {
+  if (!hasSupabase) throw new Error('Supabase is not configured');
+  const { data, error } = await supabase.functions.invoke('send-support-reply', {
+    body: input,
+  });
+  if (error) throw error;
+  if (data?.error) throw new Error(String(data.error));
+}
 
 export interface CustomPlaceRow {
   id: string;
