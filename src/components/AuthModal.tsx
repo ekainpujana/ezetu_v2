@@ -241,7 +241,7 @@ export function AuthModal({ onClose }: { onClose: () => void }) {
             password,
             options: {
               data: { name: name || email.split('@')[0], language: lang },
-              emailRedirectTo: window.location.origin,
+              emailRedirectTo: `${window.location.origin}/?lang=${lang}`,
             },
           });
           if (err) throw err;
