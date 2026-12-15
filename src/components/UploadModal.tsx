@@ -800,7 +800,6 @@ export function UploadModal({ onClose, onUploaded }: { onClose: () => void; onUp
             </div>
 
             <label className={`flex items-start gap-3 p-3.5 rounded-2xl border-2 cursor-pointer transition-colors ${pledge ? 'border-emerald-400 bg-emerald-50 dark:bg-emerald-900/20' : 'border-forest-100 dark:border-slate2-800 bg-white dark:bg-slate2-850 hover:border-forest-300'}`}>
-              <input
                 <input
                 type="checkbox"
                 checked={pledge}
