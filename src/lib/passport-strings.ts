@@ -37,7 +37,7 @@ const STRINGS = {
   continentsMetric: { es: 'Continentes', eu: 'Kontinenteak', en: 'Continents', pt: 'Continentes', fr: 'Continents', it: 'Continenti', de: 'Kontinente' },
   capitalsMetric: { es: 'Capitales del mundo', eu: 'Munduko hiriburuak', en: 'World capitals', pt: 'Capitais do mundo', fr: 'Capitales du monde', it: 'Capitali del mondo', de: 'Hauptstädte der Welt' },
   worldMetric: { es: 'Países conquistados', eu: 'Munduko Herrialdeak', en: 'Countries conquered', pt: 'Países conquistados', fr: 'Pays conquis', it: 'Paesi conquistati', de: 'Länder erobert' },
-  likesMetric: { es: 'Likes totales de la comunidad', eu: 'Komunitatearen like guztiak', en: 'Total community likes', pt: 'Gostos totais da comunidade', fr: 'Total des likes de la communauté', it: 'Like totali della community', de: 'Gesamte Community-Likes' },
+  likesMetric: { es: 'Likes totales', eu: 'Like guztiak', en: 'Total likes', pt: 'Gostos totais', fr: 'Total des likes', it: 'Like totali', de: 'Gesamte Likes' },
   countriesSuffix: { es: 'países ({pct}%)', eu: 'herrialde (% {pct})', en: 'countries ({pct}%)', pt: 'países ({pct}%)', fr: 'pays ({pct}%)', it: 'paesi ({pct}%)', de: 'Länder ({pct}%)' },
   countriesModalTitle: { es: '{total} Países del Mundo', eu: '{total} Munduko Herrialdeak', en: '{total} Countries of the World', pt: '{total} Países do Mundo', fr: '{total} Pays du Monde', it: '{total} Paesi del Mondo', de: '{total} Länder der Welt' },
   mapTitle: { es: 'Mi mapa', eu: 'Nire mapa', en: 'My map', pt: 'O meu mapa', fr: 'Ma carte', it: 'La mia mappa', de: 'Meine Karte' },
