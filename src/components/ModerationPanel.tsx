@@ -13,11 +13,15 @@ import {
 
 const REPLY_LANGS: LangCode[] = ['EUS', 'ES', 'EN', 'FR', 'DE', 'IT', 'PT'];
 
-function detectSupportLang(contextInfo: string | null | undefined, fallback: LangCode): LangCode {
-  if (!contextInfo) return fallback;
+function extractSupportLang(contextInfo: string | null | undefined): LangCode | null {
+  if (!contextInfo) return null;
   const tokens = contextInfo.split('·').map((x) => x.trim().toUpperCase());
   const found = tokens.find((x) => REPLY_LANGS.includes(x as LangCode));
-  return (found as LangCode) ?? fallback;
+  return (found as LangCode) ?? null;
+}
+
+function detectSupportLang(contextInfo: string | null | undefined, fallback: LangCode): LangCode {
+  return extractSupportLang(contextInfo) ?? fallback;
 }
 
 function buildPlaceEnabledEmail(l: LangCode, placeQuery?: string | null, userName?: string | null): { subject: string; message: string } {
