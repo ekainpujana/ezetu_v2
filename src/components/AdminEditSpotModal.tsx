@@ -104,6 +104,14 @@ export function AdminEditSpotModal({ spot, onClose, onDeleted }: AdminEditSpotMo
       else delete nextTr.name_eu;
       if (nameEn.trim()) nextTr.name_en = nameEn.trim();
       else delete nextTr.name_en;
+      if (nameFr.trim()) nextTr.name_fr = nameFr.trim();
+      else delete nextTr.name_fr;
+      if (nameDe.trim()) nextTr.name_de = nameDe.trim();
+      else delete nextTr.name_de;
+      if (nameIt.trim()) nextTr.name_it = nameIt.trim();
+      else delete nextTr.name_it;
+      if (namePt.trim()) nextTr.name_pt = namePt.trim();
+      else delete nextTr.name_pt;
 
       await updateSpotAsAdmin(spot.id, {
         name: name.trim(),
