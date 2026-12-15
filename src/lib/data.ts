@@ -1482,6 +1482,19 @@ export async function fetchFollowerCount(author: string): Promise<number> {
   return Number(data ?? 0);
 }
 
+export async function fetchMyFollowers(author: string): Promise<string[]> {
+  if (!hasSupabase || !author.trim()) return [];
+  try {
+    const { data, error } = await supabase.rpc('get_my_followers', { p_author: author.trim() });
+    if (error || !data) return [];
+    return (data as { follower_name: string }[])
+      .map((r) => r.follower_name)
+      .filter(Boolean);
+  } catch {
+    return [];
+  }
+}
+
 export async function setAuthorFollowed(author: string, follow: boolean): Promise<void> {
   if (!hasSupabase) return;
   const uid = await getAuthUserId();
