@@ -57,8 +57,8 @@ const RECOVERY_TEXT: Record<LangCode, {
     mismatch: 'Pasahitzak ez datoz bat.',
     tooShort: 'Pasahitzak gutxienez 6 karaktere izan behar ditu.',
     updatedToast: 'Pasahitza ongi eguneratu da',
-    confirmEmailLabel: 'Errepikatu posta elektronikoa',
-    emailMismatch: 'Posta elektronikoak ez datoz bat.',
+    confirmEmailLabel: 'Errepikatu helbide elektronikoa',
+    emailMismatch: 'Helbide elektronikoak ez datoz bat.',
   },
   EN: {
     forgotLink: 'Forgot your password?',
