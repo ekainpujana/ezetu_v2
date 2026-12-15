@@ -18,6 +18,7 @@ export function ProtectedPhoto({ src, alt, loading, className = '' }: {
         src={src}
         alt={alt}
         loading={loading}
+        decoding="async"
         draggable={false}
         onDragStart={block}
         className={`w-full h-full select-none pointer-events-none ${className}`}
