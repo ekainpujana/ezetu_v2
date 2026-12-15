@@ -711,8 +711,11 @@ export function AddPlaceModal({ onClose, onCreated, withPhoto = false }: { onClo
                   type="checkbox"
                   checked={pledge}
                   onChange={(e) => setPledge(e.target.checked)}
-                  className="mt-0.5 w-5 h-5 rounded accent-emerald-600 shrink-0"
+                  className="sr-only"
                 />
+                <span className={`mt-0.5 w-5 h-5 rounded-md border-2 grid place-items-center shrink-0 transition-colors ${pledge ? 'bg-emerald-600 border-emerald-600 text-white' : 'bg-white dark:bg-slate2-900 border-forest-300 dark:border-slate2-600'}`}>
+                  {pledge && <Check className="w-3.5 h-3.5 stroke-[3]" />}
+                </span>
                 <span className="text-xs font-500 text-forest-800 dark:text-sand-100 leading-snug">
                   ✓ {t('antiAiPledge')}<br />
                   <span className="text-forest-700/50 dark:text-sand-300/50">{t('antiAiPledgeEu')}</span>
