@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { X, Mail, Lock, User as UserIcon, Eye, EyeOff, Mountain, ArrowLeft } from 'lucide-react';
+import { X, Mail, Lock, User as UserIcon, Eye, EyeOff, ArrowLeft } from 'lucide-react';
 import { useApp } from '@/lib/app-context';
 import { supabase, hasSupabase } from '@/lib/supabase';
 import type { LangCode } from '@/lib/types';
