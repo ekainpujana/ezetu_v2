@@ -214,7 +214,7 @@ export function AuthModal({ onClose }: { onClose: () => void }) {
       try {
         if (hasSupabase) {
           const { error: err } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-            redirectTo: window.location.origin,
+            redirectTo: `${window.location.origin}/?lang=${lang}`,
           });
           if (err) throw err;
         }
