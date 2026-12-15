@@ -45,7 +45,7 @@ const RECOVERY_TEXT: Record<LangCode, {
   EUS: {
     forgotLink: 'Pasahitza ahaztu duzu?',
     forgotTitle: 'Pasahitza berreskuratu',
-    forgotHint: 'Idatzi zure posta elektronikoa eta pasahitz berria sortzeko esteka bidaliko dizugu.',
+    forgotHint: 'Idatzi zure helbide elektronikoa eta pasahitz berria sortzeko esteka bidaliko dizugu.',
     sendLink: 'Bidali esteka',
     backToLogin: 'Itzuli saioa hastera',
     resetSentTitle: 'Begiratu zure posta',
