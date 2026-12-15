@@ -716,6 +716,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setLangState(l);
     localStorage.setItem(LANG_KEY, l);
     document.documentElement.lang = l.toLowerCase();
+    if (hasSupabase) {
+      supabase.auth.getSession().then(({ data }) => {
+        if (data.session?.user) {
+          supabase.auth.updateUser({ data: { language: l } }).catch(() => {});
+        }
+      }).catch(() => {});
+    }
   }, []);
 
   useEffect(() => {
