@@ -240,7 +240,7 @@ export function AuthModal({ onClose }: { onClose: () => void }) {
             email,
             password,
             options: {
-              data: { name: name || email.split('@')[0] },
+              data: { name: name || email.split('@')[0], language: lang },
               emailRedirectTo: window.location.origin,
             },
           });
