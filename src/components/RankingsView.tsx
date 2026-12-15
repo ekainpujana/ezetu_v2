@@ -130,9 +130,9 @@ export function RankingsView({ refreshKey }: { refreshKey?: number }) {
         set.add(s.euskal_herria);
         return;
       }
-      const provs = s.provinces && s.provinces.length > 0
+      const provs = s.provinces && s.provinces.length > 1
         ? s.provinces
-        : (s.province ? [s.province] : []);
+        : (s.province ? [s.province] : (s.provinces ?? []));
       provs.forEach((p) => set.add(p));
     });
     return Array.from(set).sort();
