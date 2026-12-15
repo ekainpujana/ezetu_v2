@@ -2213,27 +2213,60 @@ export function computeStats(visits: Visit[], spotsById: Map<string, Spot>): Sta
   return { cities, villages, nature, countries, totalVisited: visits.length };
 }
 
+let spotsCache: { key: number | undefined; data: SpotWithRelations[] } | null = null;
+let spotsInflight: { key: number | undefined; promise: Promise<SpotWithRelations[]> } | null = null;
+
+function loadSpotsCached(refreshKey?: number): Promise<SpotWithRelations[]> {
+  if (spotsCache && spotsCache.key === refreshKey) {
+    return Promise.resolve(spotsCache.data);
+  }
+  if (spotsInflight && spotsInflight.key === refreshKey) {
+    return spotsInflight.promise;
+  }
+  const promise = fetchSpots()
+    .then((data) => {
+      spotsCache = { key: refreshKey, data };
+      spotsInflight = null;
+      return data;
+    })
+    .catch((err) => {
+      spotsInflight = null;
+      throw err;
+    });
+  spotsInflight = { key: refreshKey, promise };
+  return promise;
+}
+
 export function useSpots(refreshKey?: number) {
-  const [spots, setSpots] = useState<SpotWithRelations[]>([]);
-  const [loading, setLoading] = useState(true);
+  const hasCached = Boolean(spotsCache && spotsCache.key === refreshKey);
+  const [spots, setSpots] = useState<SpotWithRelations[]>(() => (hasCached && spotsCache ? spotsCache.data : []));
+  const [loading, setLoading] = useState(!hasCached);
   const [error, setError] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
+    spotsCache = null;
+    spotsInflight = null;
     try {
-      const s = await fetchSpots();
+      const s = await loadSpotsCached(refreshKey);
       setSpots(s);
     } catch (e) {
       setError((e as Error).message);
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [refreshKey]);
 
   useEffect(() => {
     let alive = true;
+    if (spotsCache && spotsCache.key === refreshKey) {
+      setSpots(spotsCache.data);
+      setLoading(false);
+      return;
+    }
+    setLoading(true);
     (async () => {
       try {
-        const s = await fetchSpots();
+        const s = await loadSpotsCached(refreshKey);
         if (alive) { setSpots(s); setLoading(false); }
       } catch {
         if (alive) {
