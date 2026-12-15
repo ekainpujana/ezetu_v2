@@ -1311,7 +1311,7 @@ export async function fetchHeroPhoto(): Promise<(Photo & { spot?: Spot }) | null
     .from('photos')
     .select('*, spot:spots(*)')
     .order('created_at', { ascending: false })
-    .limit(50);
+    .limit(20);
   if (error) throw error;
 
   const list = ((data ?? []) as (Photo & { spot?: Spot })[]).filter((p) => !!p.image_url);
