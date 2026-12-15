@@ -173,20 +173,20 @@ export function LightboxModal({ photos, spot, startIndex, onClose, photoSpots, o
           <div className="max-w-3xl mx-auto">
             {currentSpot && <PlaceBreadcrumb spot={currentSpot} tone="onDark" className="mb-3" />}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 mb-3">
-              <div className="flex items-center gap-2 min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-2 min-w-0 flex-1">
                 {currentSpot && (
                   <button
                     onClick={openSpotDrawer}
-                    className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 transition-colors text-sm font-600 min-w-0 max-w-[60%] sm:max-w-none"
+                    className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 transition-colors text-sm font-600 text-left max-w-full"
                   >
                     <MapPin className="w-4 h-4 shrink-0 text-terracotta-300" />
-                    <span className="truncate">{spotName}</span>
+                    <span className="leading-snug">{spotName}</span>
                   </button>
                 )}
 
                 <button
                   onClick={openPhotographer}
-                  className="flex items-center gap-2 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 transition-colors text-sm font-600 min-w-0 max-w-[40%] sm:max-w-none"
+                  className="flex items-center gap-2 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 transition-colors text-sm font-600 shrink-0 max-w-full"
                 >
                   <span className="grid place-items-center w-7 h-7 rounded-full bg-white/15 backdrop-blur text-xs font-700 shrink-0 overflow-hidden">
                     {ownAvatar && photo.device_id === deviceId
