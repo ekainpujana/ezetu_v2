@@ -273,24 +273,6 @@ export function AdminEditSpotModal({ spot, onClose, onDeleted }: AdminEditSpotMo
               </div>
             </div>
           </div>
-              <label className="block text-[10px] font-700 uppercase text-forest-700/60 dark:text-sand-300/60 mb-1">Nombre EUS</label>
-              <input
-                value={nameEu}
-                onChange={(e) => setNameEu(e.target.value)}
-                placeholder={name}
-                className="w-full px-2.5 py-1.5 rounded-xl border border-forest-100 dark:border-slate2-700 bg-white dark:bg-slate2-850 text-xs text-forest-900 dark:text-sand-100 outline-none focus:border-forest-400"
-              />
-            </div>
-            <div>
-              <label className="block text-[10px] font-700 uppercase text-forest-700/60 dark:text-sand-300/60 mb-1">Nombre EN</label>
-              <input
-                value={nameEn}
-                onChange={(e) => setNameEn(e.target.value)}
-                placeholder={name}
-                className="w-full px-2.5 py-1.5 rounded-xl border border-forest-100 dark:border-slate2-700 bg-white dark:bg-slate2-850 text-xs text-forest-900 dark:text-sand-100 outline-none focus:border-forest-400"
-              />
-            </div>
-          </div>
 
           {/* Categoría */}
           <div>
