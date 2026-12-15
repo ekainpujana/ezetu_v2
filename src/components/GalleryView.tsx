@@ -430,7 +430,7 @@ export function GalleryView(_: { refreshKey?: number }) {
       <div className="sticky top-14 z-30 -mx-4 px-4 sm:mx-0 sm:px-0 py-3 mb-6 bg-sand-50/90 dark:bg-slate2-950/90 backdrop-blur-xl rounded-b-2xl border-b border-forest-100/60 dark:border-slate2-800/60">
         <div className="flex flex-col gap-3">
           {/* Feed filters */}
-          <div className="flex gap-1.5 overflow-x-auto no-scrollbar">
+          <div className="flex flex-wrap gap-1.5">
             {FILTERS.map((f) => {
               const Icon = f.icon;
               const active = filter === f.id;
@@ -438,13 +438,13 @@ export function GalleryView(_: { refreshKey?: number }) {
                 <button
                   key={f.id}
                   onClick={() => setFilter(f.id)}
-                  className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-600 whitespace-nowrap transition-all ${
+                  className={`flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs sm:text-sm font-600 whitespace-nowrap transition-all ${
                     active
                       ? 'bg-forest-600 text-white shadow-soft'
                       : 'bg-white dark:bg-slate2-900 text-forest-700/70 dark:text-sand-300/70 hover:bg-forest-50 dark:hover:bg-slate2-800 border border-forest-100 dark:border-slate2-800'
                   }`}
                 >
-                  <Icon className="w-4 h-4" />
+                  <Icon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                   {filterLabel(f.id)}
                 </button>
               );
