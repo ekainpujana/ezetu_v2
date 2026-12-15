@@ -255,6 +255,9 @@ export function AuthModal({ onClose }: { onClose: () => void }) {
           const { data, error: err } = await supabase.auth.signInWithPassword({ email, password });
           if (err) throw err;
           if (data.user) {
+            if (data.user.user_metadata?.language !== lang) {
+              supabase.auth.updateUser({ data: { language: lang } }).catch(() => {});
+            }
             login({ id: data.user.id, email: data.user.email ?? email, name: (data.user.user_metadata?.name as string) ?? email.split('@')[0] });
             handleClose();
           }
