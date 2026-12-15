@@ -774,9 +774,16 @@ export function ModerationPanel() {
                 supportMessages.map((m) => (
                   <div key={m.id} className="rounded-2xl border border-forest-100 dark:border-slate2-800 bg-sand-50/60 dark:bg-slate2-850/60 p-3.5 space-y-2.5">
                     <div className="flex items-start justify-between gap-2 flex-wrap">
-                      <span className="px-2.5 py-0.5 rounded-full bg-sky-500/15 text-[#0284C7] dark:text-sky-300 text-[11px] font-700">
-                        {m.topic === 'missing_place' ? 'Lugar no encontrado' : m.topic === 'upload_issue' ? 'Problema de subida' : m.topic === 'bug' ? 'Fallo / Bug' : 'Sugerencia / Otro'}
-                      </span>
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        <span className="px-2.5 py-0.5 rounded-full bg-sky-500/15 text-[#0284C7] dark:text-sky-300 text-[11px] font-700">
+                          {m.topic === 'missing_place' ? 'Lugar no encontrado' : m.topic === 'upload_issue' ? 'Problema de subida' : m.topic === 'bug' ? 'Fallo / Bug' : 'Sugerencia / Otro'}
+                        </span>
+                        {extractSupportLang(m.context_info) && (
+                          <span className="px-2 py-0.5 rounded-full bg-forest-600/15 text-forest-700 dark:text-sand-200 text-[11px] font-700">
+                            🌐 {extractSupportLang(m.context_info)}
+                          </span>
+                        )}
+                      </div>
                       <span className="text-[10px] text-forest-700/50 dark:text-sand-300/50">
                         {new Date(m.created_at).toLocaleString()}
                       </span>
