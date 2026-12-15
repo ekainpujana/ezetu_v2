@@ -454,7 +454,22 @@ async function fetchRegionInLang(lat: number, lon: number, lk: string): Promise<
     const data = (await res.json()) as { results?: GeoapifyItem[] };
     const item = data.results?.[0];
     if (!item) return null;
-    const reg = (item.county || item.state || item.country || '').trim();
+    let reg = (item.county || item.state || '').trim();
+    if (!reg) {
+      try {
+        const nomCtrl = new AbortController();
+        const nomTimer = setTimeout(() => nomCtrl.abort(), 2500);
+        const nomRes = await fetch(
+          `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}&accept-language=${lk}`,
+          { signal: nomCtrl.signal },
+        );
+        clearTimeout(nomTimer);
+        if (nomRes.ok) {
+          const nom = await nomRes.json() as { address?: { county?: string; state?: string; region?: string } };
+          reg = (nom.address?.county || nom.address?.state || nom.address?.region || '').trim();
+        }
+      } catch { /* ignore */ }
+    }
     return reg ? canonicalProvince(reg) : null;
   } catch {
     return null;
