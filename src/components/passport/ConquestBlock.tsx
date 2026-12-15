@@ -87,15 +87,17 @@ export function ConquestBlock({ t, lang, snapshot, totalLikes, onExplore }: Conq
             <Wrapper
               key={c.id}
               onClick={c.onClick}
-              className={`text-left p-3.5 sm:p-5 rounded-2xl bg-white dark:bg-slate2-850 border border-forest-100 dark:border-slate2-800 shadow-soft ${interactive ? 'hover:border-forest-300 dark:hover:border-slate2-700 hover:shadow-lift transition-all' : ''}`}
+              className={`flex flex-col items-stretch w-full h-full text-left p-3.5 sm:p-5 rounded-2xl bg-white dark:bg-slate2-850 border border-forest-100 dark:border-slate2-800 shadow-soft ${interactive ? 'hover:border-forest-300 dark:hover:border-slate2-700 hover:shadow-lift transition-all' : ''}`}
             >
-              <div className="flex items-start sm:items-center gap-1.5 sm:gap-2 text-forest-600 dark:text-forest-300">
-                <span className="shrink-0 mt-0.5 sm:mt-0">{c.icon}</span>
+              <div className="flex items-start gap-1.5 sm:gap-2 min-h-[28px] sm:min-h-[32px] text-forest-600 dark:text-forest-300">
+                <span className="shrink-0 mt-0.5">{c.icon}</span>
                 <span className="text-[10px] sm:text-[11px] leading-tight uppercase tracking-wider text-forest-700/70 dark:text-sand-300/70">{c.label}</span>
               </div>
               <div className="font-display text-2xl sm:text-3xl font-700 text-forest-800 dark:text-sand-100 mt-2">{c.value}</div>
-              {c.sub && <p className="text-xs text-forest-700/60 dark:text-sand-300/60 mt-0.5">{c.sub}</p>}
-              <AnimatedBar pct={c.pct} className="mt-3 h-2 rounded-full bg-forest-100 dark:bg-slate2-800 overflow-hidden" fillClassName="h-full rounded-full bg-gradient-to-r from-forest-500 to-terracotta-500" />
+              {c.sub && <p className="text-[11px] leading-snug text-forest-700/60 dark:text-sand-300/60 mt-1">{c.sub}</p>}
+              <div className="mt-auto pt-3 w-full">
+                <AnimatedBar pct={c.pct} className="h-2 rounded-full bg-forest-100 dark:bg-slate2-800 overflow-hidden" fillClassName="h-full rounded-full bg-gradient-to-r from-forest-500 to-terracotta-500" />
+              </div>
             </Wrapper>
           );
         })}
