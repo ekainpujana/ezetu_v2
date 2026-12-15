@@ -175,9 +175,26 @@ export function AdminEditSpotModal({ spot, onClose, onDeleted }: AdminEditSpotMo
         <div className="p-5 space-y-4">
           {/* Nombre principal */}
           <div>
-            <label className="block text-[11px] font-700 uppercase tracking-wider text-forest-700/70 dark:text-sand-300/70 mb-1">
-              Nombre principal
-            </label>
+            <div className="flex items-center justify-between gap-2 mb-1">
+              <label className="block text-[11px] font-700 uppercase tracking-wider text-forest-700/70 dark:text-sand-300/70">
+                Nombre principal
+              </label>
+              <button
+                type="button"
+                onClick={() => {
+                  setNameEs('');
+                  setNameEu('');
+                  setNameEn('');
+                  setNameFr('');
+                  setNameDe('');
+                  setNameIt('');
+                  setNamePt('');
+                }}
+                className="text-[11px] font-600 text-[#0284C7] dark:text-sky-300 hover:underline"
+              >
+                Usar principal en todos los idiomas
+              </button>
+            </div>
             <input
               value={name}
               onChange={(e) => setName(e.target.value)}
@@ -185,18 +202,77 @@ export function AdminEditSpotModal({ spot, onClose, onDeleted }: AdminEditSpotMo
             />
           </div>
 
-          {/* Nombres por idioma (opcionales) */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-            <div>
-              <label className="block text-[10px] font-700 uppercase text-forest-700/60 dark:text-sand-300/60 mb-1">Nombre ES</label>
-              <input
-                value={nameEs}
-                onChange={(e) => setNameEs(e.target.value)}
-                placeholder={name}
-                className="w-full px-2.5 py-1.5 rounded-xl border border-forest-100 dark:border-slate2-700 bg-white dark:bg-slate2-850 text-xs text-forest-900 dark:text-sand-100 outline-none focus:border-forest-400"
-              />
+          {/* Nombres por idioma (opcionales — si quedan vacíos usan el Nombre principal) */}
+          <div className="space-y-2">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <div>
+                <label className="block text-[10px] font-700 uppercase text-forest-700/60 dark:text-sand-300/60 mb-1">Nombre ES</label>
+                <input
+                  value={nameEs}
+                  onChange={(e) => setNameEs(e.target.value)}
+                  placeholder={name}
+                  className="w-full px-2.5 py-1.5 rounded-xl border border-forest-100 dark:border-slate2-700 bg-white dark:bg-slate2-850 text-xs text-forest-900 dark:text-sand-100 outline-none focus:border-forest-400"
+                />
+              </div>
+              <div>
+                <label className="block text-[10px] font-700 uppercase text-forest-700/60 dark:text-sand-300/60 mb-1">Nombre EUS</label>
+                <input
+                  value={nameEu}
+                  onChange={(e) => setNameEu(e.target.value)}
+                  placeholder={name}
+                  className="w-full px-2.5 py-1.5 rounded-xl border border-forest-100 dark:border-slate2-700 bg-white dark:bg-slate2-850 text-xs text-forest-900 dark:text-sand-100 outline-none focus:border-forest-400"
+                />
+              </div>
+              <div>
+                <label className="block text-[10px] font-700 uppercase text-forest-700/60 dark:text-sand-300/60 mb-1">Nombre EN</label>
+                <input
+                  value={nameEn}
+                  onChange={(e) => setNameEn(e.target.value)}
+                  placeholder={name}
+                  className="w-full px-2.5 py-1.5 rounded-xl border border-forest-100 dark:border-slate2-700 bg-white dark:bg-slate2-850 text-xs text-forest-900 dark:text-sand-100 outline-none focus:border-forest-400"
+                />
+              </div>
             </div>
-            <div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <div>
+                <label className="block text-[10px] font-700 uppercase text-forest-700/60 dark:text-sand-300/60 mb-1">Nombre FR</label>
+                <input
+                  value={nameFr}
+                  onChange={(e) => setNameFr(e.target.value)}
+                  placeholder={name}
+                  className="w-full px-2.5 py-1.5 rounded-xl border border-forest-100 dark:border-slate2-700 bg-white dark:bg-slate2-850 text-xs text-forest-900 dark:text-sand-100 outline-none focus:border-forest-400"
+                />
+              </div>
+              <div>
+                <label className="block text-[10px] font-700 uppercase text-forest-700/60 dark:text-sand-300/60 mb-1">Nombre DE</label>
+                <input
+                  value={nameDe}
+                  onChange={(e) => setNameDe(e.target.value)}
+                  placeholder={name}
+                  className="w-full px-2.5 py-1.5 rounded-xl border border-forest-100 dark:border-slate2-700 bg-white dark:bg-slate2-850 text-xs text-forest-900 dark:text-sand-100 outline-none focus:border-forest-400"
+                />
+              </div>
+              <div>
+                <label className="block text-[10px] font-700 uppercase text-forest-700/60 dark:text-sand-300/60 mb-1">Nombre IT</label>
+                <input
+                  value={nameIt}
+                  onChange={(e) => setNameIt(e.target.value)}
+                  placeholder={name}
+                  className="w-full px-2.5 py-1.5 rounded-xl border border-forest-100 dark:border-slate2-700 bg-white dark:bg-slate2-850 text-xs text-forest-900 dark:text-sand-100 outline-none focus:border-forest-400"
+                />
+              </div>
+              <div>
+                <label className="block text-[10px] font-700 uppercase text-forest-700/60 dark:text-sand-300/60 mb-1">Nombre PT</label>
+                <input
+                  value={namePt}
+                  onChange={(e) => setNamePt(e.target.value)}
+                  placeholder={name}
+                  className="w-full px-2.5 py-1.5 rounded-xl border border-forest-100 dark:border-slate2-700 bg-white dark:bg-slate2-850 text-xs text-forest-900 dark:text-sand-100 outline-none focus:border-forest-400"
+                />
+              </div>
+            </div>
+          </div>
               <label className="block text-[10px] font-700 uppercase text-forest-700/60 dark:text-sand-300/60 mb-1">Nombre EUS</label>
               <input
                 value={nameEu}
