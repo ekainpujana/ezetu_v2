@@ -1,10 +1,11 @@
-import { useMemo, useRef, useState, type ChangeEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react';
 import { Camera, Trash2, Info, Users, Footprints } from 'lucide-react';
 import { useUserAvatar, saveUserAvatar, removeUserAvatar, downscaleAvatarFile } from '@/lib/user-avatar';
 import { type LevelProgress, type PassportLang } from '@/lib/passport-progress';
-import { PASSPORT_OWNER, FOLLOWERS_TOTAL, seedFollowers, type SocialProfile } from '@/lib/passport-social';
-import { useFollowedUsers } from '@/lib/followed-users';
+import { PASSPORT_OWNER, type SocialProfile } from '@/lib/passport-social';
+import { useFollowedUsers, toUserProfile } from '@/lib/followed-users';
 import { setUserFollowed } from '@/lib/follow-actions';
+import { fetchMyFollowers } from '@/lib/data';
 import { useApp } from '@/lib/app-context';
 import { socialText } from '@/lib/translations';
 import { type PassportT } from '@/lib/passport-strings';
@@ -29,20 +30,45 @@ export function IdentityBlock({ t, lang, xp, progress, onViewProfile }: Identity
   const fileRef = useRef<HTMLInputElement>(null);
   const [guideOpen, setGuideOpen] = useState(false);
   const [social, setSocial] = useState<'followers' | 'following' | null>(null);
+  const [followerNames, setFollowerNames] = useState<string[]>([]);
   const followedUsers = useFollowedUsers();
-  const { showToast, lang: appLang, user } = useApp();
+  const { showToast, lang: appLang, user, spotsRefreshKey } = useApp();
   const text = socialText(appLang);
+
+  const displayName = user?.name?.trim() || user?.email?.split('@')[0] || PASSPORT_OWNER.name;
+  const displayHandle = user?.email ? user.email.split('@')[0].toLowerCase().replace(/[^a-z0-9_]/g, '_') : PASSPORT_OWNER.handle;
+
+  useEffect(() => {
+    if (!user?.id) {
+      setFollowerNames([]);
+      return;
+    }
+    let alive = true;
+    fetchMyFollowers(displayName).then((names) => {
+      if (alive) setFollowerNames(names);
+    });
+    return () => { alive = false; };
+  }, [user?.id, displayName, spotsRefreshKey]);
+
   const following = useMemo<SocialProfile[]>(
     () => followedUsers.map((u) => ({ name: u.name, handle: u.username, hue: hueFor(u.id) })),
     [followedUsers],
   );
-  const followers = useMemo(seedFollowers, []);
+
+  const followers = useMemo<SocialProfile[]>(
+    () =>
+      followerNames.map((name) => {
+        const p = toUserProfile(name);
+        return { name: p.name, handle: p.username, hue: hueFor(p.name) };
+      }),
+    [followerNames],
+  );
 
   const unfollow = async (handle: string) => {
-    const user = followedUsers.find((u) => u.username === handle);
-    if (!user) return;
-    const ok = await setUserFollowed(user, false);
-    showToast(ok ? text.unfollowedToast(user.name) : text.followFailed);
+    const target = followedUsers.find((u) => u.username === handle);
+    if (!target) return;
+    const ok = await setUserFollowed(target, false);
+    showToast(ok ? text.unfollowedToast(target.name) : text.followFailed);
   };
 
   const onPickAvatar = async (e: ChangeEvent<HTMLInputElement>) => {
@@ -54,8 +80,6 @@ export function IdentityBlock({ t, lang, xp, progress, onViewProfile }: Identity
     } catch { /* unreadable image: keep the current avatar */ }
   };
 
- const displayName = user?.name?.trim() || user?.email?.split('@')[0] || PASSPORT_OWNER.name;
-  const displayHandle = user?.email ? user.email.split('@')[0].toLowerCase().replace(/[^a-z0-9_]/g, '_') : PASSPORT_OWNER.handle;
   const levelName = progress.level.names[lang];
   const nextName = progress.nextLevel?.names[lang];
   const initials = displayName.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
@@ -120,7 +144,7 @@ export function IdentityBlock({ t, lang, xp, progress, onViewProfile }: Identity
           className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-forest-50 dark:bg-slate2-900 border border-forest-100 dark:border-slate2-800 text-forest-800 dark:text-sand-100 font-600 text-sm hover:border-forest-300 dark:hover:border-slate2-700 transition-colors"
         >
           <Users className="w-4 h-4 text-forest-600 dark:text-forest-300" />
-          <span className="font-display text-base font-700">{FOLLOWERS_TOTAL}</span>
+          <span className="font-display text-base font-700">{followers.length}</span>
           {t('followersBtn')}
         </button>
         <button
