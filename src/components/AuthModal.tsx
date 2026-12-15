@@ -305,8 +305,8 @@ export function AuthModal({ onClose }: { onClose: () => void }) {
             <X className="w-4 h-4" />
           </button>
           <div className="flex items-center gap-2.5">
-            <span className="grid place-items-center w-10 h-10 rounded-xl bg-white/15 backdrop-blur">
-              <Mountain className="w-5 h-5" />
+            <span className="grid place-items-center w-10 h-10 rounded-xl bg-white shadow-soft p-1.5 shrink-0">
+              <img src="/favicon.svg" alt="Ezetuz" className="w-full h-full object-contain" />
             </span>
             <div>
               <h2 className="font-display text-xl font-700">{headerTitle}</h2>
