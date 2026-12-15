@@ -130,6 +130,45 @@ export function ModerationPanel() {
   const [busyId, setBusyId] = useState<string | null>(null);
   const [translatingAll, setTranslatingAll] = useState<string | null>(null);
   const [hashingPhotos, setHashingPhotos] = useState<string | null>(null);
+  const [replyingId, setReplyingId] = useState<string | null>(null);
+  const [replyLang, setReplyLang] = useState<LangCode>('ES');
+  const [replySubject, setReplySubject] = useState('');
+  const [replyBody, setReplyBody] = useState('');
+  const [sendingReply, setSendingReply] = useState(false);
+
+  const openReplyBox = (m: SupportMessageRow) => {
+    if (replyingId === m.id) {
+      setReplyingId(null);
+      return;
+    }
+    const detected = detectSupportLang(m.context_info, lang);
+    const tpl = m.topic === 'missing_place'
+      ? buildPlaceEnabledEmail(detected, m.place_query, m.user_name)
+      : buildGeneralReplyEmail(detected, m.user_name);
+    setReplyingId(m.id);
+    setReplyLang(detected);
+    setReplySubject(tpl.subject);
+    setReplyBody(tpl.message);
+  };
+
+  const handleSendReply = async (m: SupportMessageRow) => {
+    if (!m.user_email || !replySubject.trim() || !replyBody.trim()) return;
+    setSendingReply(true);
+    try {
+      await sendSupportReplyEmail({
+        to: m.user_email,
+        subject: replySubject,
+        message: replyBody,
+        lang: replyLang,
+      });
+      setReplyingId(null);
+      showToast(`Email enviado a ${m.user_email}`, '✉️');
+    } catch (err) {
+      showToast((err as Error)?.message || 'Error al enviar email', '⚠️');
+    } finally {
+      setSendingReply(false);
+    }
+  };
 
   const [customOpen, setCustomOpen] = useState(false);
   const [customDetecting, setCustomDetecting] = useState(false);
