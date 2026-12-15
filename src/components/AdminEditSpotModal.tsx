@@ -24,6 +24,10 @@ export function AdminEditSpotModal({ spot, onClose, onDeleted }: AdminEditSpotMo
   const [nameEs, setNameEs] = useState(baseTr.name_es ?? '');
   const [nameEu, setNameEu] = useState(baseTr.name_eu ?? '');
   const [nameEn, setNameEn] = useState(baseTr.name_en ?? '');
+  const [nameFr, setNameFr] = useState(baseTr.name_fr ?? '');
+  const [nameDe, setNameDe] = useState(baseTr.name_de ?? '');
+  const [nameIt, setNameIt] = useState(baseTr.name_it ?? '');
+  const [namePt, setNamePt] = useState(baseTr.name_pt ?? '');
   const [category, setCategory] = useState<Category>(spot.category);
   const [country, setCountry] = useState(spot.country ?? '');
   const [countryCode, setCountryCode] = useState(spot.country_code ?? '');
