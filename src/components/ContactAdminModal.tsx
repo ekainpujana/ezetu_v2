@@ -186,7 +186,8 @@ export function ContactAdminModal({
     setSubmitting(true);
     setError(null);
     const deviceType = typeof window !== 'undefined' && window.innerWidth < 768 ? 'móvil' : 'escritorio';
-    const fullContext = [contextInfo, deviceType].filter(Boolean).join(' · ');
+    const fullContext = [contextInfo, deviceType, lang].filter(Boolean).join(' · ');
+
     try {
       await submitSupportMessage({
         topic,
