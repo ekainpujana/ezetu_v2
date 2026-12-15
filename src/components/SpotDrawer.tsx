@@ -7,7 +7,7 @@ import { LANG_KEY } from '@/lib/types';
 import { useApp } from '@/lib/app-context';
 import { fetchPhotosForSpot, fetchTips, addTip, fetchMyRating, updateOwnSpotCategory, deleteOwnFreshSpot, type SpotWithRelations } from '@/lib/data';
 import { formatLikes, categoryColor, localizedSpotName } from '@/lib/utils';
-import { useAutoTranslatedText, AutoTranslatedText } from '@/lib/auto-translate';
+import { useAutoTranslatedText } from '@/lib/auto-translate';
 import { pickNearbySpots } from '@/lib/geo';
 import { criterionName, criterionTooltip, type CriterionIndex } from '@/lib/ratings-i18n';
 import { computeWeightedVote } from '@/lib/rating-overrides';
