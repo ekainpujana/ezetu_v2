@@ -128,13 +128,13 @@ export function LightboxModal({ photos, spot, startIndex, onClose, photoSpots, o
         onTouchStart={onTouchStart}
         onTouchEnd={onTouchEnd}
       >
-        <div className="flex items-center justify-between px-4 py-3 text-white shrink-0">
-          <div className="flex items-center gap-2 text-sm font-600">
-            {spotName && <span className="truncate max-w-[200px]">{spotName}</span>}
-            {awardLabel && <span className="px-2.5 py-1 rounded-full bg-amber-400 text-amber-950 text-[11px] font-700 uppercase tracking-wider">{awardLabel}</span>}
-            {photos.length > 1 && <span className="text-white/50 text-xs">{index + 1} / {photos.length}</span>}
+        <div className="flex items-start sm:items-center justify-between gap-3 px-4 py-3 text-white shrink-0">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-600 min-w-0 flex-1">
+            {spotName && <span className="leading-snug">{spotName}</span>}
+            {awardLabel && <span className="px-2.5 py-0.5 rounded-full bg-amber-400 text-amber-950 text-[11px] font-700 uppercase tracking-wider shrink-0">{awardLabel}</span>}
+            {photos.length > 1 && <span className="text-white/50 text-xs shrink-0">{index + 1} / {photos.length}</span>}
           </div>
-          <button onClick={onClose} className="grid place-items-center w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 transition-colors">
+          <button onClick={onClose} className="grid place-items-center w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 transition-colors shrink-0">
             <X className="w-5 h-5" />
           </button>
         </div>
