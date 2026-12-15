@@ -526,9 +526,11 @@ export function UploadModal({ onClose, onUploaded }: { onClose: () => void; onUp
       <div className="absolute inset-0 bg-black/70 backdrop-blur-sm pointer-events-auto" onClick={() => !submitting && handleClose()} />
       <div className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-3xl bg-sand-50 dark:bg-slate2-900 shadow-lift animate-popIn">
         <div className="sticky top-0 flex items-center justify-between p-5 border-b border-forest-100 dark:border-slate2-800 bg-sand-50 dark:bg-slate2-900 z-10">
-          <h2 className="font-display text-xl font-700 text-forest-800 dark:text-sand-100 flex items-center gap-2">
-            <Camera className="w-5 h-5 text-terracotta-500" />
-            {t('uploadPhotoTitle')}
+          <h2 className="font-display text-xl font-700 text-forest-800 dark:text-sand-100 flex items-center gap-2.5">
+            <span className="grid place-items-center w-8 h-8 rounded-lg bg-white border border-forest-100 dark:border-slate2-700 shadow-sm p-1 shrink-0">
+              <img src="/favicon.svg" alt="Ezetuz" className="w-full h-full object-contain" />
+            </span>
+            <span>{t('uploadPhotoTitle').replace(/^📸\s*/, '')}</span>
           </h2>
           <button onClick={handleClose} disabled={submitting} className="grid place-items-center w-8 h-8 rounded-full hover:bg-forest-100 dark:hover:bg-slate2-800 text-forest-700 dark:text-sand-300">
             <X className="w-5 h-5" />
