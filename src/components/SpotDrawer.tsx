@@ -764,3 +764,27 @@ export function SpotDrawer({ spot, allSpots, onClose, onVisitedChange, onWishlis
     </div>
   );
 }
+function TipTranslatedContent({ tip, langKey, lang }: { tip: Tip; langKey: string; lang: string }) {
+  const translated = useAutoTranslatedText('tips', tip.id, tip.translations, langKey, tip.content);
+  const [showOriginal, setShowOriginal] = useState(false);
+  const isTranslated = Boolean(translated && translated.trim() !== tip.content.trim());
+
+  return (
+    <div>
+      <p className="text-sm text-forest-800 dark:text-sand-100">
+        {showOriginal ? tip.content : (translated ?? tip.content)}
+      </p>
+      {isTranslated && (
+        <button
+          type="button"
+          onClick={() => setShowOriginal((v) => !v)}
+          className="mt-1 text-[10px] font-600 text-[#0284C7] dark:text-sky-300 hover:underline"
+        >
+          {showOriginal
+            ? (lang === 'EUS' ? 'Ikusi itzulpena' : lang === 'EN' ? 'Show translation' : lang === 'PT' ? 'Ver tradução' : lang === 'FR' ? 'Voir la traduction' : lang === 'DE' ? 'Übersetzung anzeigen' : lang === 'IT' ? 'Vedi traduzione' : 'Ver traducción')
+            : (lang === 'EUS' ? 'Itzulia · Ikusi jatorrizkoa' : lang === 'EN' ? 'Translated · Show original' : lang === 'PT' ? 'Traduzido · Ver original' : lang === 'FR' ? 'Traduit · Voir l’original' : lang === 'DE' ? 'Übersetzt · Original anzeigen' : lang === 'IT' ? 'Tradotto · Vedi originale' : 'Traducido · Ver original')}
+        </button>
+      )}
+    </div>
+  );
+}
