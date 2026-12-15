@@ -233,7 +233,7 @@ export function SpotDrawer({ spot, allSpots, onClose, onVisitedChange, onWishlis
     setSubmittingTip(true);
     try {
       const authorName = user?.name?.trim() || user?.email?.split('@')[0] || 'Viajero';
-      const newTip = await addTip(spot.id, authorName, tipText.trim());
+      const newTip = await addTip(spot.id, authorName, tipText.trim(), langKey);
       if (newTip) { setTips((p) => [newTip, ...p]); addUserTip(newTip); }
       setTipText('');
     } finally { setSubmittingTip(false); }
