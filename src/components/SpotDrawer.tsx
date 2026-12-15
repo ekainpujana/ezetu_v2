@@ -526,9 +526,7 @@ export function SpotDrawer({ spot, allSpots, onClose, onVisitedChange, onWishlis
             {visibleTips.length === 0 && <p className="text-sm text-forest-700/50 dark:text-sand-300/50">{t('noTips')}</p>}
             {visibleTips.map((tip) => (
               <div key={tip.id} className="group/tip p-3 rounded-2xl bg-white dark:bg-slate2-850 border border-forest-100 dark:border-slate2-800">
-                <p className="text-sm text-forest-800 dark:text-sand-100">
-                  <AutoTranslatedText table="tips" id={tip.id} translations={tip.translations} langKey={langKey} fallback={tip.content} />
-                </p>
+                <TipTranslatedContent tip={tip} langKey={langKey} lang={lang} />
                 <div className="flex items-center justify-between mt-1.5">
                   <p className="text-[11px] text-forest-700/50 dark:text-sand-300/50">— {tip.author}</p>
                   <button
