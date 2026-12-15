@@ -72,22 +72,20 @@ export async function computePhotoFingerprints(file: File): Promise<{ fileHash: 
 }
 
 /**
- * Comprime la imagen en el navegador en milisegundos mediante un lienzo HTML5 Canvas.
- * Reduce fotos de 8-12 MB a ~150 KB manteniendo una nitidez fotográfica impecable.
+ * Comprime la imagen en el navegador a WebP ligero (con fallback a JPEG).
+ * Reduce fotos de 8-12 MB a ~60-110 KB manteniendo buena nitidez.
  */
 export async function compressImage(
   file: File,
-  maxWidth = 1600,
-  maxHeight = 1600,
-  quality = 0.82,
-): Promise<{ blob: Blob; width: number; height: number }> {
+  maxWidth = 1280,
+  maxHeight = 1280,
+  quality = 0.72,
+): Promise<{ blob: Blob; width: number; height: number; ext: string; mimeType: string }> {
   return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.readAsDataURL(file);
-    reader.onload = (event) => {
-      const img = new Image();
-      img.src = event.target?.result as string;
-      img.onload = () => {
+    const objectUrl = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      try {
         let { width, height } = img;
 
         if (width > maxWidth || height > maxHeight) {
@@ -109,17 +107,31 @@ export async function compressImage(
         ctx.drawImage(img, 0, 0, width, height);
 
         canvas.toBlob(
-          (blob) => {
-            if (!blob) return reject(new Error('Fallo al comprimir la foto'));
-            resolve({ blob, width, height });
+          (webpBlob) => {
+            if (webpBlob && webpBlob.type === 'image/webp') {
+              return resolve({ blob: webpBlob, width, height, ext: 'webp', mimeType: 'image/webp' });
+            }
+            canvas.toBlob(
+              (jpegBlob) => {
+                if (!jpegBlob) return reject(new Error('Fallo al comprimir la foto'));
+                resolve({ blob: jpegBlob, width, height, ext: 'jpg', mimeType: 'image/jpeg' });
+              },
+              'image/jpeg',
+              0.75,
+            );
           },
-          'image/jpeg',
+          'image/webp',
           quality,
         );
-      };
-      img.onerror = (err) => reject(err);
+      } finally {
+        URL.revokeObjectURL(objectUrl);
+      }
     };
-    reader.onerror = (err) => reject(err);
+    img.onerror = (err) => {
+      URL.revokeObjectURL(objectUrl);
+      reject(err);
+    };
+    img.src = objectUrl;
   });
 }
 
@@ -130,7 +142,7 @@ export async function compressImage(
 export async function compressAndUploadPhoto(
   file: File,
 ): Promise<{ publicUrl: string; width: number; height: number }> {
-  const { blob, width, height } = await compressImage(file);
+  const { blob, width, height, ext, mimeType } = await compressImage(file);
 
   if (!hasSupabase) {
     const base64Url = await new Promise<string>((resolve) => {
@@ -141,12 +153,12 @@ export async function compressAndUploadPhoto(
     return { publicUrl: base64Url, width, height };
   }
 
-  const fileName = `${Date.now()}-${Math.random().toString(36).substring(2, 9)}.jpg`;
+  const fileName = `${Date.now()}-${Math.random().toString(36).substring(2, 9)}.${ext}`;
 
   const { error: uploadError } = await supabase.storage
     .from('photos')
     .upload(fileName, blob, {
-      contentType: 'image/jpeg',
+      contentType: mimeType,
       cacheControl: '31536000',
       upsert: false,
     });
