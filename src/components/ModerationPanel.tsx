@@ -5,11 +5,73 @@ import { REASON_LABELS, modStrings } from '@/lib/moderation';
 import type { ModerationReport } from '@/lib/moderation';
 import type { Category, LangCode } from '@/lib/types';
 import {
-  fetchSpotReports, fetchPhotoReports, fetchTipReports, fetchSupportMessages, deleteSupportMessage,
+  fetchSpotReports, fetchPhotoReports, fetchTipReports, fetchSupportMessages, deleteSupportMessage, sendSupportReplyEmail,
   fetchCustomPlaces, insertCustomPlace, deleteCustomPlace, reverseGeocodePlace, backfillMissingSpotTranslations, backfillExistingPhotoHashes, stripRegionTranslations, useSpots,
   updateSpotAsAdmin, deleteSpotAsAdmin, deletePhotoAsAdmin, deleteTipAsAdmin, deleteRemoteReport,
   type SpotReportRow, type PhotoReportRow, type TipReportRow, type SupportMessageRow, type CustomPlaceRow,
 } from '@/lib/data';
+
+const REPLY_LANGS: LangCode[] = ['EUS', 'ES', 'EN', 'FR', 'DE', 'IT', 'PT'];
+
+function detectSupportLang(contextInfo: string | null | undefined, fallback: LangCode): LangCode {
+  if (!contextInfo) return fallback;
+  const tokens = contextInfo.split('·').map((x) => x.trim().toUpperCase());
+  const found = tokens.find((x) => REPLY_LANGS.includes(x as LangCode));
+  return (found as LangCode) ?? fallback;
+}
+
+function buildPlaceEnabledEmail(l: LangCode, placeQuery?: string | null, userName?: string | null): { subject: string; message: string } {
+  const hi = userName?.trim() ? ` ${userName.trim()}` : '';
+  const fallbackPlace: Record<LangCode, string> = {
+    EUS: 'lekua', ES: 'el lugar', EN: 'the place', FR: 'le lieu', DE: 'der Ort', IT: 'il luogo', PT: 'o local',
+  };
+  const place = placeQuery?.trim() || fallbackPlace[l];
+  const map: Record<LangCode, { subject: string; message: string }> = {
+    EUS: {
+      subject: `Ezetuz · «${place}» prest dago!`,
+      message: `Kaixo${hi}!\n\n«${place}» dagoeneko gehituta dago Ezetuzeko bilatzailean, zure argazkiarekin estreinatu eta +100 Aitzindari puntu lortu ditzazun.\n\nMila esker Ezetuz hazten laguntzeagatik!`,
+    },
+    ES: {
+      subject: `Ezetuz · ¡«${place}» ya está disponible!`,
+      message: `¡Hola${hi}!\n\nYa tienes habilitado «${place}» en el buscador de Ezetuz para que puedas estrenarlo con tu foto y sumar +100 puntos de Pionero.\n\n¡Muchas gracias por ayudar a hacer crecer Ezetuz!`,
+    },
+    EN: {
+      subject: `Ezetuz · "${place}" is now available!`,
+      message: `Hi${hi}!\n\n"${place}" is now available in the Ezetuz search so you can be the first to upload a photo and earn +100 Pioneer points.\n\nThank you for helping Ezetuz grow!`,
+    },
+    FR: {
+      subject: `Ezetuz · « ${place} » est maintenant disponible !`,
+      message: `Bonjour${hi} !\n\n« ${place} » est désormais disponible dans la recherche d'Ezetuz pour que vous puissiez être le premier à y publier une photo et gagner +100 points de Pionnier.\n\nMerci d'aider Ezetuz à grandir !`,
+    },
+    DE: {
+      subject: `Ezetuz · „${place}“ ist jetzt verfügbar!`,
+      message: `Hallo${hi}!\n\n„${place}“ ist jetzt in der Ezetuz-Suche verfügbar, damit du ihn mit deinem Foto einweihen und +100 Pionier-Punkte sammeln kannst.\n\nVielen Dank für deine Unterstützung!`,
+    },
+    IT: {
+      subject: `Ezetuz · "${place}" è ora disponibile!`,
+      message: `Ciao${hi}!\n\n"${place}" è ora disponibile nella ricerca di Ezetuz così puoi inaugurarlo con la tua foto e ottenere +100 punti Pioniere.\n\nGrazie per aiutare Ezetuz a crescere!`,
+    },
+    PT: {
+      subject: `Ezetuz · "${place}" já está disponível!`,
+      message: `Olá${hi}!\n\n"${place}" já está disponível na pesquisa do Ezetuz para que possas estreá-lo com a tua foto e somar +100 pontos de Pioneiro.\n\nMuito obrigado por ajudares o Ezetuz a crescer!`,
+    },
+  };
+  return map[l] ?? map.ES;
+}
+
+function buildGeneralReplyEmail(l: LangCode, userName?: string | null): { subject: string; message: string } {
+  const hi = userName?.trim() ? ` ${userName.trim()}` : '';
+  const map: Record<LangCode, { subject: string; message: string }> = {
+    EUS: { subject: 'Ezetuz · Zure mezuari erantzuna', message: `Kaixo${hi}!\n\nEskerrik asko Ezetuzekin harremanetan jartzeagatik.\n\n` },
+    ES: { subject: 'Ezetuz · Respuesta a tu mensaje', message: `¡Hola${hi}!\n\nMuchas gracias por escribirnos a Ezetuz.\n\n` },
+    EN: { subject: 'Ezetuz · Reply to your message', message: `Hi${hi}!\n\nThank you for reaching out to Ezetuz.\n\n` },
+    FR: { subject: 'Ezetuz · Réponse à votre message', message: `Bonjour${hi} !\n\nMerci de nous avoir contactés sur Ezetuz.\n\n` },
+    DE: { subject: 'Ezetuz · Antwort auf deine Nachricht', message: `Hallo${hi}!\n\nVielen Dank für deine Nachricht an Ezetuz.\n\n` },
+    IT: { subject: 'Ezetuz · Risposta al tuo messaggio', message: `Ciao${hi}!\n\nGrazie per averci contattato su Ezetuz.\n\n` },
+    PT: { subject: 'Ezetuz · Resposta à tua mensagem', message: `Olá${hi}!\n\nObrigado por entrares em contacto com o Ezetuz.\n\n` },
+  };
+  return map[l] ?? map.ES;
+}
 import { localizedSpotName } from '@/lib/utils';
 import { canonicalProvince } from '@/lib/geo';
 import { ReportOctagonIcon } from './ReportModal';
