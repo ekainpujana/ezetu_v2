@@ -89,9 +89,9 @@ export function ConquestBlock({ t, lang, snapshot, totalLikes, onExplore }: Conq
               onClick={c.onClick}
               className={`text-left p-3.5 sm:p-5 rounded-2xl bg-white dark:bg-slate2-850 border border-forest-100 dark:border-slate2-800 shadow-soft ${interactive ? 'hover:border-forest-300 dark:hover:border-slate2-700 hover:shadow-lift transition-all' : ''}`}
             >
-              <div className="flex items-center gap-1.5 sm:gap-2 text-forest-600 dark:text-forest-300">
-                {c.icon}
-                <span className="text-[10px] sm:text-[11px] uppercase tracking-wider text-forest-700/70 dark:text-sand-300/70 truncate">{c.label}</span>
+              <div className="flex items-start sm:items-center gap-1.5 sm:gap-2 text-forest-600 dark:text-forest-300">
+                <span className="shrink-0 mt-0.5 sm:mt-0">{c.icon}</span>
+                <span className="text-[10px] sm:text-[11px] leading-tight uppercase tracking-wider text-forest-700/70 dark:text-sand-300/70">{c.label}</span>
               </div>
               <div className="font-display text-2xl sm:text-3xl font-700 text-forest-800 dark:text-sand-100 mt-2">{c.value}</div>
               {c.sub && <p className="text-xs text-forest-700/60 dark:text-sand-300/60 mt-0.5">{c.sub}</p>}
