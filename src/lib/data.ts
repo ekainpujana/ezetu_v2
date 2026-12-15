@@ -722,7 +722,7 @@ export async function reverseGeocodePlace(
       name: placeName,
       country: item.country ?? '',
       country_code: cc,
-      region: canonicalProvince(item.county || item.state || item.country || ''),
+      region: canonicalProvince(item.county || item.state || ''),
       euskal_herria: detectEuskalProvince(item),
       latitude: lat,
       longitude: lng,
