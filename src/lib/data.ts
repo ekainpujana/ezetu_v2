@@ -405,7 +405,7 @@ export async function searchPlacesWorldwide(
     }
 
     const cc = (item.country_code ?? '').toUpperCase();
-    const region = item.county || item.state || item.country || '';
+    const region = item.county || item.state || '';
     const dedupKey = `${normName}-${cc}`;
     if (seen.has(dedupKey)) continue;
     seen.add(dedupKey);
