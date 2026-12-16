@@ -203,6 +203,7 @@ interface GeoapifyItem {
   category?: string;
   place_id?: string;
   bbox?: { lon1: number; lat1: number; lon2: number; lat2: number };
+  rank?: { importance?: number; popularity?: number };
 }
 
 function guessCategoryHint(item: GeoapifyItem, name: string): Category {
