@@ -354,11 +354,30 @@ export async function searchPlacesWorldwide(
   }
 
   const data = (await res.json()) as { results?: GeoapifyItem[] };
-  const raw = data.results ?? [];
+  const qNorm = stripAccents(q);
+
+  const raw = [...(data.results ?? [])].sort((a, b) => {
+    const aName = stripAccents((a.name || a.city || a.town || a.village || a.address_line1 || '').trim());
+    const bName = stripAccents((b.name || b.city || b.town || b.village || b.address_line1 || '').trim());
+    const aMatch = aName === qNorm ? 0 : aName.startsWith(qNorm) ? 1 : 2;
+    const bMatch = bName === qNorm ? 0 : bName.startsWith(qNorm) ? 1 : 2;
+    if (aMatch !== bMatch) return aMatch - bMatch;
+
+    const aImp = a.rank?.importance ?? a.rank?.popularity ?? 0;
+    const bImp = b.rank?.importance ?? b.rank?.popularity ?? 0;
+    if (Math.abs(bImp - aImp) > 0.05) return bImp - aImp;
+
+    const aCity = a.result_type === 'city' ? 0 : a.result_type === 'town' || a.result_type === 'village' ? 1 : 2;
+    const bCity = b.result_type === 'city' ? 0 : b.result_type === 'town' || b.result_type === 'village' ? 1 : 2;
+    return aCity - bCity;
+  });
 
   let blockedBroad = false;
   let firstBlockedUrban: { name: string; city: string } | null = null;
-  const places: AutocompletePlace[] = [...customMatches];
+  const rankedPlaces: Array<{ place: AutocompletePlace; score: number }> = customMatches.map((p) => ({
+    place: p,
+    score: 100,
+  }));
   const seen = new Set<string>(
     customMatches.map((p) => `${stripAccents(p.name)}-${p.country_code.toUpperCase()}`),
   );
@@ -372,7 +391,6 @@ export async function searchPlacesWorldwide(
     const cat = String(item.category ?? '').toLowerCase();
     const normName = stripAccents(placeName);
 
-    // Filtro anti-parques / zonas amplias
     let tooLarge = false;
     if (item.bbox) {
       const latKm = Math.abs(item.bbox.lat2 - item.bbox.lat1) * 111;
@@ -413,40 +431,55 @@ export async function searchPlacesWorldwide(
     }
 
     const cc = (item.country_code ?? '').toUpperCase();
-    const region = item.county || item.state || '';
     const dedupKey = `${normName}-${cc}`;
     if (seen.has(dedupKey)) continue;
+
+    // Evitar duplicados cercanos de la misma ciudad o lugar (ej. Marsella vs Marseille)
+    const maxSameSpotMeters = rType === 'city' || cat.includes('populated_place') ? 6000 : 1800;
+    const isNearExisting = rankedPlaces.some(
+      ({ place }) =>
+        place.country_code === cc &&
+        getDistanceMeters(place.latitude, place.longitude, item.lat!, item.lon!) <= maxSameSpotMeters,
+    );
+    if (isNearExisting) continue;
+
     seen.add(dedupKey);
 
-    places.push({
-      name: placeName,
-      country: item.country ?? '',
-      country_code: cc,
-      region,
-      euskal_herria: detectEuskalProvince(item),
-      latitude: item.lat,
-      longitude: item.lon,
-      category_hint: guessCategoryHint(item, placeName),
-      place_id: item.place_id,
+    const ehProvince = detectEuskalProvince(item);
+    let region = item.county || item.state || '';
+    const regNorm = stripAccents(region);
+    if (
+      ehProvince &&
+      (!region || regNorm.includes('kuadrilla') || regNorm.includes('euskadi') || regNorm.includes('pais vasco') || regNorm.includes('euskal autonomia'))
+    ) {
+      region = ehProvince;
+    }
+
+    const imp = item.rank?.importance ?? item.rank?.popularity ?? 0;
+    const matchBonus = normName === qNorm ? 3 : normName.startsWith(qNorm) ? 2 : 1;
+
+    rankedPlaces.push({
+      score: matchBonus + imp,
+      place: {
+        name: placeName,
+        country: item.country ?? '',
+        country_code: cc,
+        region,
+        euskal_herria: ehProvince,
+        latitude: item.lat,
+        longitude: item.lon,
+        category_hint: guessCategoryHint(item, placeName),
+        place_id: item.place_id,
+      },
     });
   }
 
-  const qNorm = stripAccents(q);
-  places.sort((a, b) => {
-    const aCustom = a.is_custom ? 0 : 1;
-    const bCustom = b.is_custom ? 0 : 1;
-    if (aCustom !== bCustom) return aCustom - bCustom;
-    const aNorm = stripAccents(a.name);
-    const bNorm = stripAccents(b.name);
-    const aRank = aNorm === qNorm ? 0 : aNorm.startsWith(qNorm) ? 1 : 2;
-    const bRank = bNorm === qNorm ? 0 : bNorm.startsWith(qNorm) ? 1 : 2;
-    return aRank - bRank;
-  });
+  rankedPlaces.sort((a, b) => b.score - a.score);
 
   return {
-    places: places.slice(0, 12),
-    blockedBroadArea: customMatches.length === 0 && places.length === 0 && blockedBroad,
-    blockedUrban: customMatches.length === 0 && places.length === 0 ? firstBlockedUrban : null,
+    places: rankedPlaces.slice(0, 12).map((x) => x.place),
+    blockedBroadArea: customMatches.length === 0 && rankedPlaces.length === 0 && blockedBroad,
+    blockedUrban: customMatches.length === 0 && rankedPlaces.length === 0 ? firstBlockedUrban : null,
   };
 }
 
