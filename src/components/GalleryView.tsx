@@ -209,7 +209,9 @@ export function GalleryView(_: { refreshKey?: number }) {
     setTimeout(() => setHeroHeart(false), 450);
   };
 
-  const heroSpot = hero?.spot;
+ const heroSpot = hero?.spot;
+  const heroIsWide = Boolean(heroVisible && heroVisible.width > heroVisible.height * 1.12);
+  const heroIsPortrait = Boolean(heroVisible && heroVisible.height > heroVisible.width * 1.05);
   const heroDescription = useAutoTranslatedText('spots', heroSpot?.id, heroSpot?.translations, LANG_KEY[lang], heroSpot?.description);
 
   const openInMap = (spotId: string) => {
