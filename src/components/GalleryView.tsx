@@ -298,143 +298,159 @@ export function GalleryView(_: { refreshKey?: number }) {
       {galleryMode === 'feed' && (
       <>
       {/* Hero */}
-      <section className="mt-2 mb-8 animate-fadeIn">
-        <div className="relative rounded-3xl overflow-hidden shadow-lift bg-forest-900">
+      <section className="mt-2 mb-4 lg:mb-5 animate-fadeIn">
+        <div className="relative rounded-3xl overflow-hidden shadow-lift bg-slate-900">
           {heroVisible ? (
             <div
-              className={`relative cursor-pointer group overflow-hidden ${
-                heroIsWide
-                  ? 'aspect-[4/3] min-h-[275px] sm:aspect-auto sm:h-[58vh] sm:min-h-[430px] sm:max-h-[620px]'
-                  : 'h-[56vh] min-h-[400px] sm:h-[58vh] sm:min-h-[430px] sm:max-h-[620px]'
-              }`}
+              className="relative cursor-pointer group overflow-hidden lg:grid lg:grid-cols-12 lg:h-[360px] xl:h-[395px]"
               onClick={openHeroLightbox}
             >
-              {heroIsPortrait && (
+              {/* Foto: ocupa todo en móvil/tablet y mitad izquierda limpia en ordenador */}
+              <div
+                className={`relative w-full overflow-hidden lg:col-span-6 lg:h-full ${
+                  heroIsWide
+                    ? 'aspect-[4/3] min-h-[270px] sm:aspect-auto sm:h-[380px] lg:h-full'
+                    : 'h-[370px] max-h-[60vh] sm:h-[380px] sm:max-h-none lg:h-full'
+                }`}
+              >
+                {heroIsPortrait && (
+                  <img
+                    src={heroVisible.image_url}
+                    alt=""
+                    aria-hidden="true"
+                    className="hidden sm:block absolute inset-0 w-full h-full object-cover blur-2xl scale-110 opacity-60 pointer-events-none select-none"
+                  />
+                )}
+                <div className="absolute inset-0 z-[1]">
+                  <ProtectedPhoto
+                    src={heroVisible.image_url}
+                    alt={heroSpot?.name ?? ''}
+                    className={`${
+                      heroIsPortrait ? 'object-cover sm:object-contain' : 'object-cover'
+                    } transition-transform duration-700 group-hover:scale-105`}
+                  />
+                </div>
+                <div className="lg:hidden absolute inset-0 z-[2] bg-gradient-to-t from-black/85 via-black/30 to-black/15" />
+              </div>
+
+              {/* Contenido: sobre la foto en móvil/tablet, panel derecho limpio en ordenador */}
+              <div className="absolute inset-0 z-[3] flex flex-col justify-between p-3.5 sm:p-6 lg:static lg:col-span-6 lg:h-full lg:p-7 xl:p-8 lg:relative lg:overflow-hidden text-white">
                 <img
                   src={heroVisible.image_url}
                   alt=""
                   aria-hidden="true"
-                  className="hidden sm:block absolute inset-0 w-full h-full object-cover blur-2xl scale-110 opacity-60 pointer-events-none select-none"
+                  className="hidden lg:block absolute inset-0 w-full h-full object-cover blur-3xl scale-125 opacity-25 pointer-events-none select-none"
                 />
-              )}
-              <div className="absolute inset-0 z-[1]">
-                <ProtectedPhoto
-                  src={heroVisible.image_url}
-                  alt={heroSpot?.name ?? ''}
-                  className={`${
-                    heroIsPortrait ? 'object-cover sm:object-contain' : 'object-cover'
-                  } transition-transform duration-700 group-hover:scale-105`}
-                />
-              </div>
-              <div className="absolute inset-0 z-[2] bg-gradient-to-t from-black/80 via-black/25 to-black/15" />
 
-              {/* Top bar: izquierda [Foto del día] | derecha [Quiero ir | He estado aquí | Me gusta] */}
-              <div className="absolute top-3 sm:top-4 inset-x-3 sm:inset-x-4 z-30 flex items-start justify-between gap-2 pointer-events-none">
-                <div className="flex items-center gap-2 flex-wrap min-w-0">
-                  <span className="px-2.5 py-1 rounded-full bg-terracotta-500 text-white text-[10px] sm:text-[11px] font-700 uppercase tracking-wider shadow-sm">
-                    {t('photoOfDay')}
-                  </span>
+                {/* Top bar: [Foto del día] | [Quiero ir | He estado | Me gusta] */}
+                <div className="relative z-10 flex items-start justify-between gap-2 pointer-events-none lg:pointer-events-auto">
+                  <div className="flex items-center gap-2 flex-wrap min-w-0">
+                    <span className="px-2.5 py-1 rounded-full bg-terracotta-500 text-white text-[10px] sm:text-[11px] font-700 uppercase tracking-wider shadow-sm">
+                      {t('photoOfDay')}
+                    </span>
+                  </div>
+
+                  {(heroVisibleSpot || !heroIsOwnPhoto) && (
+                    <div className="pointer-events-auto shrink-0 flex items-center gap-0.5 px-1.5 h-8 sm:h-9 rounded-full bg-white/85 dark:bg-slate2-900/85 backdrop-blur shadow-md">
+                      {heroVisibleSpot && (
+                        <>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              if (!isAuthenticated) { setAuthOpen(true); return; }
+                              toggleSaved(heroVisibleSpot.id);
+                            }}
+                            title={heroIsSaved ? (lang === 'EUS' ? 'Gordeetatik kendu' : 'Quitar de Quiero ir') : (lang === 'EUS' ? 'Joan nahi dut' : 'Quiero ir')}
+                            className={`p-1 rounded-full transition-all ${
+                              heroIsSaved ? 'hover:scale-110' : 'opacity-70 hover:opacity-100 hover:scale-110'
+                            }`}
+                          >
+                            <WishlistIcon className="w-4 h-4 sm:w-[18px] sm:h-[18px]" checked={heroIsSaved} />
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              if (!isAuthenticated) { setAuthOpen(true); return; }
+                              const wasVisited = heroIsVisited;
+                              toggleVisited(heroVisibleSpot.id);
+                              if (!wasVisited && !userReviews[heroVisibleSpot.id]) {
+                                setHeroRatingOpen(true);
+                              }
+                            }}
+                            title={heroIsVisited ? (lang === 'EUS' ? 'Hemen izan naiz (Markatuta)' : 'He estado aquí (Visitado)') : (lang === 'EUS' ? 'Hemen izan naiz' : 'He estado aquí')}
+                            className={`p-1 rounded-full transition-all ${
+                              heroIsVisited ? 'hover:scale-110' : 'opacity-65 hover:opacity-100 hover:scale-110'
+                            }`}
+                          >
+                            <ConqueredIcon className="w-4 h-4 sm:w-[18px] sm:h-[18px]" checked={heroIsVisited} />
+                          </button>
+
+                          {!heroIsOwnPhoto && (
+                            <span className="w-px h-3.5 bg-slate-300/80 dark:bg-slate-600/80 mx-0.5" aria-hidden="true" />
+                          )}
+                        </>
+                      )}
+
+                      {!heroIsOwnPhoto && (
+                        <button
+                          type="button"
+                          onClick={onHeroLike}
+                          aria-label={t('likes')}
+                          className="p-1 sm:p-1.5 rounded-full hover:scale-110 active:scale-95 transition-transform"
+                        >
+                          <Heart
+                            className={`w-4 h-4 sm:w-[18px] sm:h-[18px] ${heroLiked ? 'fill-red-500 text-red-500' : 'text-forest-800 dark:text-sand-100'} ${heroHeart ? 'animate-heartbeat' : ''}`}
+                          />
+                        </button>
+                      )}
+                    </div>
+                  )}
                 </div>
 
-                {(heroVisibleSpot || !heroIsOwnPhoto) && (
-                  <div className="pointer-events-auto shrink-0 flex items-center gap-0.5 px-1.5 h-8 sm:h-9 rounded-full bg-white/85 dark:bg-slate2-900/85 backdrop-blur shadow-md">
+                {/* Info inferior del lugar */}
+                <div className="relative z-10 mt-auto">
+                  <h1 className="font-display text-2xl sm:text-4xl xl:text-5xl font-700 tracking-tight drop-shadow-lg leading-tight">
+                    {heroSpot ? localizedSpotName(heroSpot, lang) : 'Ezetuz'}
+                  </h1>
+                  {heroSpot && <PlaceBreadcrumb spot={heroSpot} tone="onDark" className="mt-1 sm:mt-2.5" />}
+                  {heroDescription && (
+                    <p className="mt-1 sm:mt-2 text-white/90 text-xs sm:text-sm max-w-xl leading-snug sm:leading-relaxed line-clamp-2 lg:line-clamp-3">
+                      {heroDescription}
+                    </p>
+                  )}
+
+                  {/* Photographer attribution */}
+                  <button
+                    onClick={(e) => { e.stopPropagation(); setPhotographerOpen(heroVisible.author); }}
+                    className="mt-1.5 sm:mt-3 inline-flex items-center gap-2 text-white/85 text-xs sm:text-sm hover:text-terracotta-300 transition-colors w-fit"
+                  >
+                    <span className="grid place-items-center w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-white/15 backdrop-blur text-[11px] sm:text-xs font-700 shrink-0">
+                      {heroVisible.author.charAt(0).toUpperCase()}
+                    </span>
+                    <span className="font-600">{t('photoBy')}: {heroVisible.author}</span>
+                  </button>
+
+                  <div className="mt-2 sm:mt-4 flex flex-wrap items-center gap-2 sm:gap-3">
                     {heroVisibleSpot && (
-                      <>
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            if (!isAuthenticated) { setAuthOpen(true); return; }
-                            toggleSaved(heroVisibleSpot.id);
-                          }}
-                          title={heroIsSaved ? (lang === 'EUS' ? 'Gordeetatik kendu' : 'Quitar de Quiero ir') : (lang === 'EUS' ? 'Joan nahi dut' : 'Quiero ir')}
-                          className={`p-1 rounded-full transition-all ${
-                            heroIsSaved ? 'hover:scale-110' : 'opacity-70 hover:opacity-100 hover:scale-110'
-                          }`}
-                        >
-                          <WishlistIcon className="w-4 h-4 sm:w-[18px] sm:h-[18px]" checked={heroIsSaved} />
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            if (!isAuthenticated) { setAuthOpen(true); return; }
-                            const wasVisited = heroIsVisited;
-                            toggleVisited(heroVisibleSpot.id);
-                            if (!wasVisited && !userReviews[heroVisibleSpot.id]) {
-                              setHeroRatingOpen(true);
-                            }
-                          }}
-                          title={heroIsVisited ? (lang === 'EUS' ? 'Hemen izan naiz (Markatuta)' : 'He estado aquí (Visitado)') : (lang === 'EUS' ? 'Hemen izan naiz' : 'He estado aquí')}
-                          className={`p-1 rounded-full transition-all ${
-                            heroIsVisited ? 'hover:scale-110' : 'opacity-65 hover:opacity-100 hover:scale-110'
-                          }`}
-                        >
-                          <ConqueredIcon className="w-4 h-4 sm:w-[18px] sm:h-[18px]" checked={heroIsVisited} />
-                        </button>
-
-                        {!heroIsOwnPhoto && (
-                          <span className="w-px h-3.5 bg-slate-300/80 dark:bg-slate-600/80 mx-0.5" aria-hidden="true" />
-                        )}
-                      </>
-                    )}
-
-                    {!heroIsOwnPhoto && (
                       <button
-                        type="button"
-                        onClick={onHeroLike}
-                        aria-label={t('likes')}
-                        className="p-1 sm:p-1.5 rounded-full hover:scale-110 active:scale-95 transition-transform"
+                        onClick={(e) => { e.stopPropagation(); openInMap(heroVisibleSpot.id); }}
+                        className="inline-flex items-center gap-1.5 sm:gap-2 px-3.5 py-2 sm:px-5 sm:py-2.5 rounded-2xl bg-white text-forest-800 text-xs sm:text-sm font-600 hover:bg-sand-100 transition-colors shadow-soft"
                       >
-                        <Heart
-                          className={`w-4 h-4 sm:w-[18px] sm:h-[18px] ${heroLiked ? 'fill-red-500 text-red-500' : 'text-forest-800 dark:text-sand-100'} ${heroHeart ? 'animate-heartbeat' : ''}`}
-                        />
+                        <MapPin className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                        {t('viewOnMap')}
                       </button>
                     )}
-                  </div>
-                )}
-              </div>
-
-             <div className="absolute inset-0 z-[3] flex flex-col justify-end p-3.5 sm:p-10 text-white">
-                <h1 className="font-display text-2xl sm:text-5xl lg:text-6xl font-700 tracking-tight drop-shadow-lg max-w-3xl leading-tight">
-                  {heroSpot ? localizedSpotName(heroSpot, lang) : 'Ezetuz'}
-                </h1>
-                {heroSpot && <PlaceBreadcrumb spot={heroSpot} tone="onDark" className="mt-1 sm:mt-3" />}
-                {heroDescription && (
-                  <p className="mt-1 sm:mt-2 text-white/90 text-xs sm:text-base max-w-2xl leading-snug sm:leading-relaxed line-clamp-2 sm:line-clamp-none">
-                    {heroDescription}
-                  </p>
-                )}
-
-                {/* Photographer attribution */}
-                <button
-                  onClick={(e) => { e.stopPropagation(); setPhotographerOpen(heroVisible.author); }}
-                  className="mt-1.5 sm:mt-3 inline-flex items-center gap-2 text-white/85 text-xs sm:text-sm hover:text-terracotta-300 transition-colors w-fit"
-                >
-                  <span className="grid place-items-center w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-white/15 backdrop-blur text-[11px] sm:text-xs font-700 shrink-0">
-                    {heroVisible.author.charAt(0).toUpperCase()}
-                  </span>
-                  <span className="font-600">{t('photoBy')}: {heroVisible.author}</span>
-                </button>
-
-                <div className="mt-2 sm:mt-4 flex flex-wrap items-center gap-2 sm:gap-3">
-                  {heroVisibleSpot && (
-                    <button
-                      onClick={(e) => { e.stopPropagation(); openInMap(heroVisibleSpot.id); }}
-                      className="inline-flex items-center gap-1.5 sm:gap-2 px-3.5 py-2 sm:px-5 sm:py-2.5 rounded-2xl bg-white text-forest-800 text-xs sm:text-sm font-600 hover:bg-sand-100 transition-colors shadow-soft"
-                    >
-                      <MapPin className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                      {t('viewOnMap')}
-                    </button>
-                  )}
-                  <div className="inline-flex items-center gap-1.5 sm:gap-2 px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-2xl bg-white/15 backdrop-blur text-white text-xs sm:text-sm font-600">
-                    <Heart className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${heroLiked ? 'fill-red-500 text-red-500' : 'fill-terracotta-400 text-terracotta-400'}`} />
-                    {formatLikes(heroLikeCount)} {t('likes')}
-                  </div>
-                  <div className="hidden sm:inline-flex items-center gap-1.5 text-white/85 text-xs">
-                    <Camera className="w-3.5 h-3.5" />
-                    <span>{t('viewSpotCard')}</span>
+                    <div className="inline-flex items-center gap-1.5 sm:gap-2 px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-2xl bg-white/15 backdrop-blur text-white text-xs sm:text-sm font-600">
+                      <Heart className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${heroLiked ? 'fill-red-500 text-red-500' : 'fill-terracotta-400 text-terracotta-400'}`} />
+                      {formatLikes(heroLikeCount)} {t('likes')}
+                    </div>
+                    <div className="hidden sm:inline-flex items-center gap-1.5 text-white/85 text-xs">
+                      <Camera className="w-3.5 h-3.5" />
+                      <span>{t('viewSpotCard')}</span>
+                    </div>
                   </div>
                 </div>
               </div>
