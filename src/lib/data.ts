@@ -342,7 +342,7 @@ export async function searchPlacesWorldwide(
   }
 
   const apiLang = lang === 'EUS' ? 'eu' : lang.toLowerCase();
-  const url = `https://api.geoapify.com/v1/geocode/autocomplete?text=${encodeURIComponent(q)}&limit=20&lang=${apiLang}&format=json&apiKey=${GEOAPIFY_KEY}`;
+  const url = `https://api.geoapify.com/v1/geocode/autocomplete?text=${encodeURIComponent(q)}&limit=25&lang=${apiLang}&format=json&apiKey=${GEOAPIFY_KEY}`;
 
   const [customMatches, res] = await Promise.all([
     customPromise,
