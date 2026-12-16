@@ -486,6 +486,45 @@ export async function searchPlacesWorldwide(
       },
     });
   }
+  };
+
+  addItems(raw);
+
+  if (rankedPlaces.length < 4 && !signal?.aborted) {
+    try {
+      const [cityRes, nomRes] = await Promise.all([
+        fetch(`https://api.geoapify.com/v1/geocode/autocomplete?text=${encodeURIComponent(q)}&type=city&limit=10&lang=${apiLang}&format=json&apiKey=${GEOAPIFY_KEY}`, { signal }).catch(() => null),
+        fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(q)}&format=jsonv2&addressdetails=1&limit=8&accept-language=${apiLang}`, { signal }).catch(() => null),
+      ]);
+      if (cityRes?.ok) {
+        const cityData = (await cityRes.json()) as { results?: GeoapifyItem[] };
+        addItems(cityData.results ?? []);
+      }
+      if (nomRes?.ok) {
+        const nomList = (await nomRes.json()) as Array<{
+          name?: string; lat?: string; lon?: string; category?: string; type?: string;
+          address?: { country?: string; country_code?: string; state?: string; county?: string; province?: string; city?: string; town?: string; village?: string };
+        }>;
+        const mapped: GeoapifyItem[] = nomList
+          .filter((n) => ['place', 'natural', 'tourism', 'historic'].includes(n.category ?? '') && n.type !== 'region' && n.type !== 'continent')
+          .map((n) => ({
+            name: n.name,
+            lat: Number(n.lat),
+            lon: Number(n.lon),
+            country: n.address?.country,
+            country_code: n.address?.country_code,
+            state: n.address?.state,
+            county: n.address?.province || n.address?.county,
+            city: n.address?.city,
+            town: n.address?.town,
+            village: n.address?.village,
+            result_type: n.type,
+            category: n.category && n.type ? `${n.category}.${n.type}` : n.category,
+          }));
+        addItems(mapped);
+      }
+    } catch { /* ignore */ }
+  }
 
   rankedPlaces.sort((a, b) => b.score - a.score);
 
