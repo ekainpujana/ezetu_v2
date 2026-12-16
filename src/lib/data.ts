@@ -882,7 +882,7 @@ export function findDuplicateSpot(
       : (
           distM <= 450 ||
           (isBothCity && distM <= 4000) ||
-          (exactNameMatch && sameCountry && distM <= 30000) ||
+          (exactNameMatch && sameCountry && distM <= 5000) ||
           (sharedRoot && (!candidate.category_hint || candidate.category_hint === s.category) && distM <= 3500)
         );
 
