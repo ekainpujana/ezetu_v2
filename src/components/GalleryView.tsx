@@ -468,8 +468,8 @@ export function GalleryView(_: { refreshKey?: number }) {
       </section>
 
       {/* Filters */}
-      <div className="sticky top-14 z-30 -mx-4 px-4 sm:mx-0 sm:px-0 py-3 mb-6 bg-sand-50/90 dark:bg-slate2-950/90 backdrop-blur-xl rounded-b-2xl border-b border-forest-100/60 dark:border-slate2-800/60">
-        <div className="flex flex-col gap-3">
+      <div className="sticky top-14 z-30 -mx-4 px-4 sm:mx-0 sm:px-0 py-2.5 mb-5 bg-sand-50/90 dark:bg-slate2-950/90 backdrop-blur-xl rounded-b-2xl border-b border-forest-100/60 dark:border-slate2-800/60">
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5 lg:gap-4">
           {/* Feed filters */}
           <div className="flex flex-wrap gap-1.5">
             {FILTERS.map((f) => {
