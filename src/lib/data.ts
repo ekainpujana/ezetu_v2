@@ -387,9 +387,6 @@ export async function searchPlacesWorldwide(
     place: p,
     score: 100,
   }));
-  const seen = new Set<string>(
-    customMatches.map((p) => `${stripAccents(p.name)}-${p.country_code.toUpperCase()}`),
-  );
 
   for (const item of raw) {
     if (typeof item.lat !== 'number' || typeof item.lon !== 'number') continue;
