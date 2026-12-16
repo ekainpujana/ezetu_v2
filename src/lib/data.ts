@@ -437,8 +437,6 @@ export async function searchPlacesWorldwide(
     }
 
     const cc = (item.country_code ?? '').toUpperCase();
-    const dedupKey = `${normName}-${cc}`;
-    if (seen.has(dedupKey)) continue;
 
     // Solo unifica si coinciden en el mismo punto (<1.5 km) o uno cae dentro del contorno del otro con nombre equivalente
     const isSameExactSpot = rankedPlaces.some(({ place, bbox }) => {
@@ -457,8 +455,6 @@ export async function searchPlacesWorldwide(
       );
     });
     if (isSameExactSpot) continue;
-
-    seen.add(dedupKey);
 
     const ehProvince = detectEuskalProvince(item);
     let region = item.county || item.state || '';
