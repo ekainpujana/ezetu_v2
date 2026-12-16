@@ -265,12 +265,19 @@ function inferIparraldeProvince(lat?: number, lon?: number, rawRegion?: string |
 
 function detectEuskalProvince(item: GeoapifyItem): string | null {
   const cc = (item.country_code ?? '').toLowerCase();
-  const text = stripAccents(`${item.county ?? ''} ${item.state ?? ''}`);
+  const text = stripAccents(`${item.county ?? ''} ${item.state ?? ''} ${item.city ?? ''} ${item.name ?? ''}`);
   if (cc === 'es') {
-    if (text.includes('bizkaia') || text.includes('vizcaya')) return 'Bizkaia';
-    if (text.includes('gipuzkoa') || text.includes('guipuzcoa')) return 'Gipuzkoa';
-    if (text.includes('araba') || text.includes('alava')) return 'Araba';
+    if (text.includes('bizkaia') || text.includes('vizcaya') || text.includes('bilboaldea') || text.includes('durangaldea') || text.includes('busturialdea') || text.includes('enkarterri') || text.includes('lea-artibai') || text.includes('uribe')) return 'Bizkaia';
+    if (text.includes('gipuzkoa') || text.includes('guipuzcoa') || text.includes('donostialdea') || text.includes('goierri') || text.includes('tolosaldea') || text.includes('urola') || text.includes('debagoiena') || text.includes('debabarrena') || text.includes('bidasoa')) return 'Gipuzkoa';
+    if (text.includes('araba') || text.includes('alava') || text.includes('gasteiz') || text.includes('aiara') || text.includes('ayala') || text.includes('lautada') || text.includes('llanada') || text.includes('gorbeialdea') || text.includes('anana') || text.includes('mendialdea') || text.includes('errioxa')) return 'Araba';
     if (text.includes('nafarroa') || text.includes('navarra')) return 'Nafarroa';
+    if (text.includes('euskadi') || text.includes('pais vasco') || text.includes('basque country') || text.includes('euskal autonomia')) {
+      if (typeof item.lat === 'number' && typeof item.lon === 'number') {
+        if (item.lat < 43.02 && item.lon < -2.20) return 'Araba';
+        if (item.lon >= -2.48) return 'Gipuzkoa';
+        return 'Bizkaia';
+      }
+    }
     return null;
   }
   if (cc === 'fr') {
