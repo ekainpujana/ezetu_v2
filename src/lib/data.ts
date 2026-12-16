@@ -388,7 +388,8 @@ export async function searchPlacesWorldwide(
     score: 100,
   }));
 
-  for (const item of raw) {
+  const addItems = (items: GeoapifyItem[]) => {
+    for (const item of items) {
     if (typeof item.lat !== 'number' || typeof item.lon !== 'number') continue;
     const placeName = (item.name || item.city || item.town || item.village || item.address_line1 || '').trim();
     if (!placeName) continue;
