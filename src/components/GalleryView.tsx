@@ -301,9 +301,32 @@ export function GalleryView(_: { refreshKey?: number }) {
       <section className="mt-2 mb-8 animate-fadeIn">
         <div className="relative rounded-3xl overflow-hidden shadow-lift bg-forest-900">
           {heroVisible ? (
-            <div className="relative h-[58vh] min-h-[440px] sm:h-[60vh] sm:min-h-[440px] max-h-[640px] cursor-pointer group" onClick={openHeroLightbox}>
-              <ProtectedPhoto src={heroVisible.image_url} alt={heroSpot?.name ?? ''} className="object-cover transition-transform duration-700 group-hover:scale-105" />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-black/15" />
+            <div
+              className={`relative cursor-pointer group overflow-hidden ${
+                heroIsWide
+                  ? 'aspect-[4/3] min-h-[275px] sm:aspect-auto sm:h-[58vh] sm:min-h-[430px] sm:max-h-[620px]'
+                  : 'h-[56vh] min-h-[400px] sm:h-[58vh] sm:min-h-[430px] sm:max-h-[620px]'
+              }`}
+              onClick={openHeroLightbox}
+            >
+              {heroIsPortrait && (
+                <img
+                  src={heroVisible.image_url}
+                  alt=""
+                  aria-hidden="true"
+                  className="hidden sm:block absolute inset-0 w-full h-full object-cover blur-2xl scale-110 opacity-60 pointer-events-none select-none"
+                />
+              )}
+              <div className="absolute inset-0 z-[1]">
+                <ProtectedPhoto
+                  src={heroVisible.image_url}
+                  alt={heroSpot?.name ?? ''}
+                  className={`${
+                    heroIsPortrait ? 'object-cover sm:object-contain' : 'object-cover'
+                  } transition-transform duration-700 group-hover:scale-105`}
+                />
+              </div>
+              <div className="absolute inset-0 z-[2] bg-gradient-to-t from-black/80 via-black/25 to-black/15" />
 
               {/* Top bar: izquierda [Foto del día] | derecha [Quiero ir | He estado aquí | Me gusta] */}
               <div className="absolute top-3 sm:top-4 inset-x-3 sm:inset-x-4 z-30 flex items-start justify-between gap-2 pointer-events-none">
