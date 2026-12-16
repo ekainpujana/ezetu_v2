@@ -396,13 +396,13 @@ export function GalleryView(_: { refreshKey?: number }) {
                 )}
               </div>
 
-              <div className="absolute inset-0 flex flex-col justify-end p-4 sm:p-10 text-white">
+             <div className="absolute inset-0 z-[3] flex flex-col justify-end p-3.5 sm:p-10 text-white">
                 <h1 className="font-display text-2xl sm:text-5xl lg:text-6xl font-700 tracking-tight drop-shadow-lg max-w-3xl leading-tight">
                   {heroSpot ? localizedSpotName(heroSpot, lang) : 'Ezetuz'}
                 </h1>
-                {heroSpot && <PlaceBreadcrumb spot={heroSpot} tone="onDark" className="mt-1.5 sm:mt-3" />}
+                {heroSpot && <PlaceBreadcrumb spot={heroSpot} tone="onDark" className="mt-1 sm:mt-3" />}
                 {heroDescription && (
-                  <p className="mt-1.5 sm:mt-2 text-white/90 text-xs sm:text-base max-w-2xl leading-snug sm:leading-relaxed">
+                  <p className="mt-1 sm:mt-2 text-white/90 text-xs sm:text-base max-w-2xl leading-snug sm:leading-relaxed line-clamp-2 sm:line-clamp-none">
                     {heroDescription}
                   </p>
                 )}
@@ -410,7 +410,7 @@ export function GalleryView(_: { refreshKey?: number }) {
                 {/* Photographer attribution */}
                 <button
                   onClick={(e) => { e.stopPropagation(); setPhotographerOpen(heroVisible.author); }}
-                  className="mt-2 sm:mt-3 inline-flex items-center gap-2 text-white/85 text-xs sm:text-sm hover:text-terracotta-300 transition-colors w-fit"
+                  className="mt-1.5 sm:mt-3 inline-flex items-center gap-2 text-white/85 text-xs sm:text-sm hover:text-terracotta-300 transition-colors w-fit"
                 >
                   <span className="grid place-items-center w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-white/15 backdrop-blur text-[11px] sm:text-xs font-700 shrink-0">
                     {heroVisible.author.charAt(0).toUpperCase()}
@@ -418,7 +418,7 @@ export function GalleryView(_: { refreshKey?: number }) {
                   <span className="font-600">{t('photoBy')}: {heroVisible.author}</span>
                 </button>
 
-                <div className="mt-3 sm:mt-4 flex flex-wrap items-center gap-2 sm:gap-3">
+                <div className="mt-2 sm:mt-4 flex flex-wrap items-center gap-2 sm:gap-3">
                   {heroVisibleSpot && (
                     <button
                       onClick={(e) => { e.stopPropagation(); openInMap(heroVisibleSpot.id); }}
