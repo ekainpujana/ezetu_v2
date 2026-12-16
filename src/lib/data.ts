@@ -372,9 +372,18 @@ export async function searchPlacesWorldwide(
     return aCity - bCity;
   });
 
+  const pointInBbox = (lat: number, lon: number, bbox?: GeoapifyItem['bbox']): boolean => {
+    if (!bbox) return false;
+    const minLat = Math.min(bbox.lat1, bbox.lat2);
+    const maxLat = Math.max(bbox.lat1, bbox.lat2);
+    const minLon = Math.min(bbox.lon1, bbox.lon2);
+    const maxLon = Math.max(bbox.lon1, bbox.lon2);
+    return lat >= minLat && lat <= maxLat && lon >= minLon && lon <= maxLon;
+  };
+
   let blockedBroad = false;
   let firstBlockedUrban: { name: string; city: string } | null = null;
-  const rankedPlaces: Array<{ place: AutocompletePlace; score: number }> = customMatches.map((p) => ({
+  const rankedPlaces: Array<{ place: AutocompletePlace; score: number; bbox?: GeoapifyItem['bbox'] }> = customMatches.map((p) => ({
     place: p,
     score: 100,
   }));
@@ -434,22 +443,23 @@ export async function searchPlacesWorldwide(
     const dedupKey = `${normName}-${cc}`;
     if (seen.has(dedupKey)) continue;
 
-    // Fusión de duplicados de la misma ciudad o lugar (ej. Vitoria-Gasteiz + Gasteiz, Marseilla + Marseille)
-    const isCityLike =
-      rType === 'city' || rType === 'municipality' || cat.includes('populated_place') || cat.includes('administrative');
-    const isNearExisting = rankedPlaces.some(({ place }) => {
+    // Solo unifica si coinciden en el mismo punto (<1.5 km) o uno cae dentro del contorno del otro con nombre equivalente
+    const isSameExactSpot = rankedPlaces.some(({ place, bbox }) => {
       if (place.country_code !== cc) return false;
       const dist = getDistanceMeters(place.latitude, place.longitude, item.lat!, item.lon!);
-      if (dist <= 2500) return true;
-      if (!isCityLike || dist > 10000) return false;
+      if (dist <= 1500) return true;
       const pNorm = stripAccents(place.name);
-      return (
+      const similarName =
         normName.includes(pNorm) ||
         pNorm.includes(normName) ||
-        (normName.length >= 4 && pNorm.length >= 4 && normName.slice(0, 4) === pNorm.slice(0, 4))
+        (normName.length >= 4 && pNorm.length >= 4 && normName.slice(0, 4) === pNorm.slice(0, 4));
+      if (!similarName) return false;
+      return (
+        pointInBbox(item.lat!, item.lon!, bbox) ||
+        pointInBbox(place.latitude, place.longitude, item.bbox)
       );
     });
-    if (isNearExisting) continue;
+    if (isSameExactSpot) continue;
 
     seen.add(dedupKey);
 
@@ -468,6 +478,7 @@ export async function searchPlacesWorldwide(
 
     rankedPlaces.push({
       score: matchBonus + imp,
+      bbox: item.bbox,
       place: {
         name: placeName,
         country: item.country ?? '',
@@ -484,10 +495,15 @@ export async function searchPlacesWorldwide(
 
   rankedPlaces.sort((a, b) => b.score - a.score);
 
+  const hasTextMatch = rankedPlaces.some(({ place }) => stripAccents(place.name).includes(qNorm));
+  const filteredPlaces = hasTextMatch
+    ? rankedPlaces.filter(({ place }) => place.is_custom || stripAccents(place.name).includes(qNorm))
+    : rankedPlaces;
+
   return {
-    places: rankedPlaces.slice(0, 12).map((x) => x.place),
-    blockedBroadArea: customMatches.length === 0 && rankedPlaces.length === 0 && blockedBroad,
-    blockedUrban: customMatches.length === 0 && rankedPlaces.length === 0 ? firstBlockedUrban : null,
+    places: filteredPlaces.slice(0, 12).map((x) => x.place),
+    blockedBroadArea: customMatches.length === 0 && filteredPlaces.length === 0 && blockedBroad,
+    blockedUrban: customMatches.length === 0 && filteredPlaces.length === 0 ? firstBlockedUrban : null,
   };
 }
 
