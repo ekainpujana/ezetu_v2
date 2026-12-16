@@ -434,13 +434,21 @@ export async function searchPlacesWorldwide(
     const dedupKey = `${normName}-${cc}`;
     if (seen.has(dedupKey)) continue;
 
-    // Evitar duplicados cercanos de la misma ciudad o lugar (ej. Marsella vs Marseille)
-    const maxSameSpotMeters = rType === 'city' || cat.includes('populated_place') ? 6000 : 1800;
-    const isNearExisting = rankedPlaces.some(
-      ({ place }) =>
-        place.country_code === cc &&
-        getDistanceMeters(place.latitude, place.longitude, item.lat!, item.lon!) <= maxSameSpotMeters,
-    );
+    // Fusión de duplicados de la misma ciudad o lugar (ej. Vitoria-Gasteiz + Gasteiz, Marseilla + Marseille)
+    const isCityLike =
+      rType === 'city' || rType === 'municipality' || cat.includes('populated_place') || cat.includes('administrative');
+    const isNearExisting = rankedPlaces.some(({ place }) => {
+      if (place.country_code !== cc) return false;
+      const dist = getDistanceMeters(place.latitude, place.longitude, item.lat!, item.lon!);
+      if (dist <= 2500) return true;
+      if (!isCityLike || dist > 10000) return false;
+      const pNorm = stripAccents(place.name);
+      return (
+        normName.includes(pNorm) ||
+        pNorm.includes(normName) ||
+        (normName.length >= 4 && pNorm.length >= 4 && normName.slice(0, 4) === pNorm.slice(0, 4))
+      );
+    });
     if (isNearExisting) continue;
 
     seen.add(dedupKey);
