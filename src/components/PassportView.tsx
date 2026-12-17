@@ -400,9 +400,9 @@ export function PassportView({ refreshKey }: { refreshKey?: number }) {
 
   return (
     <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 pb-16">
-      <div className="mt-6 mb-6">
-        <h1 className="font-display text-3xl sm:text-4xl font-700 text-forest-800 dark:text-sand-100">{t('passportTitle')}</h1>
-        <p className="text-forest-700/60 dark:text-sand-300/60 text-sm mt-1">{t('passportSubtitle')}</p>
+     <div className="mt-4 mb-4">
+        <h1 className="font-display text-2xl sm:text-3xl font-700 text-forest-800 dark:text-sand-100">{t('passportTitle')}</h1>
+        <p className="text-forest-700/60 dark:text-sand-300/60 text-xs sm:text-sm mt-0.5">{t('passportSubtitle')}</p>
       </div>
 
       {spotsLoading ? (
@@ -420,109 +420,196 @@ export function PassportView({ refreshKey }: { refreshKey?: number }) {
           />
 
           <ConquestBlock t={t} lang={passLang} snapshot={conquest} totalLikes={totalLikes} onExplore={exploreMap} />
-          <PassportMapPanel key={lang} t={t} lang={lang} visitedSpots={visitedSpots} />
 
-          <div className="mt-8" />
-          <RetoBadgesBlock
-            t={t}
-            values={retoValues}
-            tiers={retoTiers}
-          />
+          {/* Gancho: próximo reto más cercano a desbloquearse */}
+          {closestReto && (
+            <button
+              type="button"
+              onClick={() => setMainTab('retos')}
+              className="w-full mb-5 p-3.5 sm:p-4 rounded-2xl bg-gradient-to-r from-amber-50 via-white to-sky-50/70 dark:from-amber-950/30 dark:via-slate2-850 dark:to-sky-950/30 border border-amber-300/80 dark:border-amber-700/50 shadow-soft hover:shadow-lift transition-all flex items-center gap-3.5 text-left group cursor-pointer"
+            >
+              <RetoMedal tier={closestReto.nextTier} className="w-11 h-11 shrink-0 group-hover:scale-105 transition-transform" />
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-terracotta-500 text-white text-[10px] font-700 uppercase tracking-wider shrink-0">
+                      <Flame className="w-3 h-3" />
+                      {ACTIVITY_I18N.almostLabel[actLang]}
+                    </span>
+                    <span className="text-xs sm:text-sm font-700 text-forest-800 dark:text-sand-100 truncate">
+                      {t(RETO_NAME_KEYS[closestReto.id])}
+                    </span>
+                  </div>
+                  <span className="text-xs font-700 text-terracotta-600 dark:text-terracotta-300 shrink-0">
+                    {t('nextTier', { value: closestReto.value, total: closestReto.target, tier: t(TIER_KEYS[closestReto.nextTier]) })}
+                  </span>
+                </div>
+                <AnimatedBar
+                  pct={closestReto.pct}
+                  className="mt-2 h-2 rounded-full bg-forest-100 dark:bg-slate2-800 overflow-hidden"
+                  fillClassName="h-full rounded-full bg-gradient-to-r from-terracotta-500 to-amber-500"
+                />
+              </div>
+              <ChevronRight className="w-4 h-4 text-forest-500 dark:text-sand-300 shrink-0 group-hover:translate-x-0.5 transition-transform" />
+            </button>
+          )}
 
-          <section className="mt-10">
-            <h2 className="font-display text-xl sm:text-2xl font-700 text-forest-800 dark:text-sand-100 mb-4">{ACTIVITY_I18N.tabs[activityTab][actLang]}</h2>
-            <div className="flex flex-wrap gap-2 mb-5">
-              {([
-                ['photos', ownPhotos.length],
-                ['likes', likedWithSpots.length],
-              ] as const).map(([id, count]) => {
-                const active = activityTab === id;
-                return (
+          {/* Barra de 4 pestañas para evitar el scroll infinito */}
+          <div className="flex gap-1.5 p-1.5 mb-5 rounded-2xl bg-forest-50 dark:bg-slate2-900 border border-forest-100 dark:border-slate2-800 overflow-x-auto no-scrollbar">
+            {([
+              { id: 'map' as const, icon: MapIcon, label: ACTIVITY_I18N.mainTabs.map[actLang], count: null },
+              { id: 'retos' as const, icon: Trophy, label: ACTIVITY_I18N.mainTabs.retos[actLang], count: `${totalMedals}/${RETOS.length * 5}` },
+              { id: 'activity' as const, icon: Camera, label: ACTIVITY_I18N.mainTabs.activity[actLang], count: ownPhotos.length + likedWithSpots.length },
+              { id: 'places' as const, icon: MapPin, label: ACTIVITY_I18N.mainTabs.places[actLang], count: ranked.length },
+            ]).map((tb) => {
+              const Icon = tb.icon;
+              const active = mainTab === tb.id;
+              return (
+                <button
+                  key={tb.id}
+                  type="button"
+                  onClick={() => setMainTab(tb.id)}
+                  className={`flex-1 min-w-fit flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-700 whitespace-nowrap transition-all cursor-pointer ${
+                    active
+                      ? 'bg-forest-600 text-white shadow-soft'
+                      : 'text-forest-700/75 dark:text-sand-300/75 hover:text-forest-900 dark:hover:text-sand-100 hover:bg-white/60 dark:hover:bg-slate2-800/60'
+                  }`}
+                >
+                  <Icon className="w-4 h-4 shrink-0" />
+                  <span>{tb.label}</span>
+                  {tb.count !== null && (
+                    <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-700 ${
+                      active ? 'bg-white/20 text-white' : 'bg-forest-100 dark:bg-slate2-800 text-forest-700 dark:text-sand-300'
+                    }`}>
+                      {tb.count}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+
+          {mainTab === 'map' && (
+            <div className="space-y-4">
+              <PassportMapPanel key={lang} t={t} lang={lang} visitedSpots={visitedSpots} />
+              {visitedSpots.length > 0 && (
+                <div className="flex justify-center">
                   <button
-                    key={id}
-                    onClick={() => { setActivityTab(id); setVisibleCount(12); }}
-                    className={`inline-flex items-center gap-1.5 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-600 transition-colors ${active
-                      ? 'bg-forest-700 text-white'
-                      : 'bg-forest-50 dark:bg-slate2-900 text-forest-800 dark:text-sand-100 hover:bg-forest-100 dark:hover:bg-slate2-800'}`}
+                    type="button"
+                    onClick={() => { setMapLayer('visited'); setFocusedSpotId(null); setTab('map'); }}
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-[#0284C7] hover:bg-sky-700 text-white text-xs sm:text-sm font-700 shadow-soft transition-colors"
                   >
-                    {id === 'photos' && (
-                      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className={`w-4 h-4 shrink-0 ${active ? 'text-white' : 'text-teal-600 dark:text-teal-400'}`}>
-                        <path d="M3 8.5a2 2 0 0 1 2-2h2.5l1.3-2h6.4l1.3 2H19a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-9Z" fill="currentColor" fillOpacity="0.14" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
-                        <circle cx="12" cy="13" r="3.8" stroke="currentColor" strokeWidth="1.8" />
-                        <circle cx="12" cy="13" r="1.4" fill="currentColor" />
-                        <circle cx="17.5" cy="9.5" r="0.9" fill="currentColor" />
-                      </svg>
-                    )}
-                    {id === 'likes' && (
-                      <Heart className={`w-4 h-4 shrink-0 ${active ? 'fill-terracotta-400 text-terracotta-400' : 'fill-terracotta-500 text-terracotta-500'}`} />
-                    )}
-                    <span>{ACTIVITY_I18N.tabs[id][actLang]} ({count})</span>
+                    <span>✨ {ACTIVITY_I18N.openLightsMap[actLang]}</span>
                   </button>
-                );
-              })}
+                </div>
+              )}
             </div>
+          )}
 
-            {activityTab === 'photos' && (
-              <PortfolioBlock t={t} lang={passLang} photos={ownPhotos} awards={awards} onOpenPhoto={openPhoto} visibleCount={visibleCount} onLoadMore={() => setVisibleCount((p) => p + 12)} />
-            )}
+          {mainTab === 'retos' && (
+            <RetoBadgesBlock
+              t={t}
+              values={retoValues}
+              tiers={retoTiers}
+            />
+          )}
 
-            {activityTab === 'likes' && (likedWithSpots.length === 0 ? (
-              <EmptyHint text={ACTIVITY_I18N.empty.likes[actLang]} />
-            ) : (
-              <>
-                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
-                  {likedWithSpots.slice(0, visibleCount).map((p, i) => (
-                    <div
-                      key={p.id}
-                      className="group relative aspect-[4/3] rounded-2xl overflow-hidden bg-forest-50 dark:bg-slate2-900"
+          {mainTab === 'activity' && (
+            <section>
+              <div className="flex flex-wrap gap-2 mb-5">
+                {([
+                  ['photos', ownPhotos.length],
+                  ['likes', likedWithSpots.length],
+                ] as const).map(([id, count]) => {
+                  const active = activityTab === id;
+                  return (
+                    <button
+                      key={id}
+                      onClick={() => { setActivityTab(id); setVisibleCount(12); }}
+                      className={`inline-flex items-center gap-1.5 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-600 transition-colors ${active
+                        ? 'bg-forest-700 text-white'
+                        : 'bg-forest-50 dark:bg-slate2-900 text-forest-800 dark:text-sand-100 hover:bg-forest-100 dark:hover:bg-slate2-800'}`}
                     >
-                      <button
-                        type="button"
-                        onClick={() => openPhoto(likedWithSpots, i)}
-                        className="block w-full h-full text-left cursor-pointer"
-                      >
-                        <img
-                          src={p.image_url}
-                          alt={p.spot ? localizedSpotName(p.spot, lang) : ''}
-                          className="w-full h-full object-cover transition-transform group-hover:scale-105"
-                          loading="lazy"
-                        />
-                        {p.spot && (
-                          <span className="absolute inset-x-0 bottom-0 px-3 py-2 text-left text-xs font-600 text-white bg-gradient-to-t from-black/70 to-transparent">
-                            {localizedSpotName(p.spot, lang)}
-                          </span>
-                        )}
-                      </button>
+                      {id === 'photos' && (
+                        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className={`w-4 h-4 shrink-0 ${active ? 'text-white' : 'text-teal-600 dark:text-teal-400'}`}>
+                          <path d="M3 8.5a2 2 0 0 1 2-2h2.5l1.3-2h6.4l1.3 2H19a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-9Z" fill="currentColor" fillOpacity="0.14" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+                          <circle cx="12" cy="13" r="3.8" stroke="currentColor" strokeWidth="1.8" />
+                          <circle cx="12" cy="13" r="1.4" fill="currentColor" />
+                          <circle cx="17.5" cy="9.5" r="0.9" fill="currentColor" />
+                        </svg>
+                      )}
+                      {id === 'likes' && (
+                        <Heart className={`w-4 h-4 shrink-0 ${active ? 'fill-terracotta-400 text-terracotta-400' : 'fill-terracotta-500 text-terracotta-500'}`} />
+                      )}
+                      <span>{ACTIVITY_I18N.tabs[id][actLang]} ({count})</span>
+                    </button>
+                  );
+                })}
+              </div>
 
+              {activityTab === 'photos' && (
+                <PortfolioBlock t={t} lang={passLang} photos={ownPhotos} awards={awards} onOpenPhoto={openPhoto} visibleCount={visibleCount} onLoadMore={() => setVisibleCount((p) => p + 12)} />
+              )}
+
+              {activityTab === 'likes' && (likedWithSpots.length === 0 ? (
+                <EmptyHint text={ACTIVITY_I18N.empty.likes[actLang]} />
+              ) : (
+                <>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+                    {likedWithSpots.slice(0, visibleCount).map((p, i) => (
+                      <div
+                        key={p.id}
+                        className="group relative aspect-[4/3] rounded-2xl overflow-hidden bg-forest-50 dark:bg-slate2-900"
+                      >
+                        <button
+                          type="button"
+                          onClick={() => openPhoto(likedWithSpots, i)}
+                          className="block w-full h-full text-left cursor-pointer"
+                        >
+                          <img
+                            src={p.image_url}
+                            alt={p.spot ? localizedSpotName(p.spot, lang) : ''}
+                            className="w-full h-full object-cover transition-transform group-hover:scale-105"
+                            loading="lazy"
+                          />
+                          {p.spot && (
+                            <span className="absolute inset-x-0 bottom-0 px-3 py-2 text-left text-xs font-600 text-white bg-gradient-to-t from-black/70 to-transparent">
+                              {localizedSpotName(p.spot, lang)}
+                            </span>
+                          )}
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={(e) => handleUnlike(e, p)}
+                          title={ACTIVITY_I18N.unlike[actLang]}
+                          aria-label={ACTIVITY_I18N.unlike[actLang]}
+                          className="absolute top-2.5 right-2.5 z-10 grid place-items-center w-8 h-8 rounded-full bg-white/85 dark:bg-slate2-900/85 backdrop-blur shadow-soft hover:scale-110 active:scale-95 transition-transform"
+                        >
+                          <Heart className="w-4 h-4 text-terracotta-500 fill-terracotta-500" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                  {likedWithSpots.length > visibleCount && (
+                    <div className="flex justify-center">
                       <button
                         type="button"
-                        onClick={(e) => handleUnlike(e, p)}
-                        title={ACTIVITY_I18N.unlike[actLang]}
-                        aria-label={ACTIVITY_I18N.unlike[actLang]}
-                        className="absolute top-2.5 right-2.5 z-10 grid place-items-center w-8 h-8 rounded-full bg-white/85 dark:bg-slate2-900/85 backdrop-blur shadow-soft hover:scale-110 active:scale-95 transition-transform"
+                        onClick={() => setVisibleCount((p) => p + 12)}
+                        className="px-6 py-3 my-6 mx-auto rounded-full bg-sky-500/10 hover:bg-sky-500/20 text-[#0284C7] dark:text-sky-300 border border-[#0284C7]/30 dark:border-sky-400/30 text-sm font-semibold shadow-soft flex items-center gap-2 transition-all active:scale-95"
                       >
-                        <Heart className="w-4 h-4 text-terracotta-500 fill-terracotta-500" />
+                        ▾ {t('loadMore')} (+12) · {visibleCount} / {likedWithSpots.length}
                       </button>
                     </div>
-                  ))}
-                </div>
-                {likedWithSpots.length > visibleCount && (
-                  <div className="flex justify-center">
-                    <button
-                      type="button"
-                      onClick={() => setVisibleCount((p) => p + 12)}
-                      className="px-6 py-3 my-6 mx-auto rounded-full bg-sky-500/10 hover:bg-sky-500/20 text-[#0284C7] dark:text-sky-300 border border-[#0284C7]/30 dark:border-sky-400/30 text-sm font-semibold shadow-soft flex items-center gap-2 transition-all active:scale-95"
-                    >
-                      ▾ {t('loadMore')} (+12) · {visibleCount} / {likedWithSpots.length}
-                    </button>
-                  </div>
-                )}
-              </>
-            ))}
-
+                  )}
+                </>
+              ))}
             </section>
+          )}
 
-          <VisitedRankingBlock t={t} items={ranked} onViewOnMap={viewOnMap} onRateSpot={setRatingSpot} />
+          {mainTab === 'places' && (
+            <VisitedRankingBlock t={t} items={ranked} onViewOnMap={viewOnMap} onRateSpot={setRatingSpot} />
+          )}
 
           {ratingSpot && (
             <QuickRateModal spot={ratingSpot} onClose={() => setRatingSpot(null)} />
