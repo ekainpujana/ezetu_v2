@@ -1,14 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Heart } from 'lucide-react';
+import { Heart, Camera, Map as MapIcon, Trophy, MapPin, Flame, ChevronRight } from 'lucide-react';
 import { useApp } from '@/lib/app-context';
 import { useSpots, fetchPhotos, fetchPhotosByAuthor, fetchMyPhotos, fetchMyPioneerSpotIds, fetchMyTips, fetchPhotoAwards } from '@/lib/data';
 import { supabase, hasSupabase } from '@/lib/supabase';
 import { geoLabel, spotProvinceLabel } from '@/lib/geo';
 import { getSpotScore } from '@/lib/scoring';
 import { localizedSpotName, getLocalizedCountry } from '@/lib/utils';
-import { computeXp, levelProgress, mergeEarnedTiers, type RetoId } from '@/lib/passport-progress';
+import { RETOS, mergeEarnedTiers, type RetoId, type Tier } from '@/lib/passport-progress';
 import { buildConquest } from '@/lib/passport-conquest';
-import { createPassportT, toPassportLang } from '@/lib/passport-strings';
+import { createPassportT, toPassportLang, type PassportKey } from '@/lib/passport-strings';
 import { loadPioneerSpotIds } from '@/lib/pioneer-spots';
 import type { Photo, PhotoAward, Spot, Tip } from '@/lib/types';
 import { PassportMapPanel } from './PassportMapPanel';
@@ -16,6 +16,8 @@ import { QuickRateModal } from './QuickRateModal';
 import { IdentityBlock } from './passport/IdentityBlock';
 import { ConquestBlock } from './passport/ConquestBlock';
 import { RetoBadgesBlock } from './passport/RetoBadgesBlock';
+import { RetoMedal } from './passport/RetoMedal';
+import { AnimatedBar } from './passport/AnimatedBar';
 import { PortfolioBlock } from './passport/PortfolioBlock';
 import { VisitedRankingBlock, type RankedSpotItem } from './passport/VisitedRankingBlock';
 
