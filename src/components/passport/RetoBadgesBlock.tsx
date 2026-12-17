@@ -1,6 +1,5 @@
 import { Landmark, Lock } from 'lucide-react';
 import { CategoryIcon, type EzetuCategory } from '../CategoryIcon';
-import { AnimatedBar } from './AnimatedBar';
 import { RetoMedal } from './RetoMedal';
 import { RETOS, type RetoId, type Tier } from '@/lib/passport-progress';
 import { type PassportKey, type PassportT } from '@/lib/passport-strings';
@@ -85,31 +84,58 @@ const BADGE_PILL_STYLE: Record<Tier, string> = {
   5: 'bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 border border-emerald-400/50',
 };
 
-const BAR_FILL_STYLE: Record<Tier, string> = {
-  0: 'bg-gradient-to-r from-forest-500 to-terracotta-500',
-  1: 'bg-gradient-to-r from-amber-500 to-slate-400',
-  2: 'bg-gradient-to-r from-slate-400 to-yellow-500',
-  3: 'bg-gradient-to-r from-yellow-500 to-sky-400',
-  4: 'bg-gradient-to-r from-sky-500 to-emerald-500',
-  5: 'bg-gradient-to-r from-emerald-500 via-amber-400 to-sky-500',
-};
-
-const PIP_COLOR: Record<1 | 2 | 3 | 4 | 5, string> = {
-  1: 'bg-amber-500 border-amber-600',
-  2: 'bg-slate-400 border-slate-500',
-  3: 'bg-yellow-400 border-yellow-500',
-  4: 'bg-sky-400 border-sky-500',
-  5: 'bg-emerald-500 border-emerald-600',
+const PIP_FILL: Record<1 | 2 | 3 | 4 | 5, string> = {
+  1: 'bg-amber-500',
+  2: 'bg-slate-400',
+  3: 'bg-yellow-400',
+  4: 'bg-sky-400',
+  5: 'bg-emerald-500',
 };
 
 const MAX_TIER: Tier = 5;
 const ALL_MEDAL_TIERS = [1, 2, 3, 4, 5] as const;
 
 export function RetoBadgesBlock({ t, values, tiers }: RetoBadgesBlockProps) {
+  const counts: Record<1 | 2 | 3 | 4 | 5, number> = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+  let totalUnlocked = 0;
+  for (const r of RETOS) {
+    const tr = tiers[r.id];
+    totalUnlocked += tr;
+    for (const lvl of ALL_MEDAL_TIERS) {
+      if (tr >= lvl) counts[lvl]++;
+    }
+  }
+
   return (
-    <section className="mb-8">
-      <h2 className="font-display text-2xl font-700 text-forest-800 dark:text-sand-100 mb-4">{t('retosTitle')}</h2>
-      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+    <section className="space-y-4">
+      {/* Vitrina resumen de medallas */}
+      <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 sm:p-4 rounded-2xl bg-white dark:bg-slate2-850 border border-forest-100 dark:border-slate2-800 shadow-soft">
+        <div className="flex items-center gap-2">
+          <span className="font-display text-lg font-700 text-forest-800 dark:text-sand-100">{t('retosTitle')}</span>
+          <span className="px-2.5 py-0.5 rounded-full bg-forest-100 dark:bg-slate2-800 text-xs font-700 text-forest-700 dark:text-sand-200">
+            {totalUnlocked} / {RETOS.length * 5}
+          </span>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          {ALL_MEDAL_TIERS.map((lvl) => (
+            <div
+              key={lvl}
+              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-700 border ${
+                counts[lvl] > 0
+                  ? BADGE_PILL_STYLE[lvl]
+                  : 'border-forest-100 dark:border-slate2-800 text-forest-700/40 dark:text-sand-300/40'
+              }`}
+              title={t(TIER_NAME_KEY[lvl])}
+            >
+              <RetoMedal tier={lvl} className="w-4 h-4" />
+              <span>{counts[lvl]}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Rejilla de 7 retos más estilizada */}
+      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
         {RETOS.map((reto) => {
           const categoryIcon = CATEGORY_ICONS[reto.id];
           const tier = tiers[reto.id];
@@ -120,72 +146,80 @@ export function RetoBadgesBlock({ t, values, tiers }: RetoBadgesBlockProps) {
           const tierName = t(TIER_NAME_KEY[tier]);
           const nextTierName = tier < MAX_TIER ? t(TIER_NAME_KEY[tier + 1]) : '';
           const hasMedal = tier > 0;
+          const almostThere = tier < MAX_TIER && pct >= 75;
 
           return (
             <div
               key={reto.id}
-              className={`relative overflow-hidden p-5 rounded-2xl border transition-all ${CARD_STYLE[tier]}`}
+              className={`relative overflow-hidden p-4 rounded-2xl border transition-all ${CARD_STYLE[tier]} ${
+                almostThere ? 'ring-2 ring-terracotta-400/50' : ''
+              }`}
             >
-              <div className="flex items-start justify-between gap-3">
-                <div className={`grid place-items-center w-11 h-11 rounded-2xl text-forest-600 dark:text-forest-300 ${
-                  hasMedal
-                    ? 'bg-white/90 dark:bg-slate2-900/90 shadow-sm ring-1 ring-black/5 dark:ring-white/10'
-                    : 'bg-forest-50 dark:bg-slate2-900'
-                }`}>
-                  {categoryIcon ? (
-                    <CategoryIcon category={categoryIcon} variant="duotone" className="w-5 h-5" />
-                  ) : (
-                    <RetoCustomIcon id={reto.id} className="w-5 h-5" />
-                  )}
+              <div className="flex items-center justify-between gap-2.5">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className={`grid place-items-center w-10 h-10 rounded-xl shrink-0 text-forest-600 dark:text-forest-300 ${
+                    hasMedal
+                      ? 'bg-white/90 dark:bg-slate2-900/90 shadow-sm ring-1 ring-black/5 dark:ring-white/10'
+                      : 'bg-forest-50 dark:bg-slate2-900'
+                  }`}>
+                    {categoryIcon ? (
+                      <CategoryIcon category={categoryIcon} variant="duotone" className="w-5 h-5" />
+                    ) : (
+                      <RetoCustomIcon id={reto.id} className="w-5 h-5" />
+                    )}
+                  </div>
+                  <div className="min-w-0">
+                    <h3 className="font-700 text-sm sm:text-base text-forest-800 dark:text-sand-100 truncate">
+                      {t(COPY_KEYS[reto.id].name)}
+                    </h3>
+                    <p className="text-[11px] text-forest-700/60 dark:text-sand-300/60 truncate">
+                      {t(COPY_KEYS[reto.id].desc)}
+                    </p>
+                  </div>
                 </div>
 
                 {hasMedal ? (
-                  <div className="flex items-center gap-2">
-                    <span className={`px-2.5 py-1 rounded-full text-[11px] font-700 uppercase tracking-wider ${BADGE_PILL_STYLE[tier]}`}>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-700 uppercase tracking-wider ${BADGE_PILL_STYLE[tier]}`}>
                       {tierName}
                     </span>
-                    <RetoMedal tier={tier} className="w-10 h-10 -my-1" />
+                    <RetoMedal tier={tier} className="w-9 h-9" />
                   </div>
                 ) : (
-                  <div className={`flex items-center gap-1 text-xs font-600 ${BADGE_PILL_STYLE[0]}`}>
+                  <div className={`flex items-center gap-1 text-[11px] font-600 shrink-0 ${BADGE_PILL_STYLE[0]}`}>
                     <Lock className="w-3 h-3" />
-                    <span>{tierName}</span>
+                    <span>0/5</span>
                   </div>
                 )}
               </div>
 
-              <h3 className="font-700 text-forest-800 dark:text-sand-100 mt-3">{t(COPY_KEYS[reto.id].name)}</h3>
-              <p className="text-xs text-forest-700/60 dark:text-sand-300/60 mt-0.5">{t(COPY_KEYS[reto.id].desc)}</p>
-
-              {/* Escalera de 5 medallas */}
+              {/* Barra única de 5 tramos: los ya ganados enteros, y el siguiente rellenándose en vivo */}
               <div className="mt-3.5 flex items-center gap-1.5" aria-label={tierName}>
                 {ALL_MEDAL_TIERS.map((lvl) => {
                   const unlocked = tier >= lvl;
                   const isNext = tier + 1 === lvl;
                   return (
-                    <span
+                    <div
                       key={lvl}
                       title={t(TIER_NAME_KEY[lvl])}
-                      className={`h-2 flex-1 rounded-full border transition-all ${
-                        unlocked
-                          ? `${PIP_COLOR[lvl]} shadow-sm`
-                          : isNext
-                          ? 'bg-forest-200/80 dark:bg-slate2-700 border-forest-400/60 dark:border-slate2-500 animate-pulse'
-                          : 'bg-forest-100/70 dark:bg-slate2-800/80 border-transparent'
-                      }`}
-                    />
+                      className="h-2.5 flex-1 rounded-full bg-forest-100/80 dark:bg-slate2-800 overflow-hidden"
+                    >
+                      {unlocked ? (
+                        <div className={`h-full w-full ${PIP_FILL[lvl]}`} />
+                      ) : isNext ? (
+                        <div
+                          className={`h-full ${PIP_FILL[lvl]} transition-all duration-700`}
+                          style={{ width: `${Math.max(4, pct)}%` }}
+                        />
+                      ) : null}
+                    </div>
                   );
                 })}
               </div>
 
-              <AnimatedBar
-                pct={pct}
-                className="mt-2.5 h-2 rounded-full bg-forest-100 dark:bg-slate2-800 overflow-hidden"
-                fillClassName={`h-full rounded-full ${BAR_FILL_STYLE[tier]}`}
-              />
-
               <div className="mt-2 flex items-center justify-between gap-2 text-xs">
                 <p className={hasMedal ? 'font-600 text-forest-800 dark:text-sand-100' : 'text-forest-700/70 dark:text-sand-300/70'}>
+                  {almostThere && <span className="mr-1">⚡</span>}
                   {tier >= MAX_TIER
                     ? t('tierDone')
                     : t('nextTier', { value, total: target, tier: nextTierName })}
