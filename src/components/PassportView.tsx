@@ -63,10 +63,54 @@ const ACTIVITY_I18N = {
   unlike: { es: 'Quitar me gusta', eu: 'Kendu gustukoa', en: 'Remove like', pt: 'Remover gosto', fr: 'Retirer le j’aime', de: 'Gefällt mir entfernen', it: 'Rimuovi mi piace' },
   noTip: { es: 'Sin consejo escrito', eu: 'Aholkurik gabe', en: 'No tip written', pt: 'Sem dica escrita', fr: 'Aucun conseil écrit', de: 'Kein Tipp geschrieben', it: 'Nessun consiglio scritto' },
   viewPlacePhotos: { es: 'Ver fotos del lugar', eu: 'Ikusi tokiko argazkiak', en: 'View place photos', pt: 'Ver fotos do local', fr: 'Voir les photos du lieu', de: 'Fotos des Ortes ansehen', it: 'Vedi le foto del luogo' },
+  mainTabs: {
+    map: { es: 'Mi Mapa', eu: 'Nire Mapa', en: 'My Map', pt: 'O Meu Mapa', fr: 'Ma Carte', de: 'Meine Karte', it: 'La Mia Mappa' },
+    retos: { es: 'Retos', eu: 'Erronkak', en: 'Challenges', pt: 'Desafios', fr: 'Défis', de: 'Herausforderungen', it: 'Sfide' },
+    activity: { es: 'Actividad', eu: 'Jarduera', en: 'Activity', pt: 'Atividade', fr: 'Activité', de: 'Aktivität', it: 'Attività' },
+    places: { es: 'Lugares', eu: 'Lekuak', en: 'Places', pt: 'Locais', fr: 'Lieux', de: 'Orte', it: 'Luoghi' },
+  },
+  almostLabel: {
+    es: '¡A un paso!',
+    eu: 'Ia lortuta!',
+    en: 'Almost there!',
+    pt: 'Quase lá!',
+    fr: 'Presque gagné !',
+    de: 'Fast geschafft!',
+    it: 'Quasi fatta!',
+  },
+  openLightsMap: {
+    es: 'Ver mis luces en el mapa grande',
+    eu: 'Ikusi nire argiak mapa handian',
+    en: 'See my lights on full map',
+    pt: 'Ver as minhas luzes no mapa grande',
+    fr: 'Voir mes lumières sur la grande carte',
+    de: 'Meine Lichter auf großer Karte sehen',
+    it: 'Vedi le mie luci sulla mappa grande',
+  },
 } as const;
 
+type MainPassportTab = 'map' | 'retos' | 'activity' | 'places';
 type ActivityTab = 'photos' | 'likes';
 type ActivityLang = keyof (typeof ACTIVITY_I18N)['tabs']['photos'];
+
+const RETO_NAME_KEYS: Record<RetoId, PassportKey> = {
+  alma: 'retoName_alma',
+  hiritarra: 'retoName_hiritarra',
+  naturazalea: 'retoName_naturazalea',
+  ondarezalea: 'retoName_ondarezalea',
+  kartografoa: 'retoName_kartografoa',
+  ojo: 'retoName_ojo',
+  guia: 'retoName_guia',
+};
+
+const TIER_KEYS: Record<Tier, PassportKey> = {
+  0: 'tierNone',
+  1: 'tierBronze',
+  2: 'tierSilver',
+  3: 'tierGold',
+  4: 'tierPlatinum',
+  5: 'tierLegend',
+};
 
 interface ReviewedSpot {
   spotId: string;
