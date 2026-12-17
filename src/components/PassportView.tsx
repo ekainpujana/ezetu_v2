@@ -153,6 +153,7 @@ export function PassportView({ refreshKey }: { refreshKey?: number }) {
   const [loadError, setLoadError] = useState(false);
   const [remoteLikedPhotos, setRemoteLikedPhotos] = useState<OwnedPhoto[]>([]);
   const [pioneerIds, setPioneerIds] = useState<string[]>(() => loadPioneerSpotIds());
+  const [mainTab, setMainTab] = useState<MainPassportTab>('map');
   const [activityTab, setActivityTab] = useState<ActivityTab>('photos');
   const [visibleCount, setVisibleCount] = useState(12);
 
