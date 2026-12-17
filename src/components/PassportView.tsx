@@ -339,6 +339,27 @@ export function PassportView({ refreshKey }: { refreshKey?: number }) {
   };
   const retoTiers = mergeEarnedTiers(retoValues);
 
+  const totalMedals = useMemo(
+    () => RETOS.reduce((sum, r) => sum + retoTiers[r.id], 0),
+    [retoTiers],
+  );
+
+  const closestReto = useMemo(() => {
+    let best: { id: RetoId; nextTier: Tier; value: number; target: number; pct: number } | null = null;
+    for (const reto of RETOS) {
+      const curTier = retoTiers[reto.id];
+      if (curTier >= 5) continue;
+      const val = retoValues[reto.id];
+      const base = curTier > 0 ? reto.thresholds[curTier - 1] : 0;
+      const target = reto.thresholds[curTier];
+      const pct = Math.min(99.5, Math.max(0, ((val - base) / (target - base)) * 100));
+      if (!best || pct > best.pct) {
+        best = { id: reto.id, nextTier: (curTier + 1) as Tier, value: val, target, pct };
+      }
+    }
+    return best;
+  }, [retoTiers, retoValues]);
+
   const viewOnMap = (spot: Spot) => {
     setMapLayer('visited');
     setFocusedSpotId(spot.id);
