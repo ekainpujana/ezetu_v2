@@ -703,15 +703,6 @@ export function PassportView({ refreshKey }: { refreshKey?: number }) {
           {ratingSpot && (
             <QuickRateModal spot={ratingSpot} onClose={() => setRatingSpot(null)} />
           )}
-          {stampsOpen && (
-            <PassportStampsModal
-              lang={lang}
-              snapshot={conquest}
-              visitedSpots={visitedSpots}
-              onExplore={exploreMap}
-              onClose={() => setStampsOpen(false)}
-            />
-          )}
           {badgesOpen && (
             <PassportBadgesModal
               lang={lang}
