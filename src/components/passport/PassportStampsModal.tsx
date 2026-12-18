@@ -4,6 +4,7 @@ import { X, Stamp, MapPin, Lock } from 'lucide-react';
 import type { LangCode, Spot } from '@/lib/types';
 import type { ConquestRow, ConquestSnapshot } from '@/lib/passport-conquest';
 import type { ContinentId } from '@/lib/world-countries';
+import { useApp } from '@/lib/app-context';
 import { FlagIcon } from '../FlagIcon';
 import { Ikurrina } from '../Ikurrina';
 
