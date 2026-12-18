@@ -21,7 +21,8 @@ const CONTINENT_IDS: ContinentId[] = ['europe', 'americas', 'asia', 'africa', 'o
 
 const COPY: Record<LangCode, {
   title: string;
-  subtitle: (got: number, total: number, pct: string) => string;
+  worldScope: string;
+  scopeProgress: (scope: string, got: number, total: number) => string;
   tabStamped: string;
   tabAll: string;
   tabPending: string;
@@ -35,7 +36,8 @@ const COPY: Record<LangCode, {
 }> = {
   ES: {
     title: 'Libreta de Sellos',
-    subtitle: (g, t, pct) => `${g} de ${t} países sellados (${pct}%)`,
+    worldScope: 'Todo el mundo',
+    scopeProgress: (scope, g, t) => `${scope}: ${g} de ${t} países sellados`,
     tabStamped: 'Sellados',
     tabAll: 'Todos',
     tabPending: 'Por sellar',
@@ -49,7 +51,8 @@ const COPY: Record<LangCode, {
   },
   EUS: {
     title: 'Zigilu Liburuxka',
-    subtitle: (g, t, pct) => `${t} herrialdetatik ${g} zigilatuta (% ${pct})`,
+    worldScope: 'Mundu osoa',
+    scopeProgress: (scope, g, t) => `${scope}: ${t} herrialdetatik ${g} zigilatuta`,
     tabStamped: 'Zigilatuak',
     tabAll: 'Guztiak',
     tabPending: 'Falta direnak',
@@ -63,7 +66,8 @@ const COPY: Record<LangCode, {
   },
   EN: {
     title: 'Passport Stamps',
-    subtitle: (g, t, pct) => `${g} of ${t} countries stamped (${pct}%)`,
+    worldScope: 'Worldwide',
+    scopeProgress: (scope, g, t) => `${scope}: ${g} of ${t} countries stamped`,
     tabStamped: 'Stamped',
     tabAll: 'All',
     tabPending: 'Pending',
@@ -77,7 +81,8 @@ const COPY: Record<LangCode, {
   },
   PT: {
     title: 'Caderneta de Carimbos',
-    subtitle: (g, t, pct) => `${g} de ${t} países carimbados (${pct}%)`,
+    worldScope: 'Todo o mundo',
+    scopeProgress: (scope, g, t) => `${scope}: ${g} de ${t} países carimbados`,
     tabStamped: 'Carimbados',
     tabAll: 'Todos',
     tabPending: 'Por carimbar',
@@ -91,7 +96,8 @@ const COPY: Record<LangCode, {
   },
   FR: {
     title: 'Carnet de Tampons',
-    subtitle: (g, t, pct) => `${g} pays tamponnés sur ${t} (${pct}%)`,
+    worldScope: 'Monde entier',
+    scopeProgress: (scope, g, t) => `${scope} : ${g} pays tamponnés sur ${t}`,
     tabStamped: 'Tamponnés',
     tabAll: 'Tous',
     tabPending: 'À tamponner',
@@ -105,7 +111,8 @@ const COPY: Record<LangCode, {
   },
   DE: {
     title: 'Stempelheft',
-    subtitle: (g, t, pct) => `${g} von ${t} Ländern abgestempelt (${pct}%)`,
+    worldScope: 'Weltweit',
+    scopeProgress: (scope, g, t) => `${scope}: ${g} von ${t} Ländern abgestempelt`,
     tabStamped: 'Gestempelt',
     tabAll: 'Alle',
     tabPending: 'Offen',
@@ -119,7 +126,8 @@ const COPY: Record<LangCode, {
   },
   IT: {
     title: 'Libretto dei Timbri',
-    subtitle: (g, t, pct) => `${g} su ${t} paesi timbrati (${pct}%)`,
+    worldScope: 'Tutto il mondo',
+    scopeProgress: (scope, g, t) => `${scope}: ${g} su ${t} paesi timbrati`,
     tabStamped: 'Timbrati',
     tabAll: 'Tutti',
     tabPending: 'Da timbrare',
@@ -183,9 +191,6 @@ export function PassportStampsModal({ lang, snapshot, visitedSpots, onExplore, o
   const c = COPY[lang] ?? COPY.ES;
   const [tab, setTab] = useState<'stamped' | 'all' | 'pending'>('stamped');
   const [continentFilter, setContinentFilter] = useState<'all' | ContinentId>('all');
-  const worldPct = snapshot.countriesTotal > 0
-    ? ((snapshot.countriesVisited / snapshot.countriesTotal) * 100).toFixed(1)
-    : '0.0';
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -228,6 +233,11 @@ export function PassportStampsModal({ lang, snapshot, visitedSpots, onExplore, o
     [continentCountries],
   );
 
+  const activeTotal = continentCountries.length;
+  const activePct = activeTotal > 0 ? ((continentVisitedCount / activeTotal) * 100).toFixed(1) : '0.0';
+  const activePctLabel = lang === 'EUS' ? `% ${activePct}` : `${activePct}%`;
+  const activeScopeName = continentFilter === 'all' ? c.worldScope : c.continents[continentFilter];
+
   const rows = useMemo<ConquestRow[]>(() => {
     if (tab === 'stamped') return continentCountries.filter((r) => r.visited);
     if (tab === 'pending') return continentCountries.filter((r) => !r.visited);
@@ -255,32 +265,50 @@ export function PassportStampsModal({ lang, snapshot, visitedSpots, onExplore, o
             </span>
             <div className="min-w-0">
               <h2 className="font-display text-lg sm:text-xl font-700 leading-tight truncate">{c.title}</h2>
-              <p className="text-xs text-white/85 truncate">{c.subtitle(snapshot.countriesVisited, snapshot.countriesTotal, worldPct)}</p>
+              <p className="text-xs text-white/85 truncate">{c.scopeProgress(activeScopeName, continentVisitedCount, activeTotal)}</p>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="grid place-items-center w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 transition-colors shrink-0"
-          >
-            <X className="w-4 h-4" />
-          </button>
+
+          <div className="flex items-center gap-2.5 shrink-0">
+            <div className="px-3 py-1 rounded-xl bg-white/15 border border-white/25 backdrop-blur-sm text-center">
+              <span className="font-display text-base sm:text-lg font-800 tracking-tight leading-none">
+                {activePctLabel}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={onClose}
+              className="grid place-items-center w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 transition-colors shrink-0"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
         </div>
 
-        {/* Barra de porcentaje + Pestañas + Filtro por continentes */}
-        <div className="shrink-0 px-5 pt-3 pb-2.5 border-b border-amber-200/60 dark:border-slate2-800 space-y-2 bg-[#f7f1e1] dark:bg-slate2-950/50">
-          <div className="h-1.5 w-full rounded-full bg-amber-200/70 dark:bg-slate2-800 overflow-hidden">
-            <div
-              className="h-full rounded-full bg-gradient-to-r from-[#0f2942] to-[#0284C7] transition-all duration-500"
-              style={{ width: `${Math.min(100, Math.max(2, Number(worldPct)))}%` }}
-            />
+        {/* Tarjeta de progreso dinámico del filtro + Pestañas + Continentes */}
+        <div className="shrink-0 px-5 pt-3 pb-2.5 border-b border-amber-200/60 dark:border-slate2-800 space-y-2.5 bg-[#f7f1e1] dark:bg-slate2-950/50">
+          <div className="p-2.5 rounded-2xl bg-white/80 dark:bg-slate2-900/90 border border-amber-200/70 dark:border-slate2-800">
+            <div className="flex items-center justify-between gap-2 text-xs mb-1.5">
+              <span className="font-700 text-forest-800 dark:text-sand-100 truncate">
+                {activeScopeName} · <span className="font-600 text-forest-700/70 dark:text-sand-300/70">{continentVisitedCount} / {activeTotal}</span>
+              </span>
+              <span className="px-2 py-0.5 rounded-full bg-[#0284C7]/15 text-[#0284C7] dark:text-sky-300 font-800 text-[11px] shrink-0">
+                {activePctLabel}
+              </span>
+            </div>
+            <div className="h-2 w-full rounded-full bg-amber-100 dark:bg-slate2-800 overflow-hidden">
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-[#0f2942] via-[#0284C7] to-emerald-500 transition-all duration-500"
+                style={{ width: `${continentVisitedCount === 0 ? 0 : Math.min(100, Math.max(2, Number(activePct)))}%` }}
+              />
+            </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-1.5">
             {([
               ['stamped', `${c.tabStamped} (${continentVisitedCount})`],
-              ['all', `${c.tabAll} (${continentCountries.length})`],
-              ['pending', `${c.tabPending} (${continentCountries.length - continentVisitedCount})`],
+              ['all', `${c.tabAll} (${activeTotal})`],
+              ['pending', `${c.tabPending} (${activeTotal - continentVisitedCount})`],
             ] as const).map(([id, label]) => (
               <button
                 key={id}
@@ -410,7 +438,6 @@ export function PassportStampsModal({ lang, snapshot, visitedSpots, onExplore, o
                     key={row.id}
                     className={`relative flex flex-col items-center justify-center text-center p-2.5 border-[2.5px] ${ink.border} ${ink.bg} ${ink.text} ${shapeClass} ${rotationFor(row.id)} shadow-sm transition-transform hover:scale-105 select-none`}
                   >
-                    {/* Anillo interior tipo tinta */}
                     <div className={`w-full h-full flex flex-col items-center justify-center px-1.5 py-2 border border-dashed ${ink.border} ${ink.shape === 'circle' ? 'rounded-full' : ink.shape === 'hex' ? 'rounded-2xl' : 'rounded-lg'}`}>
                       <span className="text-[8px] font-800 tracking-[0.22em] uppercase opacity-75">
                         ★ EZETUZ ★
