@@ -17,6 +17,8 @@ import { QuickRateModal } from './QuickRateModal';
 import { IdentityBlock } from './passport/IdentityBlock';
 import { ConquestBlock } from './passport/ConquestBlock';
 import { RetoBadgesBlock } from './passport/RetoBadgesBlock';
+import { PassportInsigniasBlock } from './passport/PassportInsigniasBlock';
+import { CardinalExtremesBlock } from './passport/CardinalExtremesBlock';
 import { RetoMedal } from './passport/RetoMedal';
 import { AnimatedBar } from './passport/AnimatedBar';
 import { PortfolioBlock } from './passport/PortfolioBlock';
