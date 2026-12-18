@@ -190,8 +190,27 @@ function rotationFor(code: string): string {
 
 export function PassportStampsModal({ lang, snapshot, visitedSpots, onExplore, onClose }: PassportStampsModalProps) {
   const c = COPY[lang] ?? COPY.ES;
+  const { navigateToRankings } = useApp();
   const [tab, setTab] = useState<'stamped' | 'all' | 'pending'>('stamped');
   const [continentFilter, setContinentFilter] = useState<'all' | ContinentId>('all');
+
+  const openCountryInRankings = (row: ConquestRow) => {
+    onClose();
+    navigateToRankings({
+      continent: row.continent,
+      country: row.id === 'EH' ? 'EUS' : row.id,
+      province: 'all',
+    });
+  };
+
+  const openEhProvinceInRankings = (prov: string) => {
+    onClose();
+    navigateToRankings({
+      continent: 'europe',
+      country: 'EUS',
+      province: prov,
+    });
+  };
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
