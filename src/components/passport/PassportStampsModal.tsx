@@ -182,6 +182,10 @@ function rotationFor(code: string): string {
 export function PassportStampsModal({ lang, snapshot, visitedSpots, onExplore, onClose }: PassportStampsModalProps) {
   const c = COPY[lang] ?? COPY.ES;
   const [tab, setTab] = useState<'stamped' | 'all' | 'pending'>('stamped');
+  const [continentFilter, setContinentFilter] = useState<'all' | ContinentId>('all');
+  const worldPct = snapshot.countriesTotal > 0
+    ? ((snapshot.countriesVisited / snapshot.countriesTotal) * 100).toFixed(1)
+    : '0.0';
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
