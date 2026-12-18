@@ -17,93 +17,119 @@ interface PassportStampsModalProps {
 
 const EH_TERRITORIES = ['Bizkaia', 'Gipuzkoa', 'Araba', 'Nafarroa', 'Lapurdi', 'Behe Nafarroa', 'Zuberoa'];
 
+const CONTINENT_IDS: ContinentId[] = ['europe', 'americas', 'asia', 'africa', 'oceania', 'antarctica'];
+
 const COPY: Record<LangCode, {
   title: string;
-  subtitle: (got: number, total: number) => string;
+  subtitle: (got: number, total: number, pct: string) => string;
   tabStamped: string;
   tabAll: string;
   tabPending: string;
   placesCount: (n: number) => string;
   emptyStamped: string;
+  emptyFiltered: string;
   exploreBtn: string;
   ehTitle: string;
+  allContinents: string;
+  continents: Record<ContinentId, string>;
 }> = {
   ES: {
     title: 'Libreta de Sellos',
-    subtitle: (g, t) => `${g} de ${t} países sellados en tu pasaporte`,
+    subtitle: (g, t, pct) => `${g} de ${t} países sellados (${pct}%)`,
     tabStamped: 'Sellados',
     tabAll: 'Todos',
     tabPending: 'Por sellar',
     placesCount: (n) => (n === 1 ? '1 rincón' : `${n} rincones`),
     emptyStamped: 'Visita tu primer lugar en el mapa para conseguir tu primer sello oficial.',
+    emptyFiltered: 'No hay países en este filtro todavía.',
     exploreBtn: 'Explorar el mapa',
     ehTitle: 'Territorios de Euskal Herria',
+    allContinents: 'Todos',
+    continents: { europe: 'Europa', americas: 'América', asia: 'Asia', africa: 'África', oceania: 'Oceanía', antarctica: 'Antártida' },
   },
   EUS: {
     title: 'Zigilu Liburuxka',
-    subtitle: (g, t) => `${t} herrialdetatik ${g} zigilatuta zure pasaportean`,
+    subtitle: (g, t, pct) => `${t} herrialdetatik ${g} zigilatuta (% ${pct})`,
     tabStamped: 'Zigilatuak',
     tabAll: 'Guztiak',
     tabPending: 'Falta direnak',
     placesCount: (n) => `${n} leku`,
     emptyStamped: 'Markatu zure lehen lekua mapan pasaporteko lehen zigilua lortzeko.',
+    emptyFiltered: 'Ez dago herrialderik iragazki honetan oraindik.',
     exploreBtn: 'Mapa esploratu',
     ehTitle: 'Euskal Herriko lurraldeak',
+    allContinents: 'Guztiak',
+    continents: { europe: 'Europa', americas: 'Amerika', asia: 'Asia', africa: 'Afrika', oceania: 'Ozeania', antarctica: 'Antartika' },
   },
   EN: {
     title: 'Passport Stamps',
-    subtitle: (g, t) => `${g} of ${t} countries stamped in your passport`,
+    subtitle: (g, t, pct) => `${g} of ${t} countries stamped (${pct}%)`,
     tabStamped: 'Stamped',
     tabAll: 'All',
     tabPending: 'Pending',
     placesCount: (n) => (n === 1 ? '1 spot' : `${n} spots`),
     emptyStamped: 'Visit your first spot on the map to earn your first passport stamp.',
+    emptyFiltered: 'No countries match this filter yet.',
     exploreBtn: 'Explore the map',
     ehTitle: 'Territories of Euskal Herria',
+    allContinents: 'All',
+    continents: { europe: 'Europe', americas: 'Americas', asia: 'Asia', africa: 'Africa', oceania: 'Oceania', antarctica: 'Antarctica' },
   },
   PT: {
     title: 'Caderneta de Carimbos',
-    subtitle: (g, t) => `${g} de ${t} países carimbados no teu passaporte`,
+    subtitle: (g, t, pct) => `${g} de ${t} países carimbados (${pct}%)`,
     tabStamped: 'Carimbados',
     tabAll: 'Todos',
     tabPending: 'Por carimbar',
     placesCount: (n) => (n === 1 ? '1 recanto' : `${n} recantos`),
     emptyStamped: 'Visita o teu primeiro local no mapa para ganhar o primeiro carimbo.',
+    emptyFiltered: 'Ainda não há países neste filtro.',
     exploreBtn: 'Explorar o mapa',
     ehTitle: 'Territórios de Euskal Herria',
+    allContinents: 'Todos',
+    continents: { europe: 'Europa', americas: 'América', asia: 'Ásia', africa: 'África', oceania: 'Oceânia', antarctica: 'Antártida' },
   },
   FR: {
     title: 'Carnet de Tampons',
-    subtitle: (g, t) => `${g} pays tamponnés sur ${t} dans ton passeport`,
+    subtitle: (g, t, pct) => `${g} pays tamponnés sur ${t} (${pct}%)`,
     tabStamped: 'Tamponnés',
     tabAll: 'Tous',
     tabPending: 'À tamponner',
     placesCount: (n) => (n === 1 ? '1 lieu' : `${n} lieux`),
     emptyStamped: 'Visite ton premier lieu sur la carte pour obtenir ton premier tampon.',
+    emptyFiltered: 'Aucun pays dans ce filtre pour le moment.',
     exploreBtn: 'Explorer la carte',
     ehTitle: 'Territoires d’Euskal Herria',
+    allContinents: 'Tous',
+    continents: { europe: 'Europe', americas: 'Amériques', asia: 'Asie', africa: 'Afrique', oceania: 'Océanie', antarctica: 'Antarctique' },
   },
   DE: {
     title: 'Stempelheft',
-    subtitle: (g, t) => `${g} von ${t} Ländern in deinem Reisepass abgestempelt`,
+    subtitle: (g, t, pct) => `${g} von ${t} Ländern abgestempelt (${pct}%)`,
     tabStamped: 'Gestempelt',
     tabAll: 'Alle',
     tabPending: 'Offen',
     placesCount: (n) => (n === 1 ? '1 Ort' : `${n} Orte`),
     emptyStamped: 'Besuche deinen ersten Ort auf der Karte, um den ersten Stempel zu erhalten.',
+    emptyFiltered: 'Noch keine Länder in diesem Filter.',
     exploreBtn: 'Karte entdecken',
     ehTitle: 'Gebiete von Euskal Herria',
+    allContinents: 'Alle',
+    continents: { europe: 'Europa', americas: 'Amerika', asia: 'Asien', africa: 'Afrika', oceania: 'Ozeanien', antarctica: 'Antarktis' },
   },
   IT: {
     title: 'Libretto dei Timbri',
-    subtitle: (g, t) => `${g} su ${t} paesi timbrati nel tuo passaporto`,
+    subtitle: (g, t, pct) => `${g} su ${t} paesi timbrati (${pct}%)`,
     tabStamped: 'Timbrati',
     tabAll: 'Tutti',
     tabPending: 'Da timbrare',
     placesCount: (n) => (n === 1 ? '1 luogo' : `${n} luoghi`),
     emptyStamped: 'Visita il tuo primo luogo sulla mappa per ottenere il primo timbro.',
+    emptyFiltered: 'Nessun paese in questo filtro al momento.',
     exploreBtn: 'Esplora la mappa',
     ehTitle: 'Territori di Euskal Herria',
+    allContinents: 'Tutti',
+    continents: { europe: 'Europa', americas: 'Americhe', asia: 'Asia', africa: 'Africa', oceania: 'Oceania', antarctica: 'Antartide' },
   },
 };
 
