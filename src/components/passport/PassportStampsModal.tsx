@@ -437,14 +437,16 @@ export function PassportStampsModal({ lang, snapshot, visitedSpots, onExplore, o
 
                 if (!row.visited) {
                   return (
-                    <div
+                    <button
                       key={row.id}
-                      className="flex flex-col items-center justify-center text-center p-3 rounded-2xl border-2 border-dashed border-amber-300/70 dark:border-slate2-700 bg-white/40 dark:bg-slate2-850/40 min-h-[126px] opacity-70"
+                      type="button"
+                      onClick={() => openCountryInRankings(row)}
+                      className="flex flex-col items-center justify-center text-center p-3 rounded-2xl border-2 border-dashed border-amber-300/70 dark:border-slate2-700 bg-white/40 dark:bg-slate2-850/40 min-h-[126px] opacity-75 hover:opacity-100 hover:border-amber-400 transition-all cursor-pointer"
                     >
                       <Lock className="w-4 h-4 text-slate-400 mb-1" />
                       <span className="font-mono text-base font-700 text-slate-400">{row.id}</span>
                       <span className="text-xs font-600 text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">{row.name}</span>
-                    </div>
+                    </button>
                   );
                 }
 
@@ -456,9 +458,11 @@ export function PassportStampsModal({ lang, snapshot, visitedSpots, onExplore, o
                       : 'rounded-xl min-h-[126px]';
 
                 return (
-                  <div
+                  <button
                     key={row.id}
-                    className={`relative flex flex-col items-center justify-center text-center p-2.5 border-[2.5px] ${ink.border} ${ink.bg} ${ink.text} ${shapeClass} ${rotationFor(row.id)} shadow-sm transition-transform hover:scale-105 select-none`}
+                    type="button"
+                    onClick={() => openCountryInRankings(row)}
+                    className={`relative flex flex-col items-center justify-center text-center p-2.5 border-[2.5px] ${ink.border} ${ink.bg} ${ink.text} ${shapeClass} ${rotationFor(row.id)} shadow-sm transition-transform hover:scale-105 active:scale-95 select-none cursor-pointer`}
                   >
                     <div className={`w-full h-full flex flex-col items-center justify-center px-1.5 py-2 border border-dashed ${ink.border} ${ink.shape === 'circle' ? 'rounded-full' : ink.shape === 'hex' ? 'rounded-2xl' : 'rounded-lg'}`}>
                       <span className="text-[8px] font-800 tracking-[0.22em] uppercase opacity-75">
@@ -477,7 +481,7 @@ export function PassportStampsModal({ lang, snapshot, visitedSpots, onExplore, o
                         </span>
                       )}
                     </div>
-                  </div>
+                  </button>
                 );
               })}
             </div>
