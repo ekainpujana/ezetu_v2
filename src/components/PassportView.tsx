@@ -476,6 +476,41 @@ export function PassportView({ refreshKey }: { refreshKey?: number }) {
             </button>
           )}
 
+          {/* Botones de colecciones en ventana emergente */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-5">
+            <button
+              type="button"
+              onClick={() => setStampsOpen(true)}
+              className="flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-[#fbf7ec] dark:bg-slate2-850 border border-amber-300/80 dark:border-amber-700/50 text-forest-900 dark:text-sand-100 shadow-soft hover:shadow-lift transition-all cursor-pointer"
+            >
+              <span className="flex items-center gap-2.5 min-w-0">
+                <span className="grid place-items-center w-9 h-9 rounded-xl bg-[#0f2942] text-white shrink-0">
+                  <Stamp className="w-4 h-4" />
+                </span>
+                <span className="font-700 text-xs sm:text-sm truncate">{ACTIVITY_I18N.stampsBtn[actLang]}</span>
+              </span>
+              <span className="px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-800 dark:text-amber-300 text-xs font-700 shrink-0">
+                {conquest.countriesVisited} / {conquest.countriesTotal}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setBadgesOpen(true)}
+              className="flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-white dark:bg-slate2-850 border border-forest-200 dark:border-slate2-700 text-forest-900 dark:text-sand-100 shadow-soft hover:shadow-lift transition-all cursor-pointer"
+            >
+              <span className="flex items-center gap-2.5 min-w-0">
+                <span className="grid place-items-center w-9 h-9 rounded-xl bg-[#0284C7] text-white shrink-0">
+                  <Award className="w-4 h-4" />
+                </span>
+                <span className="font-700 text-xs sm:text-sm truncate">{ACTIVITY_I18N.badgesBtn[actLang]}</span>
+              </span>
+              <span className="px-2 py-0.5 rounded-full bg-sky-500/15 text-[#0284C7] dark:text-sky-300 text-xs font-700 shrink-0">
+                12
+              </span>
+            </button>
+          </div>
+
           {/* Barra de 4 pestañas para evitar el scroll infinito */}
           <div className="flex gap-1.5 p-1.5 mb-5 rounded-2xl bg-forest-50 dark:bg-slate2-900 border border-forest-100 dark:border-slate2-800 overflow-x-auto no-scrollbar">
             {([
