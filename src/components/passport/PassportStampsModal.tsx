@@ -397,16 +397,18 @@ export function PassportStampsModal({ lang, snapshot, visitedSpots, onExplore, o
                 {EH_TERRITORIES.map((prov) => {
                   const ok = visitedEHSet.has(prov.toLowerCase());
                   return (
-                    <span
+                    <button
                       key={prov}
-                      className={`px-2 py-0.5 rounded-full text-[11px] font-600 border ${
+                      type="button"
+                      onClick={() => openEhProvinceInRankings(prov)}
+                      className={`px-2 py-0.5 rounded-full text-[11px] font-600 border transition-transform hover:scale-105 cursor-pointer ${
                         ok
                           ? 'bg-emerald-500/15 border-emerald-400/60 text-emerald-800 dark:text-emerald-300'
-                          : 'bg-slate-100 dark:bg-slate2-800 border-slate-200 dark:border-slate2-700 text-slate-400 dark:text-slate-500'
+                          : 'bg-slate-100 dark:bg-slate2-800 border-slate-200 dark:border-slate2-700 text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-300'
                       }`}
                     >
                       {ok ? '✓ ' : ''}{prov}
-                    </span>
+                    </button>
                   );
                 })}
               </div>
