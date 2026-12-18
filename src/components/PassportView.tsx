@@ -10,6 +10,7 @@ import { RETOS, mergeEarnedTiers, type RetoId, type Tier } from '@/lib/passport-
 import { buildConquest } from '@/lib/passport-conquest';
 import { createPassportT, toPassportLang, type PassportKey } from '@/lib/passport-strings';
 import { loadPioneerSpotIds } from '@/lib/pioneer-spots';
+import { useFollowedUsers } from '@/lib/followed-users';
 import type { Photo, PhotoAward, Spot, Tip } from '@/lib/types';
 import { PassportMapPanel } from './PassportMapPanel';
 import { QuickRateModal } from './QuickRateModal';
