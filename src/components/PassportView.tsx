@@ -23,7 +23,6 @@ import { RetoMedal } from './passport/RetoMedal';
 import { AnimatedBar } from './passport/AnimatedBar';
 import { PortfolioBlock } from './passport/PortfolioBlock';
 import { VisitedRankingBlock, type RankedSpotItem } from './passport/VisitedRankingBlock';
-import { PassportStampsModal } from './passport/PassportStampsModal';
 import { PassportBadgesModal } from './passport/PassportBadgesModal';
 
 type OwnedPhoto = Photo & { spot?: Spot };
