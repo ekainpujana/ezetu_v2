@@ -216,11 +216,23 @@ export function PassportStampsModal({ lang, snapshot, visitedSpots, onExplore, o
     return set;
   }, [visitedSpots]);
 
+  const continentCountries = useMemo(
+    () => (continentFilter === 'all'
+      ? snapshot.countries
+      : snapshot.countries.filter((r) => r.continent === continentFilter)),
+    [snapshot.countries, continentFilter],
+  );
+
+  const continentVisitedCount = useMemo(
+    () => continentCountries.filter((r) => r.visited).length,
+    [continentCountries],
+  );
+
   const rows = useMemo<ConquestRow[]>(() => {
-    if (tab === 'stamped') return snapshot.countries.filter((r) => r.visited);
-    if (tab === 'pending') return snapshot.countries.filter((r) => !r.visited);
-    return [...snapshot.countries].sort((a, b) => Number(b.visited) - Number(a.visited));
-  }, [snapshot.countries, tab]);
+    if (tab === 'stamped') return continentCountries.filter((r) => r.visited);
+    if (tab === 'pending') return continentCountries.filter((r) => !r.visited);
+    return [...continentCountries].sort((a, b) => Number(b.visited) - Number(a.visited));
+  }, [continentCountries, tab]);
 
   const ehRow = snapshot.countries.find((r) => r.id === 'EH');
 
