@@ -89,6 +89,24 @@ const ACTIVITY_I18N = {
     de: 'Meine Lichter auf großer Karte sehen',
     it: 'Vedi le mie luci sulla mappa grande',
   },
+  stampsBtn: {
+    es: 'Libreta de Sellos',
+    eu: 'Zigilu Liburuxka',
+    en: 'Passport Stamps',
+    pt: 'Carimbos',
+    fr: 'Carnet de Tampons',
+    de: 'Stempelheft',
+    it: 'Libretto Timbri',
+  },
+  badgesBtn: {
+    es: 'Insignias de Conquista',
+    eu: 'Konkista Intsigniak',
+    en: 'Conquest Badges',
+    pt: 'Insígnias',
+    fr: 'Badges de Conquête',
+    de: 'Abzeichen',
+    it: 'Distintivi',
+  },
 } as const;
 
 type MainPassportTab = 'map' | 'retos' | 'activity' | 'places';
