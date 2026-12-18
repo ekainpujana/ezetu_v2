@@ -255,7 +255,7 @@ export function PassportStampsModal({ lang, snapshot, visitedSpots, onExplore, o
             </span>
             <div className="min-w-0">
               <h2 className="font-display text-lg sm:text-xl font-700 leading-tight truncate">{c.title}</h2>
-              <p className="text-xs text-white/80 truncate">{c.subtitle(snapshot.countriesVisited, snapshot.countriesTotal)}</p>
+              <p className="text-xs text-white/85 truncate">{c.subtitle(snapshot.countriesVisited, snapshot.countriesTotal, worldPct)}</p>
             </div>
           </div>
           <button
@@ -267,31 +267,74 @@ export function PassportStampsModal({ lang, snapshot, visitedSpots, onExplore, o
           </button>
         </div>
 
-        {/* Pestañas */}
-        <div className="shrink-0 px-5 pt-3 pb-2 border-b border-amber-200/60 dark:border-slate2-800 flex items-center gap-1.5 bg-[#f7f1e1] dark:bg-slate2-950/50">
-          {([
-            ['stamped', `${c.tabStamped} (${snapshot.countriesVisited})`],
-            ['all', `${c.tabAll} (${snapshot.countriesTotal})`],
-            ['pending', `${c.tabPending} (${snapshot.countriesTotal - snapshot.countriesVisited})`],
-          ] as const).map(([id, label]) => (
+        {/* Barra de porcentaje + Pestañas + Filtro por continentes */}
+        <div className="shrink-0 px-5 pt-3 pb-2.5 border-b border-amber-200/60 dark:border-slate2-800 space-y-2 bg-[#f7f1e1] dark:bg-slate2-950/50">
+          <div className="h-1.5 w-full rounded-full bg-amber-200/70 dark:bg-slate2-800 overflow-hidden">
+            <div
+              className="h-full rounded-full bg-gradient-to-r from-[#0f2942] to-[#0284C7] transition-all duration-500"
+              style={{ width: `${Math.min(100, Math.max(2, Number(worldPct)))}%` }}
+            />
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1.5">
+            {([
+              ['stamped', `${c.tabStamped} (${continentVisitedCount})`],
+              ['all', `${c.tabAll} (${continentCountries.length})`],
+              ['pending', `${c.tabPending} (${continentCountries.length - continentVisitedCount})`],
+            ] as const).map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setTab(id)}
+                className={`px-3 py-1.5 rounded-full text-xs font-700 transition-colors cursor-pointer ${
+                  tab === id
+                    ? 'bg-[#0f2942] dark:bg-[#0284C7] text-white shadow-sm'
+                    : 'text-forest-800/70 dark:text-sand-300/70 hover:bg-amber-200/40 dark:hover:bg-slate2-800'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
             <button
-              key={id}
               type="button"
-              onClick={() => setTab(id)}
-              className={`px-3 py-1.5 rounded-full text-xs font-700 transition-colors cursor-pointer ${
-                tab === id
-                  ? 'bg-[#0f2942] dark:bg-[#0284C7] text-white shadow-sm'
-                  : 'text-forest-800/70 dark:text-sand-300/70 hover:bg-amber-200/40 dark:hover:bg-slate2-800'
+              onClick={() => setContinentFilter('all')}
+              className={`px-2.5 py-1 rounded-full text-[11px] font-600 whitespace-nowrap transition-colors cursor-pointer border ${
+                continentFilter === 'all'
+                  ? 'bg-amber-500/20 border-amber-500/60 text-amber-900 dark:text-amber-200'
+                  : 'bg-white/60 dark:bg-slate2-900 border-amber-200/70 dark:border-slate2-700 text-forest-800/70 dark:text-sand-300/70 hover:bg-white'
               }`}
             >
-              {label}
+              {c.allContinents}
             </button>
-          ))}
+            {CONTINENT_IDS.map((cid) => {
+              const totalInCont = snapshot.countries.filter((r) => r.continent === cid).length;
+              if (totalInCont === 0) return null;
+              const gotInCont = snapshot.countries.filter((r) => r.continent === cid && r.visited).length;
+              const active = continentFilter === cid;
+              return (
+                <button
+                  key={cid}
+                  type="button"
+                  onClick={() => setContinentFilter(cid)}
+                  className={`px-2.5 py-1 rounded-full text-[11px] font-600 whitespace-nowrap transition-colors cursor-pointer border ${
+                    active
+                      ? 'bg-amber-500/20 border-amber-500/60 text-amber-900 dark:text-amber-200'
+                      : 'bg-white/60 dark:bg-slate2-900 border-amber-200/70 dark:border-slate2-700 text-forest-800/70 dark:text-sand-300/70 hover:bg-white'
+                  }`}
+                >
+                  {c.continents[cid]} ({gotInCont}/{totalInCont})
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         {/* Hojas con sellos */}
         <div className="flex-1 overflow-y-auto p-5 space-y-5">
-          {ehRow && ehRow.visited && tab !== 'pending' && (
+          {ehRow && ehRow.visited && tab !== 'pending' && (continentFilter === 'all' || continentFilter === 'europe') && (
             <div className="p-3.5 rounded-2xl bg-white/85 dark:bg-slate2-850 border border-emerald-300/80 dark:border-emerald-800/50">
               <div className="flex items-center justify-between gap-2 mb-2">
                 <div className="flex items-center gap-2 text-xs font-700 text-forest-800 dark:text-sand-100">
