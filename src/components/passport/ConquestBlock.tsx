@@ -22,13 +22,14 @@ interface ConquestBlockProps {
   t: PassportT;
   lang: PassportLang;
   snapshot: ConquestSnapshot;
+  visitedSpots: Spot[];
   totalLikes: number;
   onExplore: () => void;
 }
 
 type OpenList = 'continents' | 'capitals' | 'countries' | null;
 
-export function ConquestBlock({ t, lang, snapshot, totalLikes, onExplore }: ConquestBlockProps) {
+export function ConquestBlock({ t, lang, snapshot, visitedSpots, totalLikes, onExplore }: ConquestBlockProps) {
   const [open, setOpen] = useState<OpenList>(null);
 
   const continentsVisited = snapshot.continents.filter((c) => c.visited).length;
