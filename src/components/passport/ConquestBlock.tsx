@@ -129,10 +129,10 @@ export function ConquestBlock({ t, lang, snapshot, visitedSpots, totalLikes, onE
         />
       )}
       {open === 'countries' && (
-        <WorldChecklistModal
-          title={`${t('countriesModalTitle', { total: countriesTotal })} · ${lang === 'eu' ? `% ${worldPct}` : `${worldPct}%`}`}
-          rows={snapshot.countries}
-          t={t}
+        <PassportStampsModal
+          lang={TO_APP_LANG[lang]}
+          snapshot={snapshot}
+          visitedSpots={visitedSpots}
           onExplore={() => { setOpen(null); onExplore(); }}
           onClose={() => setOpen(null)}
         />
