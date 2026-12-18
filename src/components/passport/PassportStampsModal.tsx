@@ -1,0 +1,356 @@
+import { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { X, Stamp, MapPin, Lock } from 'lucide-react';
+import type { LangCode, Spot } from '@/lib/types';
+import type { ConquestRow, ConquestSnapshot } from '@/lib/passport-conquest';
+import type { ContinentId } from '@/lib/world-countries';
+import { FlagIcon } from '../FlagIcon';
+import { Ikurrina } from '../Ikurrina';
+
+interface PassportStampsModalProps {
+  lang: LangCode;
+  snapshot: ConquestSnapshot;
+  visitedSpots: Spot[];
+  onExplore: () => void;
+  onClose: () => void;
+}
+
+const EH_TERRITORIES = ['Bizkaia', 'Gipuzkoa', 'Araba', 'Nafarroa', 'Lapurdi', 'Behe Nafarroa', 'Zuberoa'];
+
+const COPY: Record<LangCode, {
+  title: string;
+  subtitle: (got: number, total: number) => string;
+  tabStamped: string;
+  tabAll: string;
+  tabPending: string;
+  placesCount: (n: number) => string;
+  emptyStamped: string;
+  exploreBtn: string;
+  ehTitle: string;
+}> = {
+  ES: {
+    title: 'Libreta de Sellos',
+    subtitle: (g, t) => `${g} de ${t} países sellados en tu pasaporte`,
+    tabStamped: 'Sellados',
+    tabAll: 'Todos',
+    tabPending: 'Por sellar',
+    placesCount: (n) => (n === 1 ? '1 rincón' : `${n} rincones`),
+    emptyStamped: 'Visita tu primer lugar en el mapa para conseguir tu primer sello oficial.',
+    exploreBtn: 'Explorar el mapa',
+    ehTitle: 'Territorios de Euskal Herria',
+  },
+  EUS: {
+    title: 'Zigilu Liburuxka',
+    subtitle: (g, t) => `${t} herrialdetatik ${g} zigilatuta zure pasaportean`,
+    tabStamped: 'Zigilatuak',
+    tabAll: 'Guztiak',
+    tabPending: 'Falta direnak',
+    placesCount: (n) => `${n} leku`,
+    emptyStamped: 'Markatu zure lehen lekua mapan pasaporteko lehen zigilua lortzeko.',
+    exploreBtn: 'Mapa esploratu',
+    ehTitle: 'Euskal Herriko lurraldeak',
+  },
+  EN: {
+    title: 'Passport Stamps',
+    subtitle: (g, t) => `${g} of ${t} countries stamped in your passport`,
+    tabStamped: 'Stamped',
+    tabAll: 'All',
+    tabPending: 'Pending',
+    placesCount: (n) => (n === 1 ? '1 spot' : `${n} spots`),
+    emptyStamped: 'Visit your first spot on the map to earn your first passport stamp.',
+    exploreBtn: 'Explore the map',
+    ehTitle: 'Territories of Euskal Herria',
+  },
+  PT: {
+    title: 'Caderneta de Carimbos',
+    subtitle: (g, t) => `${g} de ${t} países carimbados no teu passaporte`,
+    tabStamped: 'Carimbados',
+    tabAll: 'Todos',
+    tabPending: 'Por carimbar',
+    placesCount: (n) => (n === 1 ? '1 recanto' : `${n} recantos`),
+    emptyStamped: 'Visita o teu primeiro local no mapa para ganhar o primeiro carimbo.',
+    exploreBtn: 'Explorar o mapa',
+    ehTitle: 'Territórios de Euskal Herria',
+  },
+  FR: {
+    title: 'Carnet de Tampons',
+    subtitle: (g, t) => `${g} pays tamponnés sur ${t} dans ton passeport`,
+    tabStamped: 'Tamponnés',
+    tabAll: 'Tous',
+    tabPending: 'À tamponner',
+    placesCount: (n) => (n === 1 ? '1 lieu' : `${n} lieux`),
+    emptyStamped: 'Visite ton premier lieu sur la carte pour obtenir ton premier tampon.',
+    exploreBtn: 'Explorer la carte',
+    ehTitle: 'Territoires d’Euskal Herria',
+  },
+  DE: {
+    title: 'Stempelheft',
+    subtitle: (g, t) => `${g} von ${t} Ländern in deinem Reisepass abgestempelt`,
+    tabStamped: 'Gestempelt',
+    tabAll: 'Alle',
+    tabPending: 'Offen',
+    placesCount: (n) => (n === 1 ? '1 Ort' : `${n} Orte`),
+    emptyStamped: 'Besuche deinen ersten Ort auf der Karte, um den ersten Stempel zu erhalten.',
+    exploreBtn: 'Karte entdecken',
+    ehTitle: 'Gebiete von Euskal Herria',
+  },
+  IT: {
+    title: 'Libretto dei Timbri',
+    subtitle: (g, t) => `${g} su ${t} paesi timbrati nel tuo passaporto`,
+    tabStamped: 'Timbrati',
+    tabAll: 'Tutti',
+    tabPending: 'Da timbrare',
+    placesCount: (n) => (n === 1 ? '1 luogo' : `${n} luoghi`),
+    emptyStamped: 'Visita il tuo primo luogo sulla mappa per ottenere il primo timbro.',
+    exploreBtn: 'Esplora la mappa',
+    ehTitle: 'Territori di Euskal Herria',
+  },
+};
+
+const INK_PALETTE: Record<ContinentId, { border: string; text: string; bg: string; shape: 'rect' | 'circle' | 'hex' }> = {
+  europe: {
+    border: 'border-[#1d4ed8]/80 dark:border-sky-400/80',
+    text: 'text-[#1e40af] dark:text-sky-300',
+    bg: 'bg-sky-50/60 dark:bg-sky-950/25',
+    shape: 'rect',
+  },
+  americas: {
+    border: 'border-[#b91c1c]/75 dark:border-rose-400/75',
+    text: 'text-[#991b1b] dark:text-rose-300',
+    bg: 'bg-rose-50/50 dark:bg-rose-950/25',
+    shape: 'circle',
+  },
+  oceania: {
+    border: 'border-[#0f766e]/80 dark:border-teal-400/80',
+    text: 'text-[#115e59] dark:text-teal-300',
+    bg: 'bg-teal-50/50 dark:bg-teal-950/25',
+    shape: 'circle',
+  },
+  asia: {
+    border: 'border-[#b45309]/80 dark:border-amber-400/80',
+    text: 'text-[#92400e] dark:text-amber-300',
+    bg: 'bg-amber-50/50 dark:bg-amber-950/25',
+    shape: 'hex',
+  },
+  africa: {
+    border: 'border-[#047857]/80 dark:border-emerald-400/80',
+    text: 'text-[#065f46] dark:text-emerald-300',
+    bg: 'bg-emerald-50/50 dark:bg-emerald-950/25',
+    shape: 'hex',
+  },
+  antarctica: {
+    border: 'border-[#4338ca]/80 dark:border-indigo-400/80',
+    text: 'text-[#3730a3] dark:text-indigo-300',
+    bg: 'bg-indigo-50/50 dark:bg-indigo-950/25',
+    shape: 'circle',
+  },
+};
+
+const ROTATIONS = ['-rotate-3', 'rotate-2', '-rotate-2', 'rotate-3', '-rotate-1', 'rotate-1'];
+
+function rotationFor(code: string): string {
+  const sum = [...code].reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
+  return ROTATIONS[sum % ROTATIONS.length];
+}
+
+export function PassportStampsModal({ lang, snapshot, visitedSpots, onExplore, onClose }: PassportStampsModalProps) {
+  const c = COPY[lang] ?? COPY.ES;
+  const [tab, setTab] = useState<'stamped' | 'all' | 'pending'>('stamped');
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
+
+  const spotCountByCode = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const s of visitedSpots) {
+      if (s.euskal_herria) {
+        map.set('EH', (map.get('EH') ?? 0) + 1);
+      }
+      if (s.country_code) {
+        map.set(s.country_code, (map.get(s.country_code) ?? 0) + 1);
+      }
+    }
+    return map;
+  }, [visitedSpots]);
+
+  const visitedEHSet = useMemo(() => {
+    const set = new Set<string>();
+    for (const s of visitedSpots) {
+      if (s.euskal_herria) set.add(s.euskal_herria.toLowerCase());
+    }
+    return set;
+  }, [visitedSpots]);
+
+  const rows = useMemo<ConquestRow[]>(() => {
+    if (tab === 'stamped') return snapshot.countries.filter((r) => r.visited);
+    if (tab === 'pending') return snapshot.countries.filter((r) => !r.visited);
+    return [...snapshot.countries].sort((a, b) => Number(b.visited) - Number(a.visited));
+  }, [snapshot.countries, tab]);
+
+  const ehRow = snapshot.countries.find((r) => r.id === 'EH');
+
+  if (typeof document === 'undefined') return null;
+
+  return createPortal(
+    <div className="fixed inset-0 z-[99999] grid place-items-center p-3 sm:p-4 animate-fadeIn">
+      <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={onClose} />
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={c.title}
+        className="relative w-full max-w-2xl max-h-[88vh] flex flex-col rounded-3xl bg-[#fbf7ec] dark:bg-slate2-900 border-2 border-amber-200/80 dark:border-slate2-700 shadow-2xl overflow-hidden animate-popIn"
+      >
+        {/* Cabecera estilo libreta de pasaporte */}
+        <div className="shrink-0 bg-gradient-to-r from-[#0f2942] via-[#133b5c] to-[#0284C7] text-white px-5 py-4 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <span className="grid place-items-center w-10 h-10 rounded-xl bg-white/15 border border-white/25 shrink-0">
+              <Stamp className="w-5 h-5" />
+            </span>
+            <div className="min-w-0">
+              <h2 className="font-display text-lg sm:text-xl font-700 leading-tight truncate">{c.title}</h2>
+              <p className="text-xs text-white/80 truncate">{c.subtitle(snapshot.countriesVisited, snapshot.countriesTotal)}</p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="grid place-items-center w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 transition-colors shrink-0"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+
+        {/* Pestañas */}
+        <div className="shrink-0 px-5 pt-3 pb-2 border-b border-amber-200/60 dark:border-slate2-800 flex items-center gap-1.5 bg-[#f7f1e1] dark:bg-slate2-950/50">
+          {([
+            ['stamped', `${c.tabStamped} (${snapshot.countriesVisited})`],
+            ['all', `${c.tabAll} (${snapshot.countriesTotal})`],
+            ['pending', `${c.tabPending} (${snapshot.countriesTotal - snapshot.countriesVisited})`],
+          ] as const).map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => setTab(id)}
+              className={`px-3 py-1.5 rounded-full text-xs font-700 transition-colors cursor-pointer ${
+                tab === id
+                  ? 'bg-[#0f2942] dark:bg-[#0284C7] text-white shadow-sm'
+                  : 'text-forest-800/70 dark:text-sand-300/70 hover:bg-amber-200/40 dark:hover:bg-slate2-800'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+
+        {/* Hojas con sellos */}
+        <div className="flex-1 overflow-y-auto p-5 space-y-5">
+          {ehRow && ehRow.visited && tab !== 'pending' && (
+            <div className="p-3.5 rounded-2xl bg-white/85 dark:bg-slate2-850 border border-emerald-300/80 dark:border-emerald-800/50">
+              <div className="flex items-center justify-between gap-2 mb-2">
+                <div className="flex items-center gap-2 text-xs font-700 text-forest-800 dark:text-sand-100">
+                  <Ikurrina className="w-5 h-3.5" />
+                  <span>{c.ehTitle}</span>
+                </div>
+                <span className="text-[11px] font-700 text-emerald-700 dark:text-emerald-300">
+                  {visitedEHSet.size} / 7
+                </span>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {EH_TERRITORIES.map((prov) => {
+                  const ok = visitedEHSet.has(prov.toLowerCase());
+                  return (
+                    <span
+                      key={prov}
+                      className={`px-2 py-0.5 rounded-full text-[11px] font-600 border ${
+                        ok
+                          ? 'bg-emerald-500/15 border-emerald-400/60 text-emerald-800 dark:text-emerald-300'
+                          : 'bg-slate-100 dark:bg-slate2-800 border-slate-200 dark:border-slate2-700 text-slate-400 dark:text-slate-500'
+                      }`}
+                    >
+                      {ok ? '✓ ' : ''}{prov}
+                    </span>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {rows.length === 0 ? (
+            <div className="py-12 text-center space-y-4">
+              <p className="text-sm text-forest-800/70 dark:text-sand-300/70 max-w-xs mx-auto leading-relaxed">
+                {c.emptyStamped}
+              </p>
+              <button
+                type="button"
+                onClick={() => { onClose(); onExplore(); }}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-[#0284C7] text-white text-sm font-700 shadow-soft hover:bg-sky-700 transition-colors"
+              >
+                <MapPin className="w-4 h-4" />
+                <span>{c.exploreBtn}</span>
+              </button>
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 sm:gap-5">
+              {rows.map((row) => {
+                const count = spotCountByCode.get(row.id) ?? 0;
+                const ink = INK_PALETTE[row.continent];
+
+                if (!row.visited) {
+                  return (
+                    <div
+                      key={row.id}
+                      className="flex flex-col items-center justify-center text-center p-3 rounded-2xl border-2 border-dashed border-amber-300/70 dark:border-slate2-700 bg-white/40 dark:bg-slate2-850/40 min-h-[126px] opacity-70"
+                    >
+                      <Lock className="w-4 h-4 text-slate-400 mb-1" />
+                      <span className="font-mono text-base font-700 text-slate-400">{row.id}</span>
+                      <span className="text-xs font-600 text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">{row.name}</span>
+                    </div>
+                  );
+                }
+
+                const shapeClass =
+                  ink.shape === 'circle'
+                    ? 'rounded-full aspect-square max-w-[144px] mx-auto w-full'
+                    : ink.shape === 'hex'
+                      ? 'rounded-3xl min-h-[126px]'
+                      : 'rounded-xl min-h-[126px]';
+
+                return (
+                  <div
+                    key={row.id}
+                    className={`relative flex flex-col items-center justify-center text-center p-2.5 border-[2.5px] ${ink.border} ${ink.bg} ${ink.text} ${shapeClass} ${rotationFor(row.id)} shadow-sm transition-transform hover:scale-105 select-none`}
+                  >
+                    {/* Anillo interior tipo tinta */}
+                    <div className={`w-full h-full flex flex-col items-center justify-center px-1.5 py-2 border border-dashed ${ink.border} ${ink.shape === 'circle' ? 'rounded-full' : ink.shape === 'hex' ? 'rounded-2xl' : 'rounded-lg'}`}>
+                      <span className="text-[8px] font-800 tracking-[0.22em] uppercase opacity-75">
+                        ★ EZETUZ ★
+                      </span>
+                      <div className="flex items-center gap-1.5 mt-1">
+                        <FlagIcon code={row.id} isEH={row.ikurrina} className="w-5 h-3.5 shadow-sm" />
+                        <span className="font-mono text-xl font-800 tracking-wider leading-none">{row.id}</span>
+                      </div>
+                      <span className="text-[11px] font-700 leading-tight mt-1.5 line-clamp-2">
+                        {row.name}
+                      </span>
+                      {count > 0 && (
+                        <span className="mt-1 px-1.5 py-0.5 rounded-full bg-white/75 dark:bg-black/25 text-[9px] font-700">
+                          {c.placesCount(count)}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>,
+    document.body,
+  );
+}
