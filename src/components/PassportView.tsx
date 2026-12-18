@@ -446,7 +446,7 @@ export function PassportView({ refreshKey }: { refreshKey?: number }) {
             onViewProfile={setPhotographerOpen}
           />
 
-          <ConquestBlock t={t} lang={passLang} snapshot={conquest} totalLikes={totalLikes} onExplore={exploreMap} />
+          <ConquestBlock t={t} lang={passLang} snapshot={conquest} visitedSpots={visitedSpots} totalLikes={totalLikes} onExplore={exploreMap} />
 
           {/* Gancho: próximo reto más cercano a desbloquearse */}
           {closestReto && (
