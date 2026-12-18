@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Heart, Camera, Map as MapIcon, Trophy, MapPin, Flame, ChevronRight, Award } from 'lucide-react';
+import { Heart, Camera, Map as MapIcon, Trophy, MapPin, Flame, ChevronRight, Stamp, Award } from 'lucide-react';
 import { useApp } from '@/lib/app-context';
 import { useSpots, fetchPhotos, fetchPhotosByAuthor, fetchMyPhotos, fetchMyPioneerSpotIds, fetchMyTips, fetchPhotoAwards } from '@/lib/data';
 import { supabase, hasSupabase } from '@/lib/supabase';
