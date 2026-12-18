@@ -671,6 +671,29 @@ export function PassportView({ refreshKey }: { refreshKey?: number }) {
           {ratingSpot && (
             <QuickRateModal spot={ratingSpot} onClose={() => setRatingSpot(null)} />
           )}
+          {stampsOpen && (
+            <PassportStampsModal
+              lang={lang}
+              snapshot={conquest}
+              visitedSpots={visitedSpots}
+              onExplore={exploreMap}
+              onClose={() => setStampsOpen(false)}
+            />
+          )}
+          {badgesOpen && (
+            <PassportBadgesModal
+              lang={lang}
+              visitedSpots={visitedSpots}
+              ownPhotos={ownPhotos}
+              awards={awards}
+              validTips={validTips}
+              reviewedCount={reviewedSpots.length}
+              pioneerCount={pioneerCount}
+              totalLikes={totalLikes}
+              snapshot={conquest}
+              onClose={() => setBadgesOpen(false)}
+            />
+          )}
         </>
       )}
     </div>
