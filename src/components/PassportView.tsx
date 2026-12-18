@@ -177,6 +177,8 @@ export function PassportView({ refreshKey }: { refreshKey?: number }) {
   const [remoteLikedPhotos, setRemoteLikedPhotos] = useState<OwnedPhoto[]>([]);
   const [pioneerIds, setPioneerIds] = useState<string[]>(() => loadPioneerSpotIds());
   const [mainTab, setMainTab] = useState<MainPassportTab>('map');
+  const [retosSubTab, setRetosSubTab] = useState<'progressive' | 'insignias'>('progressive');
+  const followedUsers = useFollowedUsers();
   const [stampsOpen, setStampsOpen] = useState(false);
   const [badgesOpen, setBadgesOpen] = useState(false);
   const [activityTab, setActivityTab] = useState<ActivityTab>('photos');
