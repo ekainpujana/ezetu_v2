@@ -368,7 +368,7 @@ export function PassportStampsModal({ lang, snapshot, visitedSpots, onExplore, o
           {rows.length === 0 ? (
             <div className="py-12 text-center space-y-4">
               <p className="text-sm text-forest-800/70 dark:text-sand-300/70 max-w-xs mx-auto leading-relaxed">
-                {c.emptyStamped}
+                {snapshot.countriesVisited === 0 ? c.emptyStamped : c.emptyFiltered}
               </p>
               <button
                 type="button"
