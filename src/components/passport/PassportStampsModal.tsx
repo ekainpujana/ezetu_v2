@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { X, Stamp, MapPin, Lock } from 'lucide-react';
+import { X, Stamp, MapPin } from 'lucide-react';
 import type { LangCode, Spot } from '@/lib/types';
 import type { ConquestRow, ConquestSnapshot } from '@/lib/passport-conquest';
 import type { ContinentId } from '@/lib/world-countries';
@@ -27,7 +27,6 @@ const COPY: Record<LangCode, {
   tabStamped: string;
   tabAll: string;
   tabPending: string;
-  placesCount: (n: number) => string;
   emptyStamped: string;
   emptyFiltered: string;
   exploreBtn: string;
@@ -42,7 +41,6 @@ const COPY: Record<LangCode, {
     tabStamped: 'Sellados',
     tabAll: 'Todos',
     tabPending: 'Por sellar',
-    placesCount: (n) => (n === 1 ? '1 rincón' : `${n} rincones`),
     emptyStamped: 'Visita tu primer lugar en el mapa para conseguir tu primer sello oficial.',
     emptyFiltered: 'No hay países en este filtro todavía.',
     exploreBtn: 'Explorar el mapa',
@@ -57,7 +55,6 @@ const COPY: Record<LangCode, {
     tabStamped: 'Zigilatuak',
     tabAll: 'Guztiak',
     tabPending: 'Falta direnak',
-    placesCount: (n) => `${n} leku`,
     emptyStamped: 'Markatu zure lehen lekua mapan pasaporteko lehen zigilua lortzeko.',
     emptyFiltered: 'Ez dago herrialderik iragazki honetan oraindik.',
     exploreBtn: 'Mapa esploratu',
@@ -72,7 +69,6 @@ const COPY: Record<LangCode, {
     tabStamped: 'Stamped',
     tabAll: 'All',
     tabPending: 'Pending',
-    placesCount: (n) => (n === 1 ? '1 spot' : `${n} spots`),
     emptyStamped: 'Visit your first spot on the map to earn your first passport stamp.',
     emptyFiltered: 'No countries match this filter yet.',
     exploreBtn: 'Explore the map',
@@ -87,7 +83,6 @@ const COPY: Record<LangCode, {
     tabStamped: 'Carimbados',
     tabAll: 'Todos',
     tabPending: 'Por carimbar',
-    placesCount: (n) => (n === 1 ? '1 recanto' : `${n} recantos`),
     emptyStamped: 'Visita o teu primeiro local no mapa para ganhar o primeiro carimbo.',
     emptyFiltered: 'Ainda não há países neste filtro.',
     exploreBtn: 'Explorar o mapa',
@@ -102,7 +97,6 @@ const COPY: Record<LangCode, {
     tabStamped: 'Tamponnés',
     tabAll: 'Tous',
     tabPending: 'À tamponner',
-    placesCount: (n) => (n === 1 ? '1 lieu' : `${n} lieux`),
     emptyStamped: 'Visite ton premier lieu sur la carte pour obtenir ton premier tampon.',
     emptyFiltered: 'Aucun pays dans ce filtre pour le moment.',
     exploreBtn: 'Explorer la carte',
@@ -117,7 +111,6 @@ const COPY: Record<LangCode, {
     tabStamped: 'Gestempelt',
     tabAll: 'Alle',
     tabPending: 'Offen',
-    placesCount: (n) => (n === 1 ? '1 Ort' : `${n} Orte`),
     emptyStamped: 'Besuche deinen ersten Ort auf der Karte, um den ersten Stempel zu erhalten.',
     emptyFiltered: 'Noch keine Länder in diesem Filter.',
     exploreBtn: 'Karte entdecken',
@@ -132,7 +125,6 @@ const COPY: Record<LangCode, {
     tabStamped: 'Timbrati',
     tabAll: 'Tutti',
     tabPending: 'Da timbrare',
-    placesCount: (n) => (n === 1 ? '1 luogo' : `${n} luoghi`),
     emptyStamped: 'Visita il tuo primo luogo sulla mappa per ottenere il primo timbro.',
     emptyFiltered: 'Nessun paese in questo filtro al momento.',
     exploreBtn: 'Esplora la mappa',
@@ -142,60 +134,52 @@ const COPY: Record<LangCode, {
   },
 };
 
-const INK_PALETTE: Record<ContinentId, { border: string; text: string; bg: string; shape: 'rect' | 'circle' | 'hex' }> = {
-  europe: {
-    border: 'border-[#1d4ed8]/80 dark:border-sky-400/80',
-    text: 'text-[#1e40af] dark:text-sky-300',
-    bg: 'bg-sky-50/60 dark:bg-sky-950/25',
-    shape: 'rect',
-  },
-  americas: {
-    border: 'border-[#b91c1c]/75 dark:border-rose-400/75',
-    text: 'text-[#991b1b] dark:text-rose-300',
-    bg: 'bg-rose-50/50 dark:bg-rose-950/25',
-    shape: 'circle',
-  },
-  oceania: {
-    border: 'border-[#0f766e]/80 dark:border-teal-400/80',
-    text: 'text-[#115e59] dark:text-teal-300',
-    bg: 'bg-teal-50/50 dark:bg-teal-950/25',
-    shape: 'circle',
-  },
-  asia: {
-    border: 'border-[#b45309]/80 dark:border-amber-400/80',
-    text: 'text-[#92400e] dark:text-amber-300',
-    bg: 'bg-amber-50/50 dark:bg-amber-950/25',
-    shape: 'hex',
-  },
-  africa: {
-    border: 'border-[#047857]/80 dark:border-emerald-400/80',
-    text: 'text-[#065f46] dark:text-emerald-300',
-    bg: 'bg-emerald-50/50 dark:bg-emerald-950/25',
-    shape: 'hex',
-  },
-  antarctica: {
-    border: 'border-[#4338ca]/80 dark:border-indigo-400/80',
-    text: 'text-[#3730a3] dark:text-indigo-300',
-    bg: 'bg-indigo-50/50 dark:bg-indigo-950/25',
-    shape: 'circle',
-  },
+const FALLBACK_INK: Record<ContinentId, { fill: string; accent: string }> = {
+  europe: { fill: 'text-sky-100 dark:text-sky-950/70', accent: 'text-sky-700 dark:text-sky-300' },
+  americas: { fill: 'text-rose-100 dark:text-rose-950/70', accent: 'text-rose-700 dark:text-rose-300' },
+  oceania: { fill: 'text-teal-100 dark:text-teal-950/70', accent: 'text-teal-700 dark:text-teal-300' },
+  asia: { fill: 'text-amber-100 dark:text-amber-950/70', accent: 'text-amber-800 dark:text-amber-300' },
+  africa: { fill: 'text-emerald-100 dark:text-emerald-950/70', accent: 'text-emerald-700 dark:text-emerald-300' },
+  antarctica: { fill: 'text-indigo-100 dark:text-indigo-950/70', accent: 'text-indigo-700 dark:text-indigo-300' },
 };
 
-const ROTATIONS = ['-rotate-3', 'rotate-2', '-rotate-2', 'rotate-3', '-rotate-1', 'rotate-1'];
+// Silueta exacta de sello postal troquelado (120x156) con dientes semicirculares en los 4 lados
+const STAMP_SILHOUETTE_PATH = (() => {
+  const parts: string[] = ['M 0 0'];
+  for (let x = 0; x < 120; x += 12) {
+    parts.push(`L ${x + 3} 0 A 3 3 0 0 0 ${x + 9} 0 L ${x + 12} 0`);
+  }
+  for (let y = 0; y < 156; y += 12) {
+    parts.push(`L 120 ${y + 3} A 3 3 0 0 0 120 ${y + 9} L 120 ${y + 12}`);
+  }
+  for (let x = 120; x > 0; x -= 12) {
+    parts.push(`L ${x - 3} 156 A 3 3 0 0 0 ${x - 9} 156 L ${x - 12} 156`);
+  }
+  for (let y = 156; y > 0; y -= 12) {
+    parts.push(`L 0 ${y - 3} A 3 3 0 0 0 0 ${y - 9} L 0 ${y - 12}`);
+  }
+  parts.push('Z');
+  return parts.join(' ');
+})();
 
-function rotationFor(code: string): string {
-  const sum = [...code].reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
-  return ROTATIONS[sum % ROTATIONS.length];
+function StampSilhouetteSvg({ className = '' }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 120 156"
+      aria-hidden="true"
+      className={className}
+    >
+      <path d={STAMP_SILHOUETTE_PATH} fill="currentColor" />
+    </svg>
+  );
 }
 
-interface StampedAlbumCardProps {
+interface StampAlbumItemProps {
   row: ConquestRow;
-  count: number;
-  placesLabel: string;
   onClick: () => void;
 }
 
-function StampedAlbumCard({ row, count, placesLabel, onClick }: StampedAlbumCardProps) {
+function StampAlbumItem({ row, onClick }: StampAlbumItemProps) {
   const stampSrc = `/stamps/${row.id.toLowerCase()}.webp`;
   const [imgError, setImgError] = useState(false);
 
@@ -203,71 +187,64 @@ function StampedAlbumCard({ row, count, placesLabel, onClick }: StampedAlbumCard
     setImgError(false);
   }, [stampSrc]);
 
-  if (!imgError) {
+  if (!row.visited) {
     return (
       <button
         type="button"
         onClick={onClick}
-        className="group relative flex flex-col items-center justify-between text-center p-2.5 rounded-2xl bg-[#fbf7ec] dark:bg-slate2-850/95 border-2 border-amber-300/75 dark:border-slate2-700 shadow-sm hover:shadow-md transition-all hover:scale-105 active:scale-95 select-none cursor-pointer min-h-[154px]"
+        className="group flex flex-col items-center text-center select-none cursor-pointer transition-transform hover:scale-[1.03] active:scale-95"
       >
-        <div className="relative flex-1 w-full grid place-items-center py-1">
-          <img
-            src={stampSrc}
-            alt={row.name}
-            loading="lazy"
-            onError={() => setImgError(true)}
-            className={`w-24 h-24 sm:w-28 sm:h-28 object-contain drop-shadow-sm transition-transform group-hover:scale-105 ${rotationFor(row.id)}`}
-          />
+        <div className="w-28 sm:w-36 aspect-[120/156] flex items-center justify-center">
+          <StampSilhouetteSvg className="w-full h-full text-[#d6d8de] dark:text-[#d6d8de]/80 drop-shadow-sm" />
         </div>
-
-        <div className="w-full pt-1 border-t border-amber-200/60 dark:border-slate2-700/70">
-          <div className="flex items-center justify-center gap-1.5">
-            <FlagIcon code={row.id} isEH={row.ikurrina} className="w-4 h-3 shrink-0 shadow-sm" />
-            <span className="text-xs font-700 text-forest-900 dark:text-sand-100 truncate">
-              {row.name}
-            </span>
-          </div>
-          {count > 0 && (
-            <span className="inline-block mt-1 px-2 py-0.5 rounded-full bg-amber-500/15 dark:bg-sky-500/15 text-[10px] font-700 text-forest-800 dark:text-sky-300">
-              {placesLabel}
-            </span>
-          )}
+        <div className="mt-2 flex items-center justify-center gap-1.5 max-w-full px-1 opacity-60 group-hover:opacity-90 transition-opacity">
+          <FlagIcon code={row.id} isEH={row.ikurrina} className="w-4 h-3 shrink-0 grayscale" />
+          <span className="text-xs font-600 text-forest-800 dark:text-sand-300 truncate">
+            {row.name}
+          </span>
         </div>
       </button>
     );
   }
 
-  // Respaldo automático si ese país aún no tiene .webp en public/stamps/
-  const ink = INK_PALETTE[row.continent];
-  const shapeClass =
-    ink.shape === 'circle'
-      ? 'rounded-full aspect-square max-w-[144px] mx-auto w-full'
-      : ink.shape === 'hex'
-        ? 'rounded-3xl min-h-[154px]'
-        : 'rounded-xl min-h-[154px]';
-
   return (
     <button
       type="button"
       onClick={onClick}
-      className={`relative flex flex-col items-center justify-center text-center p-2.5 border-[2.5px] ${ink.border} ${ink.bg} ${ink.text} ${shapeClass} ${rotationFor(row.id)} shadow-sm transition-transform hover:scale-105 active:scale-95 select-none cursor-pointer`}
+      className="group flex flex-col items-center text-center select-none cursor-pointer transition-transform hover:scale-105 hover:-translate-y-0.5 active:scale-95"
     >
-      <div className={`w-full h-full flex flex-col items-center justify-center px-1.5 py-2 border border-dashed ${ink.border} ${ink.shape === 'circle' ? 'rounded-full' : ink.shape === 'hex' ? 'rounded-2xl' : 'rounded-lg'}`}>
-        <span className="text-[8px] font-800 tracking-[0.22em] uppercase opacity-75">
-          ★ EZETUZ ★
-        </span>
-        <div className="flex items-center gap-1.5 mt-1">
-          <FlagIcon code={row.id} isEH={row.ikurrina} className="w-5 h-3.5 shadow-sm" />
-          <span className="font-mono text-xl font-800 tracking-wider leading-none">{row.id}</span>
-        </div>
-        <span className="text-[11px] font-700 leading-tight mt-1.5 line-clamp-2">
+      <div className="relative w-28 sm:w-36 aspect-[120/156] flex items-center justify-center">
+        {!imgError ? (
+          <img
+            src={stampSrc}
+            alt={row.name}
+            loading="lazy"
+            onError={() => setImgError(true)}
+            className="w-full h-full object-contain drop-shadow-[0_6px_14px_rgba(0,0,0,0.28)]"
+          />
+        ) : (
+          <div className="relative w-full h-full flex items-center justify-center">
+            <StampSilhouetteSvg
+              className={`w-full h-full ${FALLBACK_INK[row.continent].fill} drop-shadow-[0_4px_10px_rgba(0,0,0,0.2)]`}
+            />
+            <div className={`absolute inset-3 border border-dashed border-current/35 flex flex-col items-center justify-center gap-1.5 ${FALLBACK_INK[row.continent].accent}`}>
+              <span className="text-[8px] font-800 tracking-[0.2em] uppercase opacity-70">
+                EZETUZ
+              </span>
+              <FlagIcon code={row.id} isEH={row.ikurrina} className="w-7 h-5 shadow-sm" />
+              <span className="font-mono text-lg font-800 tracking-wider leading-none">
+                {row.id}
+              </span>
+            </div>
+          </div>
+        )}
+      </div>
+
+      <div className="mt-2 flex items-center justify-center gap-1.5 max-w-full px-1">
+        <FlagIcon code={row.id} isEH={row.ikurrina} className="w-4 h-3 shrink-0 shadow-sm" />
+        <span className="text-xs sm:text-[13px] font-700 text-forest-900 dark:text-sand-100 truncate">
           {row.name}
         </span>
-        {count > 0 && (
-          <span className="mt-1 px-1.5 py-0.5 rounded-full bg-white/75 dark:bg-black/25 text-[9px] font-700">
-            {placesLabel}
-          </span>
-        )}
       </div>
     </button>
   );
@@ -283,7 +260,7 @@ export function PassportStampsModal({ lang, snapshot, visitedSpots, onExplore, o
     onClose();
     navigateToRankings({
       continent: row.continent,
-      country: row.id === 'EUS' ? 'EUS' : row.id,
+      country: row.id === 'EH' ? 'EUS' : row.id,
       province: 'all',
     });
   };
@@ -304,19 +281,6 @@ export function PassportStampsModal({ lang, snapshot, visitedSpots, onExplore, o
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
-
-  const spotCountByCode = useMemo(() => {
-    const map = new Map<string, number>();
-    for (const s of visitedSpots) {
-      if (s.euskal_herria) {
-        map.set('EH', (map.get('EH') ?? 0) + 1);
-      }
-      if (s.country_code) {
-        map.set(s.country_code, (map.get(s.country_code) ?? 0) + 1);
-      }
-    }
-    return map;
-  }, [visitedSpots]);
 
   const visitedEHSet = useMemo(() => {
     const set = new Set<string>();
@@ -465,8 +429,8 @@ export function PassportStampsModal({ lang, snapshot, visitedSpots, onExplore, o
           </div>
         </div>
 
-        {/* Hojas tipo álbum de cromos */}
-        <div className="flex-1 overflow-y-auto p-5 space-y-5">
+        {/* Hojas limpias del álbum de sellos */}
+        <div className="flex-1 overflow-y-auto p-5 space-y-6">
           {ehRow && ehRow.visited && tab !== 'pending' && (continentFilter === 'all' || continentFilter === 'europe') && (
             <div className="p-3.5 rounded-2xl bg-white/85 dark:bg-slate2-850 border border-emerald-300/80 dark:border-emerald-800/50">
               <div className="flex items-center justify-between gap-2 mb-2">
@@ -515,35 +479,14 @@ export function PassportStampsModal({ lang, snapshot, visitedSpots, onExplore, o
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 sm:gap-5">
-              {rows.map((row) => {
-                const count = spotCountByCode.get(row.id) ?? 0;
-
-                if (!row.visited) {
-                  return (
-                    <button
-                      key={row.id}
-                      type="button"
-                      onClick={() => openCountryInRankings(row)}
-                      className="flex flex-col items-center justify-center text-center p-3 rounded-2xl border-2 border-dashed border-amber-300/70 dark:border-slate2-700 bg-white/40 dark:bg-slate2-850/40 min-h-[154px] opacity-75 hover:opacity-100 hover:border-amber-400 transition-all cursor-pointer"
-                    >
-                      <Lock className="w-4 h-4 text-slate-400 mb-1" />
-                      <span className="font-mono text-base font-700 text-slate-400">{row.id}</span>
-                      <span className="text-xs font-600 text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">{row.name}</span>
-                    </button>
-                  );
-                }
-
-                return (
-                  <StampedAlbumCard
-                    key={row.id}
-                    row={row}
-                    count={count}
-                    placesLabel={c.placesCount(count)}
-                    onClick={() => openCountryInRankings(row)}
-                  />
-                );
-              })}
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-6">
+              {rows.map((row) => (
+                <StampAlbumItem
+                  key={row.id}
+                  row={row}
+                  onClick={() => openCountryInRankings(row)}
+                />
+              ))}
             </div>
           )}
         </div>
