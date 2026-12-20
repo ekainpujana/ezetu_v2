@@ -188,6 +188,91 @@ function rotationFor(code: string): string {
   return ROTATIONS[sum % ROTATIONS.length];
 }
 
+interface StampedAlbumCardProps {
+  row: ConquestRow;
+  count: number;
+  placesLabel: string;
+  onClick: () => void;
+}
+
+function StampedAlbumCard({ row, count, placesLabel, onClick }: StampedAlbumCardProps) {
+  const stampSrc = `/stamps/${row.id.toLowerCase()}.webp`;
+  const [imgError, setImgError] = useState(false);
+
+  useEffect(() => {
+    setImgError(false);
+  }, [stampSrc]);
+
+  if (!imgError) {
+    return (
+      <button
+        type="button"
+        onClick={onClick}
+        className="group relative flex flex-col items-center justify-between text-center p-2.5 rounded-2xl bg-[#fbf7ec] dark:bg-slate2-850/95 border-2 border-amber-300/75 dark:border-slate2-700 shadow-sm hover:shadow-md transition-all hover:scale-105 active:scale-95 select-none cursor-pointer min-h-[154px]"
+      >
+        <div className="relative flex-1 w-full grid place-items-center py-1">
+          <img
+            src={stampSrc}
+            alt={row.name}
+            loading="lazy"
+            onError={() => setImgError(true)}
+            className={`w-24 h-24 sm:w-28 sm:h-28 object-contain drop-shadow-sm transition-transform group-hover:scale-105 ${rotationFor(row.id)}`}
+          />
+        </div>
+
+        <div className="w-full pt-1 border-t border-amber-200/60 dark:border-slate2-700/70">
+          <div className="flex items-center justify-center gap-1.5">
+            <FlagIcon code={row.id} isEH={row.ikurrina} className="w-4 h-3 shrink-0 shadow-sm" />
+            <span className="text-xs font-700 text-forest-900 dark:text-sand-100 truncate">
+              {row.name}
+            </span>
+          </div>
+          {count > 0 && (
+            <span className="inline-block mt-1 px-2 py-0.5 rounded-full bg-amber-500/15 dark:bg-sky-500/15 text-[10px] font-700 text-forest-800 dark:text-sky-300">
+              {placesLabel}
+            </span>
+          )}
+        </div>
+      </button>
+    );
+  }
+
+  // Respaldo automático si ese país aún no tiene .webp en public/stamps/
+  const ink = INK_PALETTE[row.continent];
+  const shapeClass =
+    ink.shape === 'circle'
+      ? 'rounded-full aspect-square max-w-[144px] mx-auto w-full'
+      : ink.shape === 'hex'
+        ? 'rounded-3xl min-h-[154px]'
+        : 'rounded-xl min-h-[154px]';
+
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`relative flex flex-col items-center justify-center text-center p-2.5 border-[2.5px] ${ink.border} ${ink.bg} ${ink.text} ${shapeClass} ${rotationFor(row.id)} shadow-sm transition-transform hover:scale-105 active:scale-95 select-none cursor-pointer`}
+    >
+      <div className={`w-full h-full flex flex-col items-center justify-center px-1.5 py-2 border border-dashed ${ink.border} ${ink.shape === 'circle' ? 'rounded-full' : ink.shape === 'hex' ? 'rounded-2xl' : 'rounded-lg'}`}>
+        <span className="text-[8px] font-800 tracking-[0.22em] uppercase opacity-75">
+          ★ EZETUZ ★
+        </span>
+        <div className="flex items-center gap-1.5 mt-1">
+          <FlagIcon code={row.id} isEH={row.ikurrina} className="w-5 h-3.5 shadow-sm" />
+          <span className="font-mono text-xl font-800 tracking-wider leading-none">{row.id}</span>
+        </div>
+        <span className="text-[11px] font-700 leading-tight mt-1.5 line-clamp-2">
+          {row.name}
+        </span>
+        {count > 0 && (
+          <span className="mt-1 px-1.5 py-0.5 rounded-full bg-white/75 dark:bg-black/25 text-[9px] font-700">
+            {placesLabel}
+          </span>
+        )}
+      </div>
+    </button>
+  );
+}
+
 export function PassportStampsModal({ lang, snapshot, visitedSpots, onExplore, onClose }: PassportStampsModalProps) {
   const c = COPY[lang] ?? COPY.ES;
   const { navigateToRankings } = useApp();
@@ -198,7 +283,7 @@ export function PassportStampsModal({ lang, snapshot, visitedSpots, onExplore, o
     onClose();
     navigateToRankings({
       continent: row.continent,
-      country: row.id === 'EH' ? 'EUS' : row.id,
+      country: row.id === 'EUS' ? 'EUS' : row.id,
       province: 'all',
     });
   };
@@ -380,7 +465,7 @@ export function PassportStampsModal({ lang, snapshot, visitedSpots, onExplore, o
           </div>
         </div>
 
-        {/* Hojas con sellos */}
+        {/* Hojas tipo álbum de cromos */}
         <div className="flex-1 overflow-y-auto p-5 space-y-5">
           {ehRow && ehRow.visited && tab !== 'pending' && (continentFilter === 'all' || continentFilter === 'europe') && (
             <div className="p-3.5 rounded-2xl bg-white/85 dark:bg-slate2-850 border border-emerald-300/80 dark:border-emerald-800/50">
@@ -433,7 +518,6 @@ export function PassportStampsModal({ lang, snapshot, visitedSpots, onExplore, o
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 sm:gap-5">
               {rows.map((row) => {
                 const count = spotCountByCode.get(row.id) ?? 0;
-                const ink = INK_PALETTE[row.continent];
 
                 if (!row.visited) {
                   return (
@@ -441,7 +525,7 @@ export function PassportStampsModal({ lang, snapshot, visitedSpots, onExplore, o
                       key={row.id}
                       type="button"
                       onClick={() => openCountryInRankings(row)}
-                      className="flex flex-col items-center justify-center text-center p-3 rounded-2xl border-2 border-dashed border-amber-300/70 dark:border-slate2-700 bg-white/40 dark:bg-slate2-850/40 min-h-[126px] opacity-75 hover:opacity-100 hover:border-amber-400 transition-all cursor-pointer"
+                      className="flex flex-col items-center justify-center text-center p-3 rounded-2xl border-2 border-dashed border-amber-300/70 dark:border-slate2-700 bg-white/40 dark:bg-slate2-850/40 min-h-[154px] opacity-75 hover:opacity-100 hover:border-amber-400 transition-all cursor-pointer"
                     >
                       <Lock className="w-4 h-4 text-slate-400 mb-1" />
                       <span className="font-mono text-base font-700 text-slate-400">{row.id}</span>
@@ -450,38 +534,14 @@ export function PassportStampsModal({ lang, snapshot, visitedSpots, onExplore, o
                   );
                 }
 
-                const shapeClass =
-                  ink.shape === 'circle'
-                    ? 'rounded-full aspect-square max-w-[144px] mx-auto w-full'
-                    : ink.shape === 'hex'
-                      ? 'rounded-3xl min-h-[126px]'
-                      : 'rounded-xl min-h-[126px]';
-
                 return (
-                  <button
+                  <StampedAlbumCard
                     key={row.id}
-                    type="button"
+                    row={row}
+                    count={count}
+                    placesLabel={c.placesCount(count)}
                     onClick={() => openCountryInRankings(row)}
-                    className={`relative flex flex-col items-center justify-center text-center p-2.5 border-[2.5px] ${ink.border} ${ink.bg} ${ink.text} ${shapeClass} ${rotationFor(row.id)} shadow-sm transition-transform hover:scale-105 active:scale-95 select-none cursor-pointer`}
-                  >
-                    <div className={`w-full h-full flex flex-col items-center justify-center px-1.5 py-2 border border-dashed ${ink.border} ${ink.shape === 'circle' ? 'rounded-full' : ink.shape === 'hex' ? 'rounded-2xl' : 'rounded-lg'}`}>
-                      <span className="text-[8px] font-800 tracking-[0.22em] uppercase opacity-75">
-                        ★ EZETUZ ★
-                      </span>
-                      <div className="flex items-center gap-1.5 mt-1">
-                        <FlagIcon code={row.id} isEH={row.ikurrina} className="w-5 h-3.5 shadow-sm" />
-                        <span className="font-mono text-xl font-800 tracking-wider leading-none">{row.id}</span>
-                      </div>
-                      <span className="text-[11px] font-700 leading-tight mt-1.5 line-clamp-2">
-                        {row.name}
-                      </span>
-                      {count > 0 && (
-                        <span className="mt-1 px-1.5 py-0.5 rounded-full bg-white/75 dark:bg-black/25 text-[9px] font-700">
-                          {c.placesCount(count)}
-                        </span>
-                      )}
-                    </div>
-                  </button>
+                  />
                 );
               })}
             </div>
