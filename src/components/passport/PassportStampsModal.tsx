@@ -135,18 +135,19 @@ const FALLBACK_INK: Record<ContinentId, { fill: string; accent: string }> = {
   antarctica: { fill: 'text-indigo-100 dark:text-indigo-950/70', accent: 'text-indigo-700 dark:text-indigo-300' },
 };
 
+// Proporción 2:3 (120x180) exacta a los sellos .webp
 const STAMP_SILHOUETTE_PATH = (() => {
   const parts: string[] = ['M 0 0'];
   for (let x = 0; x < 120; x += 12) {
     parts.push(`L ${x + 3} 0 A 3 3 0 0 0 ${x + 9} 0 L ${x + 12} 0`);
   }
-  for (let y = 0; y < 156; y += 12) {
+  for (let y = 0; y < 180; y += 12) {
     parts.push(`L 120 ${y + 3} A 3 3 0 0 0 120 ${y + 9} L 120 ${y + 12}`);
   }
   for (let x = 120; x > 0; x -= 12) {
-    parts.push(`L ${x - 3} 156 A 3 3 0 0 0 ${x - 9} 156 L ${x - 12} 156`);
+    parts.push(`L ${x - 3} 180 A 3 3 0 0 0 ${x - 9} 180 L ${x - 12} 180`);
   }
-  for (let y = 156; y > 0; y -= 12) {
+  for (let y = 180; y > 0; y -= 12) {
     parts.push(`L 0 ${y - 3} A 3 3 0 0 0 0 ${y - 9} L 0 ${y - 12}`);
   }
   parts.push('Z');
@@ -156,7 +157,8 @@ const STAMP_SILHOUETTE_PATH = (() => {
 function StampSilhouetteSvg({ className = '' }: { className?: string }) {
   return (
     <svg
-      viewBox="0 0 120 156"
+      viewBox="0 0 120 180"
+      preserveAspectRatio="xMidYMid meet"
       aria-hidden="true"
       className={className}
     >
@@ -185,7 +187,7 @@ function StampAlbumItem({ row, onClick }: StampAlbumItemProps) {
         onClick={onClick}
         className="group flex flex-col items-center text-center select-none cursor-pointer transition-transform hover:scale-[1.03] active:scale-95"
       >
-        <div className="w-28 sm:w-36 aspect-[120/156] flex items-center justify-center">
+        <div className="relative w-32 sm:w-36 aspect-[2/3] p-[3px]">
           <StampSilhouetteSvg className="w-full h-full text-[#d6d8de] dark:text-[#d6d8de]/80 drop-shadow-sm" />
         </div>
         <div className="mt-2 flex items-center justify-center gap-1.5 max-w-full px-1 opacity-60 group-hover:opacity-90 transition-opacity">
@@ -204,21 +206,21 @@ function StampAlbumItem({ row, onClick }: StampAlbumItemProps) {
       onClick={onClick}
       className="group flex flex-col items-center text-center select-none cursor-pointer transition-transform hover:scale-105 hover:-translate-y-0.5 active:scale-95"
     >
-      <div className="relative w-28 sm:w-36 aspect-[120/156] flex items-center justify-center">
+      <div className="relative w-32 sm:w-36 aspect-[2/3]">
         {!imgError ? (
           <img
             src={stampSrc}
             alt={row.name}
             loading="lazy"
             onError={() => setImgError(true)}
-            className="w-full h-full object-contain drop-shadow-[0_6px_14px_rgba(0,0,0,0.28)]"
+            className="absolute inset-0 w-full h-full object-contain drop-shadow-[0_6px_14px_rgba(0,0,0,0.28)]"
           />
         ) : (
-          <div className="relative w-full h-full flex items-center justify-center">
+          <div className="relative w-full h-full p-[3px] flex items-center justify-center">
             <StampSilhouetteSvg
               className={`w-full h-full ${FALLBACK_INK[row.continent].fill} drop-shadow-[0_4px_10px_rgba(0,0,0,0.2)]`}
             />
-            <div className={`absolute inset-3 border border-dashed border-current/35 flex flex-col items-center justify-center gap-1.5 ${FALLBACK_INK[row.continent].accent}`}>
+            <div className={`absolute inset-3.5 border border-dashed border-current/35 flex flex-col items-center justify-center gap-1.5 ${FALLBACK_INK[row.continent].accent}`}>
               <span className="text-[8px] font-800 tracking-[0.2em] uppercase opacity-70">
                 EZETUZ
               </span>
