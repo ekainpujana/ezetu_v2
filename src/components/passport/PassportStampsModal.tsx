@@ -5,6 +5,7 @@ import type { LangCode, Spot } from '@/lib/types';
 import type { ConquestRow, ConquestSnapshot } from '@/lib/passport-conquest';
 import type { ContinentId } from '@/lib/world-countries';
 import { useApp } from '@/lib/app-context';
+import { supabase } from '@/lib/supabase';
 import { FlagIcon } from '../FlagIcon';
 import { Ikurrina } from '../Ikurrina';
 
@@ -173,7 +174,11 @@ interface StampAlbumItemProps {
 }
 
 function StampAlbumItem({ row, onClick }: StampAlbumItemProps) {
-  const stampSrc = `/stamps/${row.id.toLowerCase()}.webp`;
+  const fileName = `${row.id.toLowerCase()}.webp`;
+  const stampSrc = supabase
+    ? supabase.storage.from('stamps').getPublicUrl(fileName).data.publicUrl
+    : `/stamps/${fileName}`;
+
   const [imgError, setImgError] = useState(false);
 
   useEffect(() => {
