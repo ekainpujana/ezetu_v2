@@ -26,7 +26,6 @@ const COPY: Record<LangCode, {
   scopeProgress: (scope: string, got: number, total: number) => string;
   tabStamped: string;
   tabAll: string;
-  tabPending: string;
   emptyStamped: string;
   emptyFiltered: string;
   exploreBtn: string;
@@ -40,7 +39,6 @@ const COPY: Record<LangCode, {
     scopeProgress: (scope, g, t) => `${scope}: ${g} de ${t} países sellados`,
     tabStamped: 'Sellados',
     tabAll: 'Todos',
-    tabPending: 'Por sellar',
     emptyStamped: 'Visita tu primer lugar en el mapa para conseguir tu primer sello oficial.',
     emptyFiltered: 'No hay países en este filtro todavía.',
     exploreBtn: 'Explorar el mapa',
@@ -54,7 +52,6 @@ const COPY: Record<LangCode, {
     scopeProgress: (scope, g, t) => `${scope}: ${t} herrialdetatik ${g} zigilatuta`,
     tabStamped: 'Zigilatuak',
     tabAll: 'Guztiak',
-    tabPending: 'Falta direnak',
     emptyStamped: 'Markatu zure lehen lekua mapan pasaporteko lehen zigilua lortzeko.',
     emptyFiltered: 'Ez dago herrialderik iragazki honetan oraindik.',
     exploreBtn: 'Mapa esploratu',
@@ -68,7 +65,6 @@ const COPY: Record<LangCode, {
     scopeProgress: (scope, g, t) => `${scope}: ${g} of ${t} countries stamped`,
     tabStamped: 'Stamped',
     tabAll: 'All',
-    tabPending: 'Pending',
     emptyStamped: 'Visit your first spot on the map to earn your first passport stamp.',
     emptyFiltered: 'No countries match this filter yet.',
     exploreBtn: 'Explore the map',
@@ -82,7 +78,6 @@ const COPY: Record<LangCode, {
     scopeProgress: (scope, g, t) => `${scope}: ${g} de ${t} países carimbados`,
     tabStamped: 'Carimbados',
     tabAll: 'Todos',
-    tabPending: 'Por carimbar',
     emptyStamped: 'Visita o teu primeiro local no mapa para ganhar o primeiro carimbo.',
     emptyFiltered: 'Ainda não há países neste filtro.',
     exploreBtn: 'Explorar o mapa',
@@ -96,7 +91,6 @@ const COPY: Record<LangCode, {
     scopeProgress: (scope, g, t) => `${scope} : ${g} pays tamponnés sur ${t}`,
     tabStamped: 'Tamponnés',
     tabAll: 'Tous',
-    tabPending: 'À tamponner',
     emptyStamped: 'Visite ton premier lieu sur la carte pour obtenir ton premier tampon.',
     emptyFiltered: 'Aucun pays dans ce filtre pour le moment.',
     exploreBtn: 'Explorer la carte',
@@ -110,7 +104,6 @@ const COPY: Record<LangCode, {
     scopeProgress: (scope, g, t) => `${scope}: ${g} von ${t} Ländern abgestempelt`,
     tabStamped: 'Gestempelt',
     tabAll: 'Alle',
-    tabPending: 'Offen',
     emptyStamped: 'Besuche deinen ersten Ort auf der Karte, um den ersten Stempel zu erhalten.',
     emptyFiltered: 'Noch keine Länder in diesem Filter.',
     exploreBtn: 'Karte entdecken',
@@ -124,7 +117,6 @@ const COPY: Record<LangCode, {
     scopeProgress: (scope, g, t) => `${scope}: ${g} su ${t} paesi timbrati`,
     tabStamped: 'Timbrati',
     tabAll: 'Tutti',
-    tabPending: 'Da timbrare',
     emptyStamped: 'Visita il tuo primo luogo sulla mappa per ottenere il primo timbro.',
     emptyFiltered: 'Nessun paese in questo filtro al momento.',
     exploreBtn: 'Esplora la mappa',
@@ -143,7 +135,6 @@ const FALLBACK_INK: Record<ContinentId, { fill: string; accent: string }> = {
   antarctica: { fill: 'text-indigo-100 dark:text-indigo-950/70', accent: 'text-indigo-700 dark:text-indigo-300' },
 };
 
-// Silueta exacta de sello postal troquelado (120x156) con dientes semicirculares en los 4 lados
 const STAMP_SILHOUETTE_PATH = (() => {
   const parts: string[] = ['M 0 0'];
   for (let x = 0; x < 120; x += 12) {
@@ -253,7 +244,7 @@ function StampAlbumItem({ row, onClick }: StampAlbumItemProps) {
 export function PassportStampsModal({ lang, snapshot, visitedSpots, onExplore, onClose }: PassportStampsModalProps) {
   const c = COPY[lang] ?? COPY.ES;
   const { navigateToRankings } = useApp();
-  const [tab, setTab] = useState<'stamped' | 'all' | 'pending'>('stamped');
+  const [tab, setTab] = useState<'stamped' | 'all'>('stamped');
   const [continentFilter, setContinentFilter] = useState<'all' | ContinentId>('all');
 
   const openCountryInRankings = (row: ConquestRow) => {
@@ -309,8 +300,7 @@ export function PassportStampsModal({ lang, snapshot, visitedSpots, onExplore, o
 
   const rows = useMemo<ConquestRow[]>(() => {
     if (tab === 'stamped') return continentCountries.filter((r) => r.visited);
-    if (tab === 'pending') return continentCountries.filter((r) => !r.visited);
-    return [...continentCountries].sort((a, b) => Number(b.visited) - Number(a.visited));
+    return continentCountries;
   }, [continentCountries, tab]);
 
   const ehRow = snapshot.countries.find((r) => r.id === 'EH');
@@ -326,7 +316,6 @@ export function PassportStampsModal({ lang, snapshot, visitedSpots, onExplore, o
         aria-label={c.title}
         className="relative w-full max-w-2xl max-h-[88vh] flex flex-col rounded-3xl bg-[#fbf7ec] dark:bg-slate2-900 border-2 border-amber-200/80 dark:border-slate2-700 shadow-2xl overflow-hidden animate-popIn"
       >
-        {/* Cabecera estilo libreta de pasaporte */}
         <div className="shrink-0 bg-gradient-to-r from-[#0f2942] via-[#133b5c] to-[#0284C7] text-white px-5 py-4 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <span className="grid place-items-center w-10 h-10 rounded-xl bg-white/15 border border-white/25 shrink-0">
@@ -354,7 +343,6 @@ export function PassportStampsModal({ lang, snapshot, visitedSpots, onExplore, o
           </div>
         </div>
 
-        {/* Tarjeta de progreso dinámico del filtro + Pestañas + Continentes */}
         <div className="shrink-0 px-5 pt-3 pb-2.5 border-b border-amber-200/60 dark:border-slate2-800 space-y-2.5 bg-[#f7f1e1] dark:bg-slate2-950/50">
           <div className="p-2.5 rounded-2xl bg-white/80 dark:bg-slate2-900/90 border border-amber-200/70 dark:border-slate2-800">
             <div className="flex items-center justify-between gap-2 text-xs mb-1.5">
@@ -377,7 +365,6 @@ export function PassportStampsModal({ lang, snapshot, visitedSpots, onExplore, o
             {([
               ['stamped', `${c.tabStamped} (${continentVisitedCount})`],
               ['all', `${c.tabAll} (${activeTotal})`],
-              ['pending', `${c.tabPending} (${activeTotal - continentVisitedCount})`],
             ] as const).map(([id, label]) => (
               <button
                 key={id}
@@ -429,9 +416,8 @@ export function PassportStampsModal({ lang, snapshot, visitedSpots, onExplore, o
           </div>
         </div>
 
-        {/* Hojas limpias del álbum de sellos */}
         <div className="flex-1 overflow-y-auto p-5 space-y-6">
-          {ehRow && ehRow.visited && tab !== 'pending' && (continentFilter === 'all' || continentFilter === 'europe') && (
+          {ehRow && ehRow.visited && (continentFilter === 'all' || continentFilter === 'europe') && (
             <div className="p-3.5 rounded-2xl bg-white/85 dark:bg-slate2-850 border border-emerald-300/80 dark:border-emerald-800/50">
               <div className="flex items-center justify-between gap-2 mb-2">
                 <div className="flex items-center gap-2 text-xs font-700 text-forest-800 dark:text-sand-100">
