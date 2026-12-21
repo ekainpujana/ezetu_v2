@@ -215,6 +215,11 @@ export function ConquestCelebrationModal({
     continentTotal > 0 ? (continentPrev / continentTotal) * 100 : 0,
   );
 
+  useEffect(() => {
+    setExtIndex(0);
+    setImgLoaded(false);
+  }, [kind, row.id]);
+
   // Animar la barra de progreso desde el valor anterior al nuevo tras el impacto
   useEffect(() => {
     const targetPct = continentTotal > 0 ? (continentCurr / continentTotal) * 100 : 0;
@@ -357,13 +362,11 @@ export function ConquestCelebrationModal({
 
         {/* Escenario central interactivo (Sello o Postal + Onda + Confeti) */}
         <div className="relative py-5 px-6 flex flex-col items-center justify-center overflow-hidden">
-          {/* Onda expansiva en el impacto */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute w-40 h-40 rounded-full border-2 border-amber-300/80 animate-ezetu-shockwave"
           />
 
-          {/* Confeti radial */}
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 grid place-items-center">
             {confettiParticles.map((p) => (
               <span
@@ -375,14 +378,11 @@ export function ConquestCelebrationModal({
           </div>
 
           {kind === 'country' ? (
-            /* === SELLO DE PAÍS CON EFECTO 3D HOLOGRÁFICO === */
             <div
               onPointerMove={handlePointerMove}
               onPointerLeave={resetTilt}
               className="relative z-10 cursor-grab active:cursor-grabbing py-1"
-              style={{
-                perspective: '900px',
-              }}
+              style={{ perspective: '900px' }}
             >
               <div
                 className="relative w-40 sm:w-44 aspect-[2/3] transition-transform duration-150 ease-out animate-ezetu-stamp-slam"
@@ -411,7 +411,6 @@ export function ConquestCelebrationModal({
                   </div>
                 )}
 
-                {/* Brillo diagonal inicial + reflejo holográfico al mover */}
                 <div className="pointer-events-none absolute inset-2 overflow-hidden rounded-xl">
                   <div className="absolute inset-y-0 w-1/2 bg-gradient-to-r from-transparent via-white/45 to-transparent animate-ezetu-shimmer-sweep" />
                   {tilt.active && (
@@ -426,7 +425,6 @@ export function ConquestCelebrationModal({
               </div>
             </div>
           ) : (
-            /* === POSTAL DE CAPITAL ILUMINADA + GIRO 3D === */
             <div
               onPointerMove={handlePointerMove}
               onPointerLeave={resetTilt}
@@ -483,21 +481,6 @@ export function ConquestCelebrationModal({
                       className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-300 ${imgLoaded ? 'opacity-100' : 'opacity-0'}`}
                     />
                   )}
-
-                  {!showFallback && (
-                    <img
-                      src={assetSrc}
-                      alt={row.name}
-                      decoding="async"
-                      onLoad={() => setImgLoaded(true)}
-                      onError={() => {
-                        setImgLoaded(false);
-                        setExtIndex((prev) => prev + 1);
-                      }}
-                      className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-300 ${imgLoaded ? 'opacity-100' : 'opacity-0'}`}
-                    />
-                  )}
-                </div>
 
                   <div className="pointer-events-none absolute inset-0 overflow-hidden">
                     <div className="absolute inset-y-0 w-1/2 bg-gradient-to-r from-transparent via-white/40 to-transparent animate-ezetu-shimmer-sweep" />
