@@ -672,6 +672,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     } catch { /* ignore */ }
     replaceFollowedUsers([]);
     setVisitedSpotIds(new Set());
+    setNewlyVisitedSpotIds([]);
     setSavedSpotIds([]);
     setLikedPhotoIds([]);
     setUserReviews({});
