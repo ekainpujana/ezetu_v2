@@ -35,7 +35,7 @@ function ConquestCelebrationInner() {
       const pendingSet = new Set(newlyVisitedSpotIds);
 
       const prevSpots = spots.filter((s) => visitedSpotIds.has(s.id) && !pendingSet.has(s.id));
-      const currSpots = spots.filter((s) => visitedSpotIds.has(s.id));
+      const currSpots = spots.filter((s) => visitedSpotIds.has(s.id) || pendingSet.has(s.id));
 
       const prevSnap = buildConquest(passLang, prevSpots);
       const currSnap = buildConquest(passLang, currSpots);
