@@ -17,6 +17,7 @@ import { ModerationPanel } from '@/components/ModerationPanel';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { AuthModal } from '@/components/AuthModal';
 import { WelcomeBanner } from '@/components/WelcomeBanner';
+import { ConquestCelebrationLayer } from '@/components/passport/ConquestCelebrationLayer';
 import { CircleCheck as CheckCircle2, X } from 'lucide-react';
 import type { LangCode } from '@/lib/types';
 
