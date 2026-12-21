@@ -92,9 +92,9 @@ function ConquestCelebrationInner() {
       return;
     }
 
-    // Respaldo por si se acaba de crear un lugar nuevo y tarda unos segundos en refrescar spots
-    const fallbackTimer = window.setTimeout(processPending, 3500);
-    return () => window.clearTimeout(fallbackTimer);
+    // Espera hasta 10 s si el lugar es recién creado hasta que refresque la lista de spots
+    const staleTimer = window.setTimeout(() => consumeNewlyVisitedSpotIds(newlyVisitedSpotIds), 10000);
+    return () => window.clearTimeout(staleTimer);
   }, [user, lang, spots, spotsLoading, visitedSpotIds, newlyVisitedSpotIds, consumeNewlyVisitedSpotIds]);
 
   const current = queue[0];
