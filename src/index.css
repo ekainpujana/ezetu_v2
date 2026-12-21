@@ -185,3 +185,113 @@ img {
   70% { transform: scale(1.8); opacity: 0; }
   100% { transform: scale(1.8); opacity: 0; }
 }
+
+/* === Celebración épica de Sellos y Postales === */
+@keyframes ezetu-stamp-slam {
+  0% {
+    opacity: 0;
+    transform: scale(2.5) rotate(-18deg) translateY(-38px);
+    filter: brightness(1.45);
+  }
+  58% {
+    opacity: 1;
+    transform: scale(0.92) rotate(4deg) translateY(0);
+    filter: brightness(1.12);
+  }
+  78% {
+    transform: scale(1.06) rotate(-2deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+    filter: brightness(1);
+  }
+}
+
+@keyframes ezetu-postcard-reveal {
+  0% {
+    opacity: 0;
+    transform: perspective(900px) rotateY(-70deg) scale(0.82);
+    filter: grayscale(1) brightness(0.45);
+  }
+  55% {
+    opacity: 1;
+    transform: perspective(900px) rotateY(8deg) scale(1.04);
+    filter: grayscale(0.2) brightness(1.18);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(900px) rotateY(0deg) scale(1);
+    filter: grayscale(0) brightness(1);
+  }
+}
+
+@keyframes ezetu-impact-shake {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  20% { transform: translate3d(-4px, 3px, 0) rotate(-0.4deg); }
+  45% { transform: translate3d(4px, -3px, 0) rotate(0.4deg); }
+  70% { transform: translate3d(-2px, 2px, 0); }
+}
+
+@keyframes ezetu-shockwave {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.45);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.25);
+  }
+}
+
+@keyframes ezetu-confetti {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(0.4) rotate(0deg);
+  }
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--tx), var(--ty), 0) scale(1) rotate(var(--rot));
+  }
+}
+
+@keyframes ezetu-shimmer-sweep {
+  0% {
+    transform: translateX(-140%) skewX(-22deg);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: translateX(220%) skewX(-22deg);
+    opacity: 0;
+  }
+}
+
+.animate-ezetu-stamp-slam {
+  animation: ezetu-stamp-slam 0.58s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-ezetu-postcard-reveal {
+  animation: ezetu-postcard-reveal 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-ezetu-impact {
+  animation: ezetu-impact-shake 0.32s ease-out 0.24s both;
+}
+
+.animate-ezetu-shockwave {
+  animation: ezetu-shockwave 0.78s cubic-bezier(0.16, 1, 0.3, 1) 0.22s both;
+}
+
+.animate-ezetu-confetti {
+  animation: ezetu-confetti 1.15s cubic-bezier(0.16, 1, 0.3, 1) var(--delay, 0.2s) both;
+}
+
+.animate-ezetu-shimmer-sweep {
+  animation: ezetu-shimmer-sweep 1.25s ease-in-out 0.65s both;
+}
