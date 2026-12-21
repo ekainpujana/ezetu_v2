@@ -517,6 +517,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const toggleVisited = useCallback((spotId: string) => {
     const wasVisited = visitedSpotIds.has(spotId);
+    if (!wasVisited && user) {
+      setNewlyVisitedSpotIds((prev) => (prev.includes(spotId) ? prev : [...prev, spotId]));
+    }
     setVisitedSpotIds((prev) => {
       const next = new Set(prev);
       if (wasVisited) next.delete(spotId);
@@ -545,9 +548,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
     } else {
       showToast(lang === 'EUS' ? 'Lekua zure Pasaporteara gehitu da' : t('visitedToast'), '🎉');
     }
-  }, [visitedSpotIds, showToast, t, lang]);
+  }, [visitedSpotIds, user, showToast, t, lang]);
 
   const ensureVisited = useCallback((spotId: string) => {
+    if (!visitedSpotIds.has(spotId) && user) {
+      setNewlyVisitedSpotIds((prev) => (prev.includes(spotId) ? prev : [...prev, spotId]));
+    }
     setVisitedSpotIds((prev) => {
       if (prev.has(spotId)) return prev;
       const next = new Set(prev);
@@ -555,7 +561,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       return next;
     });
     markVisited(spotId).catch(() => {});
-  }, []);
+  }, [visitedSpotIds, user]);
 
   const toggleSaved = useCallback((spotId: string) => {
     const exists = savedSpotIds.includes(spotId);
