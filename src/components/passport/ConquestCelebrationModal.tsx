@@ -443,41 +443,47 @@ export function ConquestCelebrationModal({
               >
                 {/* Cara Frontal */}
                 <div
-                  className="absolute inset-0 rounded-2xl overflow-hidden border-2 border-amber-200/70 shadow-[0_16px_36px_rgba(0,0,0,0.65)]"
+                  className="absolute inset-0 rounded-2xl overflow-hidden border-2 border-amber-200/70 shadow-[0_16px_36px_rgba(0,0,0,0.65)] bg-[#0f2942]"
                   style={{ backfaceVisibility: 'hidden' }}
                 >
-                  {!showFallback ? (
+                  <div className="w-full h-full bg-gradient-to-br from-[#1b3a5c] via-[#8c3d1e] to-[#f59e0b] p-4 flex flex-col justify-between relative">
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-0 opacity-45"
+                      style={{
+                        background: 'radial-gradient(circle at 75% 25%, rgba(253,224,71,0.75), transparent 55%)',
+                      }}
+                    />
+                    <div className="relative flex items-center justify-between">
+                      <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-black/35 backdrop-blur-sm text-[10px] font-700 tracking-wider uppercase text-amber-100">
+                        <FlagIcon code={row.id} isEH={row.ikurrina} className="w-4 h-3" />
+                        {row.sub}
+                      </span>
+                      <span className="font-mono text-xs font-800 px-2 py-0.5 rounded-md border border-white/40 text-white/90">
+                        {row.id}
+                      </span>
+                    </div>
+                    <div className="relative text-left">
+                      <div className="font-display text-2xl sm:text-3xl font-800 text-white drop-shadow-md leading-none">
+                        {row.name}
+                      </div>
+                    </div>
+                  </div>
+
+                  {!showFallback && (
                     <img
                       src={assetSrc}
                       alt={row.name}
-                      onError={() => setExtIndex((prev) => prev + 1)}
-                      className="w-full h-full object-cover"
+                      decoding="async"
+                      onLoad={() => setImgLoaded(true)}
+                      onError={() => {
+                        setImgLoaded(false);
+                        setExtIndex((prev) => prev + 1);
+                      }}
+                      className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-300 ${imgLoaded ? 'opacity-100' : 'opacity-0'}`}
                     />
-                  ) : (
-                    <div className="w-full h-full bg-gradient-to-br from-[#1b3a5c] via-[#8c3d1e] to-[#f59e0b] p-4 flex flex-col justify-between relative">
-                      <div
-                        aria-hidden="true"
-                        className="absolute inset-0 opacity-45"
-                        style={{
-                          background: 'radial-gradient(circle at 75% 25%, rgba(253,224,71,0.75), transparent 55%)',
-                        }}
-                      />
-                      <div className="relative flex items-center justify-between">
-                        <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-black/35 backdrop-blur-sm text-[10px] font-700 tracking-wider uppercase text-amber-100">
-                          <FlagIcon code={row.id} isEH={row.ikurrina} className="w-4 h-3" />
-                          {row.sub}
-                        </span>
-                        <span className="font-mono text-xs font-800 px-2 py-0.5 rounded-md border border-white/40 text-white/90">
-                          {row.id}
-                        </span>
-                      </div>
-                      <div className="relative text-left">
-                        <div className="font-display text-2xl sm:text-3xl font-800 text-white drop-shadow-md leading-none">
-                          {row.name}
-                        </div>
-                      </div>
-                    </div>
                   )}
+                </div>
 
                   <div className="pointer-events-none absolute inset-0 overflow-hidden">
                     <div className="absolute inset-y-0 w-1/2 bg-gradient-to-r from-transparent via-white/40 to-transparent animate-ezetu-shimmer-sweep" />
