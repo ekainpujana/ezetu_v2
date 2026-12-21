@@ -2,11 +2,12 @@ import { useState, type ReactNode } from 'react';
 import { CircleCheck as CheckCircle2, Hourglass, Globe2, Landmark, Map as MapIcon, Heart } from 'lucide-react';
 import { PassportModal } from './PassportModal';
 import { AnimatedBar } from './AnimatedBar';
-import { WorldChecklistModal, CONTINENT_KEYS } from './WorldChecklistModal';
+import { CONTINENT_KEYS } from './WorldChecklistModal';
 import type { LangCode, Spot } from '@/lib/types';
 import { type PassportT, type PassportLang, passportLocale } from '@/lib/passport-strings';
 import type { ConquestSnapshot } from '@/lib/passport-conquest';
 import { PassportStampsModal } from './PassportStampsModal';
+import { PassportPostcardsModal } from './PassportPostcardsModal';
 
 const TO_APP_LANG: Record<PassportLang, LangCode> = {
   es: 'ES', eu: 'EUS', en: 'EN', pt: 'PT', fr: 'FR', de: 'DE', it: 'IT',
