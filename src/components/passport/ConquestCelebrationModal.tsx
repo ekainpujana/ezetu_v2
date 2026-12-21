@@ -478,7 +478,7 @@ export function ConquestCelebrationModal({
                         setImgLoaded(false);
                         setExtIndex((prev) => prev + 1);
                       }}
-                      className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-300 ${imgLoaded ? 'opacity-100' : 'opacity-0'}`}
+                      className={`absolute inset-0 w-full h-full object-cover scale-[1.03] transition-opacity duration-300 ${imgLoaded ? 'opacity-100' : 'opacity-0'}`}
                     />
                   )}
 
