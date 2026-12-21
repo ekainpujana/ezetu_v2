@@ -107,6 +107,8 @@ interface AppCtx {
   visitedSpotIds: Set<string>;
   toggleVisited: (spotId: string) => void;
   ensureVisited: (spotId: string) => void;
+  newlyVisitedSpotIds: string[];
+  consumeNewlyVisitedSpotIds: (ids: string[]) => void;
   savedSpotIds: string[];
   toggleSaved: (spotId: string) => void;
   isSaved: (spotId: string) => boolean;
