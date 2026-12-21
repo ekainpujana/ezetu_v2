@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { supabase } from '@/lib/supabase';
 import { useApp } from '@/lib/app-context';
 import { useSpots } from '@/lib/data';
 import { buildConquest } from '@/lib/passport-conquest';
@@ -96,6 +97,20 @@ function ConquestCelebrationInner() {
     const staleTimer = window.setTimeout(() => consumeNewlyVisitedSpotIds(newlyVisitedSpotIds), 10000);
     return () => window.clearTimeout(staleTimer);
   }, [user, lang, spots, spotsLoading, visitedSpotIds, newlyVisitedSpotIds, consumeNewlyVisitedSpotIds]);
+
+  // Precarga en segundo plano las imágenes de toda la cola mientras ves el primer logro
+  useEffect(() => {
+    if (queue.length === 0) return;
+    for (const item of queue) {
+      const bucket = item.kind === 'country' ? 'stamps' : 'postcards';
+      const fileName = `${item.row.id.toLowerCase()}.webp`;
+      const url = supabase
+        ? supabase.storage.from(bucket).getPublicUrl(fileName).data.publicUrl
+        : `https://rbleiikyergtuxqldxfh.supabase.co/storage/v1/object/public/${bucket}/${fileName}`;
+      const img = new Image();
+      img.src = url;
+    }
+  }, [queue]);
 
   const current = queue[0];
   if (!current) return null;
