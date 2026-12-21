@@ -483,6 +483,20 @@ export function ConquestCelebrationModal({
                       className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-300 ${imgLoaded ? 'opacity-100' : 'opacity-0'}`}
                     />
                   )}
+
+                  {!showFallback && (
+                    <img
+                      src={assetSrc}
+                      alt={row.name}
+                      decoding="async"
+                      onLoad={() => setImgLoaded(true)}
+                      onError={() => {
+                        setImgLoaded(false);
+                        setExtIndex((prev) => prev + 1);
+                      }}
+                      className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-300 ${imgLoaded ? 'opacity-100' : 'opacity-0'}`}
+                    />
+                  )}
                 </div>
 
                   <div className="pointer-events-none absolute inset-0 overflow-hidden">
