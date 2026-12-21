@@ -266,6 +266,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [lightboxAwardLabels, setLightboxAwardLabels] = useState<Record<string, string> | null>(null);
 
   const [visitedSpotIds, setVisitedSpotIds] = useState<Set<string>>(() => new Set());
+  const [newlyVisitedSpotIds, setNewlyVisitedSpotIds] = useState<string[]>([]);
+  const consumeNewlyVisitedSpotIds = useCallback((ids: string[]) => {
+    if (ids.length === 0) return;
+    const drop = new Set(ids);
+    setNewlyVisitedSpotIds((prev) => prev.filter((id) => !drop.has(id)));
+  }, []);
   const [savedSpotIds, setSavedSpotIds] = useState<string[]>([]);
   const [likedPhotoIds, setLikedPhotoIds] = useState<string[]>([]);
   const [userReviews, setUserReviews] = useState<Record<string, UserReview>>({});
