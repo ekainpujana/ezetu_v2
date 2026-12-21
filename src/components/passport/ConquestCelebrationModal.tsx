@@ -208,6 +208,7 @@ export function ConquestCelebrationModal({
   const { kind, row, continentPrev, continentCurr, continentTotal, worldCurr, worldTotal } = item;
 
   const [extIndex, setExtIndex] = useState(0);
+  const [imgLoaded, setImgLoaded] = useState(false);
   const [flipped, setFlipped] = useState(false);
   const [tilt, setTilt] = useState({ rx: 0, ry: 0, gx: 50, gy: 50, active: false });
   const [barPct, setBarPct] = useState(() =>
