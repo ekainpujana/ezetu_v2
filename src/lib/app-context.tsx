@@ -797,6 +797,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     visitedSpotIds: user ? visitedSpotIds : EMPTY_SET,
     toggleVisited,
     ensureVisited,
+    newlyVisitedSpotIds: user ? newlyVisitedSpotIds : EMPTY_STRINGS,
+    consumeNewlyVisitedSpotIds,
     savedSpotIds: user ? savedSpotIds : EMPTY_STRINGS,
     toggleSaved,
     isSaved: user ? isSaved : RETURN_FALSE,
