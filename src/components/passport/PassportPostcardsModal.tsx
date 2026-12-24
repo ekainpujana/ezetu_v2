@@ -212,13 +212,27 @@ function PostcardAlbumItem({ row, onClick }: PostcardAlbumItemProps) {
   }, [row.id]);
 
   if (!row.visited) {
+    const ghostSrc = getPostcardUrl(row.id, 'webp');
     return (
       <button
         type="button"
         onClick={onClick}
         className="group flex flex-col items-center text-center select-none cursor-pointer transition-transform hover:scale-[1.02] active:scale-95"
       >
-        <div className="w-full aspect-[3/2] rounded-2xl bg-[#d6d8de] dark:bg-[#d6d8de]/80 shadow-sm" />
+        <div className="relative w-full aspect-[3/2] rounded-2xl overflow-hidden bg-[#d6d8de]/75 dark:bg-slate-300/20 shadow-sm">
+          <img
+            src={ghostSrc}
+            alt=""
+            aria-hidden="true"
+            loading="lazy"
+            decoding="async"
+            onLoad={() => setImgLoaded(true)}
+            onError={() => setImgLoaded(false)}
+            className={`pointer-events-none absolute inset-0 w-full h-full object-cover scale-[1.03] grayscale contrast-75 blur-[2.5px] transition-opacity duration-300 ${
+              imgLoaded ? 'opacity-25 group-hover:opacity-35' : 'opacity-0'
+            }`}
+          />
+        </div>
         <div className="mt-2 flex items-center justify-center gap-1.5 max-w-full px-1 opacity-60 group-hover:opacity-90 transition-opacity">
           <FlagIcon code={row.id} isEH={row.ikurrina} className="w-4 h-3 shrink-0 grayscale" />
           <span className="text-xs font-600 text-forest-800 dark:text-sand-300 truncate">
