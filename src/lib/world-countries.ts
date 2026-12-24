@@ -75,7 +75,7 @@ const ROWS: Row[] = [
   ['ID', 'asia', 'Indonesia', 'Indonesia', 'Indonesia', 'Yakarta', 'Jakarta', 'Jakarta'],
   ['IR', 'asia', 'Irán', 'Iran', 'Iran', 'Teherán', 'Tehran', 'Teheran'],
   ['IQ', 'asia', 'Irak', 'Iraq', 'Irak', 'Bagdad', 'Baghdad', 'Bagdad'],
-  ['IL', 'asia', 'Israel', 'Israel', 'Israel', 'Jerusalén', 'Jerusalem', 'Jerusalem'],
+  ['IL', 'asia', 'Israel', 'Israel', 'Israel', 'Tel Aviv', 'Tel Aviv', 'Tel Aviv'],
   ['JP', 'asia', 'Japón', 'Japan', 'Japonia', 'Tokio', 'Tokyo', 'Tokio'],
   ['JO', 'asia', 'Jordania', 'Jordan', 'Jordania', 'Amán', 'Amman', 'Amman'],
   ['KZ', 'asia', 'Kazajistán', 'Kazakhstan', 'Kazakhstan', 'Astaná', 'Astana', 'Astana'],
