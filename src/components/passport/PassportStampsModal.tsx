@@ -21,6 +21,9 @@ const EH_TERRITORIES = ['Bizkaia', 'Gipuzkoa', 'Araba', 'Nafarroa', 'Lapurdi', '
 
 const CONTINENT_IDS: ContinentId[] = ['europe', 'americas', 'asia', 'africa', 'oceania', 'antarctica'];
 
+const STAMP_EXTS = ['webp', 'jpg'] as const;
+const SUPABASE_STAMPS_PUBLIC_URL = 'https://rbleiikyergtuxqldxfh.supabase.co/storage/v1/object/public/stamps';
+
 const COPY: Record<LangCode, {
   title: string;
   worldScope: string;
@@ -174,18 +177,20 @@ interface StampAlbumItemProps {
 }
 
 function StampAlbumItem({ row, onClick }: StampAlbumItemProps) {
-  const fileName = `${row.id.toLowerCase()}.webp`;
-  const stampSrc = supabase
-    ? supabase.storage.from('stamps').getPublicUrl(fileName).data.publicUrl
-    : `/stamps/${fileName}`;
-
-  const [imgError, setImgError] = useState(false);
+  const [extIndex, setExtIndex] = useState(0);
+  const [ghostLoaded, setGhostLoaded] = useState(false);
 
   useEffect(() => {
-    setImgError(false);
-  }, [stampSrc]);
+    setExtIndex(0);
+    setGhostLoaded(false);
+  }, [row.id]);
 
   if (!row.visited) {
+    const ghostFile = `${row.id.toLowerCase()}.webp`;
+    const ghostSrc = supabase
+      ? supabase.storage.from('stamps').getPublicUrl(ghostFile).data.publicUrl
+      : `${SUPABASE_STAMPS_PUBLIC_URL}/${ghostFile}`;
+
     return (
       <button
         type="button"
@@ -193,7 +198,19 @@ function StampAlbumItem({ row, onClick }: StampAlbumItemProps) {
         className="group flex flex-col items-center text-center select-none cursor-pointer transition-transform hover:scale-[1.03] active:scale-95"
       >
         <div className="relative w-32 sm:w-36 aspect-[2/3] p-[3px]">
-          <StampSilhouetteSvg className="w-full h-full text-[#d6d8de] dark:text-[#d6d8de]/80 drop-shadow-sm" />
+          <StampSilhouetteSvg className="w-full h-full text-[#d6d8de]/75 dark:text-slate-300/20 drop-shadow-sm" />
+          <img
+            src={ghostSrc}
+            alt=""
+            aria-hidden="true"
+            loading="lazy"
+            decoding="async"
+            onLoad={() => setGhostLoaded(true)}
+            onError={() => setGhostLoaded(false)}
+            className={`pointer-events-none absolute inset-0 w-full h-full object-contain grayscale contrast-75 blur-[2px] transition-opacity duration-300 ${
+              ghostLoaded ? 'opacity-25 group-hover:opacity-35' : 'opacity-0'
+            }`}
+          />
         </div>
         <div className="mt-2 flex items-center justify-center gap-1.5 max-w-full px-1 opacity-60 group-hover:opacity-90 transition-opacity">
           <FlagIcon code={row.id} isEH={row.ikurrina} className="w-4 h-3 shrink-0 grayscale" />
@@ -205,6 +222,14 @@ function StampAlbumItem({ row, onClick }: StampAlbumItemProps) {
     );
   }
 
+  const showFallback = extIndex >= STAMP_EXTS.length;
+  const fileName = !showFallback ? `${row.id.toLowerCase()}.${STAMP_EXTS[extIndex]}` : '';
+  const stampSrc = !showFallback
+    ? (supabase
+        ? supabase.storage.from('stamps').getPublicUrl(fileName).data.publicUrl
+        : `${SUPABASE_STAMPS_PUBLIC_URL}/${fileName}`)
+    : '';
+
   return (
     <button
       type="button"
@@ -212,12 +237,12 @@ function StampAlbumItem({ row, onClick }: StampAlbumItemProps) {
       className="group flex flex-col items-center text-center select-none cursor-pointer transition-transform hover:scale-105 hover:-translate-y-0.5 active:scale-95"
     >
       <div className="relative w-32 sm:w-36 aspect-[2/3]">
-        {!imgError ? (
+        {!showFallback ? (
           <img
             src={stampSrc}
             alt={row.name}
             loading="lazy"
-            onError={() => setImgError(true)}
+            onError={() => setExtIndex((prev) => prev + 1)}
             className="absolute inset-0 w-full h-full object-contain drop-shadow-[0_6px_14px_rgba(0,0,0,0.28)]"
           />
         ) : (
