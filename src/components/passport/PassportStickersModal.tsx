@@ -20,8 +20,8 @@ interface PassportStickersModalProps {
 }
 
 const SUPABASE_STICKERS_PUBLIC_URL = 'https://rbleiikyergtuxqldxfh.supabase.co/storage/v1/object/public/stickers';
-const STICKERS_PER_PAGE = 6;
 const PAGES: StickerPage[] = ['cartografo', 'ojo', 'guia', 'rutas', 'mundo'];
+const BOOK_SCOPES: ('all' | StickerPage)[] = ['all', ...PAGES];
 
 const UI: Record<PassportLang, {
   albumTitle: string;
@@ -270,13 +270,17 @@ export function PassportStickersModal({ lang, passLang, stickers, onClose }: Pas
   const ui = UI[passLang] ?? UI.es;
   const [statusFilter, setStatusFilter] = useState<'all' | 'unlocked' | 'locked'>('all');
   const [pageFilter, setPageFilter] = useState<'all' | StickerPage>('all');
-  const [bookPage, setBookPage] = useState(0);
   const [selected, setSelected] = useState<StickerItem | null>(null);
 
-  const unlockedCount = useMemo(() => stickers.filter((s) => s.unlocked).length, [stickers]);
-  const totalCount = stickers.length;
-  const globalPct = totalCount > 0 ? ((unlockedCount / totalCount) * 100).toFixed(1) : '0.0';
-  const pctLabel = passLang === 'eu' ? `% ${globalPct}` : `${globalPct}%`;
+  const scopeStickers = useMemo(
+    () => (pageFilter === 'all' ? stickers : stickers.filter((s) => s.page === pageFilter)),
+    [stickers, pageFilter],
+  );
+  const scopeUnlocked = useMemo(() => scopeStickers.filter((s) => s.unlocked).length, [scopeStickers]);
+  const scopeTotal = scopeStickers.length;
+  const scopePct = scopeTotal > 0 ? ((scopeUnlocked / scopeTotal) * 100).toFixed(1) : '0.0';
+  const pctLabel = passLang === 'eu' ? `% ${scopePct}` : `${scopePct}%`;
+  const scopeName = pageFilter === 'all' ? ui.albumTitle : ui.pages[pageFilter];
 
   const closestThree = useMemo(
     () =>
@@ -287,22 +291,13 @@ export function PassportStickersModal({ lang, passLang, stickers, onClose }: Pas
     [stickers],
   );
 
-  const filtered = useMemo(() => {
-    return stickers.filter((s) => {
-      if (pageFilter !== 'all' && s.page !== pageFilter) return false;
-      if (statusFilter === 'unlocked' && !s.unlocked) return false;
-      if (statusFilter === 'locked' && s.unlocked) return false;
-      return true;
-    });
-  }, [stickers, pageFilter, statusFilter]);
+  const visible = useMemo(() => {
+    if (statusFilter === 'unlocked') return scopeStickers.filter((s) => s.unlocked);
+    if (statusFilter === 'locked') return scopeStickers.filter((s) => !s.unlocked);
+    return scopeStickers;
+  }, [scopeStickers, statusFilter]);
 
-  useEffect(() => {
-    setBookPage(0);
-  }, [statusFilter, pageFilter]);
-
-  const totalBookPages = Math.max(1, Math.ceil(filtered.length / STICKERS_PER_PAGE));
-  const safeBookPage = Math.min(bookPage, totalBookPages - 1);
-  const pageItems = filtered.slice(safeBookPage * STICKERS_PER_PAGE, (safeBookPage + 1) * STICKERS_PER_PAGE);
+  const bookPage = Math.max(0, BOOK_SCOPES.indexOf(pageFilter));
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -310,14 +305,16 @@ export function PassportStickersModal({ lang, passLang, stickers, onClose }: Pas
         if (selected) setSelected(null);
         else onClose();
       } else if (!selected && e.key === 'ArrowRight') {
-        setBookPage((p) => Math.min(totalBookPages - 1, p + 1));
+        const nextIdx = Math.min(BOOK_SCOPES.length - 1, bookPage + 1);
+        setPageFilter(BOOK_SCOPES[nextIdx] ?? 'all');
       } else if (!selected && e.key === 'ArrowLeft') {
-        setBookPage((p) => Math.max(0, p - 1));
+        const prevIdx = Math.max(0, bookPage - 1);
+        setPageFilter(BOOK_SCOPES[prevIdx] ?? 'all');
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [onClose, selected, totalBookPages]);
+  }, [onClose, selected, bookPage]);
 
   if (typeof document === 'undefined') return null;
 
@@ -338,7 +335,7 @@ export function PassportStickersModal({ lang, passLang, stickers, onClose }: Pas
               </span>
               <div className="min-w-0">
                 <h2 className="font-display text-lg sm:text-xl font-700 leading-tight truncate">{ui.albumTitle}</h2>
-                <p className="text-xs text-white/85 truncate">{ui.progressText(unlockedCount, totalCount)}</p>
+                <p className="text-xs text-white/85 truncate">{ui.progressText(scopeUnlocked, scopeTotal)}</p>
               </div>
             </div>
 
@@ -362,7 +359,7 @@ export function PassportStickersModal({ lang, passLang, stickers, onClose }: Pas
             <div className="p-2.5 rounded-2xl bg-white/80 dark:bg-slate2-900/90 border border-amber-200/70 dark:border-slate2-800">
               <div className="flex items-center justify-between gap-2 text-xs mb-1.5">
                 <span className="font-700 text-forest-800 dark:text-sand-100 truncate">
-                  {ui.albumTitle} · <span className="font-600 text-forest-700/70 dark:text-sand-300/70">{unlockedCount} / {totalCount}</span>
+                  {scopeName} · <span className="font-600 text-forest-700/70 dark:text-sand-300/70">{scopeUnlocked} / {scopeTotal}</span>
                 </span>
                 <span className="px-2 py-0.5 rounded-full bg-[#0284C7]/15 text-[#0284C7] dark:text-sky-300 font-800 text-[11px] shrink-0">
                   {pctLabel}
@@ -371,16 +368,16 @@ export function PassportStickersModal({ lang, passLang, stickers, onClose }: Pas
               <div className="h-2 w-full rounded-full bg-amber-100 dark:bg-slate2-800 overflow-hidden">
                 <div
                   className="h-full rounded-full bg-gradient-to-r from-[#0f2942] via-[#0284C7] to-amber-500 transition-all duration-500"
-                  style={{ width: `${unlockedCount === 0 ? 0 : Math.min(100, Math.max(2, Number(globalPct)))}%` }}
+                  style={{ width: `${scopeUnlocked === 0 ? 0 : Math.min(100, Math.max(2, Number(scopePct)))}%` }}
                 />
               </div>
             </div>
 
             <div className="flex flex-wrap items-center gap-1.5">
               {([
-                ['all', `${ui.filterAll} (${totalCount})`],
-                ['unlocked', `${ui.filterUnlocked} (${unlockedCount})`],
-                ['locked', `${ui.filterLocked} (${totalCount - unlockedCount})`],
+                ['all', `${ui.filterAll} (${scopeTotal})`],
+                ['unlocked', `${ui.filterUnlocked} (${scopeUnlocked})`],
+                ['locked', `${ui.filterLocked} (${scopeTotal - scopeUnlocked})`],
               ] as const).map(([id, label]) => (
                 <button
                   key={id}
@@ -432,7 +429,7 @@ export function PassportStickersModal({ lang, passLang, stickers, onClose }: Pas
           </div>
 
           <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
-            {closestThree.length > 0 && safeBookPage === 0 && statusFilter !== 'unlocked' && pageFilter === 'all' && (
+            {closestThree.length > 0 && statusFilter !== 'unlocked' && pageFilter === 'all' && (
               <div className="p-3 rounded-2xl bg-gradient-to-r from-amber-50 via-white to-sky-50/70 dark:from-amber-950/30 dark:via-slate2-850 dark:to-sky-950/30 border border-amber-300/75 dark:border-amber-700/45">
                 <div className="flex items-center gap-1.5 text-[11px] font-700 text-terracotta-600 dark:text-terracotta-300 mb-2">
                   <Flame className="w-3.5 h-3.5" />
@@ -463,19 +460,20 @@ export function PassportStickersModal({ lang, passLang, stickers, onClose }: Pas
               </div>
             )}
 
-            {filtered.length === 0 ? (
-              <p className="py-12 text-center text-sm text-forest-800/70 dark:text-sand-300/70">
-                {ui.emptyFilter}
-              </p>
-            ) : (
-              <AlbumBookPager
-                page={safeBookPage}
-                totalPages={totalBookPages}
-                onPageChange={setBookPage}
-                lang={lang}
-              >
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-5">
-                  {pageItems.map((s) => (
+            <AlbumBookPager
+              page={bookPage}
+              totalPages={BOOK_SCOPES.length}
+              pageLabel={pageFilter === 'all' ? ui.allPages : ui.pages[pageFilter]}
+              onPageChange={(idx) => setPageFilter(BOOK_SCOPES[idx] ?? 'all')}
+              lang={lang}
+            >
+              {visible.length === 0 ? (
+                <p className="py-10 text-center text-sm text-forest-800/70 dark:text-sand-300/70">
+                  {ui.emptyFilter}
+                </p>
+              ) : (
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-6">
+                  {visible.map((s) => (
                     <button
                       key={s.id}
                       type="button"
@@ -496,8 +494,8 @@ export function PassportStickersModal({ lang, passLang, stickers, onClose }: Pas
                     </button>
                   ))}
                 </div>
-              </AlbumBookPager>
-            )}
+              )}
+            </AlbumBookPager>
           </div>
         </div>
       </div>
