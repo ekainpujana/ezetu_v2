@@ -65,9 +65,9 @@ const ACTIVITY_I18N = {
   unlike: { es: 'Quitar me gusta', eu: 'Kendu gustukoa', en: 'Remove like', pt: 'Remover gosto', fr: 'Retirer le j’aime', de: 'Gefällt mir entfernen', it: 'Rimuovi mi piace' },
   noTip: { es: 'Sin consejo escrito', eu: 'Aholkurik gabe', en: 'No tip written', pt: 'Sem dica escrita', fr: 'Aucun conseil écrit', de: 'Kein Tipp geschrieben', it: 'Nessun consiglio scritto' },
   viewPlacePhotos: { es: 'Ver fotos del lugar', eu: 'Ikusi tokiko argazkiak', en: 'View place photos', pt: 'Ver fotos do local', fr: 'Voir les photos du lieu', de: 'Fotos des Ortes ansehen', it: 'Vedi le foto del luogo' },
-  mainTabs: {
+ mainTabs: {
     map: { es: 'Mi Mapa', eu: 'Nire Mapa', en: 'My Map', pt: 'O Meu Mapa', fr: 'Ma Carte', de: 'Meine Karte', it: 'La Mia Mappa' },
-    retos: { es: 'Retos', eu: 'Erronkak', en: 'Challenges', pt: 'Desafios', fr: 'Défis', de: 'Herausforderungen', it: 'Sfide' },
+    retos: { es: 'Pegatinas', eu: 'Kromoak', en: 'Stickers', pt: 'Cromos', fr: 'Autocollants', de: 'Sticker', it: 'Figurine' },
     activity: { es: 'Actividad', eu: 'Jarduera', en: 'Activity', pt: 'Atividade', fr: 'Activité', de: 'Aktivität', it: 'Attività' },
     places: { es: 'Lugares', eu: 'Lekuak', en: 'Places', pt: 'Locais', fr: 'Lieux', de: 'Orte', it: 'Luoghi' },
   },
