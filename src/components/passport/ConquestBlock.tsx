@@ -24,13 +24,12 @@ interface ConquestBlockProps {
   lang: PassportLang;
   snapshot: ConquestSnapshot;
   visitedSpots: Spot[];
-  totalLikes: number;
   onExplore: () => void;
 }
 
 type OpenList = 'continents' | 'capitals' | 'countries' | null;
 
-export function ConquestBlock({ t, lang, snapshot, visitedSpots, totalLikes, onExplore }: ConquestBlockProps) {
+export function ConquestBlock({ t, lang, snapshot, visitedSpots, onExplore }: ConquestBlockProps) {
   const [open, setOpen] = useState<OpenList>(null);
 
   const continentsVisited = snapshot.continents.filter((c) => c.visited).length;
@@ -74,20 +73,12 @@ export function ConquestBlock({ t, lang, snapshot, visitedSpots, totalLikes, onE
       pct: Number(worldPct),
       onClick: () => setOpen('countries'),
     },
-    {
-      id: 'likes',
-      icon: <Heart className="w-5 h-5" />,
-      label: t('likesMetric'),
-      value: totalLikes.toLocaleString(passportLocale(lang)),
-      sub: t('likesHint'),
-      pct: Math.min(100, (totalLikes / 1000) * 100),
-    },
   ];
 
   return (
     <section className="mb-4 sm:mb-5">
       <h2 className="text-xs font-700 uppercase tracking-wider text-forest-700/60 dark:text-sand-300/60 mb-2.5">{t('conquestTitle')}</h2>
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3.5">
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3.5">
         {cards.map((c) => {
           const interactive = Boolean(c.onClick);
           const Wrapper = interactive ? 'button' : 'div';
@@ -95,7 +86,7 @@ export function ConquestBlock({ t, lang, snapshot, visitedSpots, totalLikes, onE
             <Wrapper
               key={c.id}
               onClick={c.onClick}
-              className={`flex flex-col items-stretch w-full h-full text-left p-3 sm:p-4 rounded-2xl bg-white dark:bg-slate2-850 border border-forest-100 dark:border-slate2-800 shadow-soft ${interactive ? 'hover:border-forest-300 dark:hover:border-slate2-700 hover:shadow-lift transition-all' : ''}`}
+              className={`flex flex-col items-stretch w-full h-full text-left p-3 sm:p-4 rounded-2xl bg-white dark:bg-slate2-850 border border-forest-100 dark:border-slate2-800 shadow-soft ${c.id === 'continents' ? 'col-span-2 sm:col-span-1' : ''} ${interactive ? 'hover:border-forest-300 dark:hover:border-slate2-700 hover:shadow-lift transition-all' : ''}`}
             >
               <div className="flex items-start gap-1.5 sm:gap-2 min-h-[24px] text-forest-600 dark:text-forest-300">
                 <span className="shrink-0 mt-0.5">{c.icon}</span>
