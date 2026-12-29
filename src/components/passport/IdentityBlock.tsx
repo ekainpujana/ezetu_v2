@@ -133,7 +133,18 @@ export function IdentityBlock({ t, lang, xp, progress, totalLikes, onViewProfile
               </span>
               <p className="font-display text-lg font-700 text-forest-800 dark:text-sand-100 truncate">{levelName}</p>
             </div>
-            <span className="font-display text-base sm:text-lg font-700 text-forest-700 dark:text-forest-300">{t('xpCurrent', { xp })}</span>
+            <div className="flex items-center gap-1.5">
+              <span className="font-display text-base sm:text-lg font-700 text-forest-700 dark:text-forest-300">{t('xpCurrent', { xp })}</span>
+              <button
+                type="button"
+                onClick={() => setGuideOpen(true)}
+                title={t('levelHelp')}
+                aria-label={t('levelHelp')}
+                className="grid place-items-center w-6 h-6 rounded-full bg-forest-50 dark:bg-slate2-900 border border-forest-100 dark:border-slate2-800 text-forest-600 dark:text-sand-300 hover:border-forest-300 dark:hover:border-slate2-700 hover:text-forest-800 dark:hover:text-white transition-colors cursor-pointer"
+              >
+                <Info className="w-3.5 h-3.5" />
+              </button>
+            </div>
           </div>
           <AnimatedBar pct={progress.pct} className="mt-2.5 h-2.5 rounded-full bg-forest-100 dark:bg-slate2-800 overflow-hidden" fillClassName="h-full rounded-full bg-gradient-to-r from-forest-500 to-terracotta-500" />
           <p className="mt-1.5 text-xs text-forest-700/70 dark:text-sand-300/70">
@@ -158,13 +169,14 @@ export function IdentityBlock({ t, lang, xp, progress, totalLikes, onViewProfile
               <Footprints className="w-3.5 h-3.5 text-terracotta-600 dark:text-terracotta-300" />
               {t('followingBtn')} ({following.length})
             </button>
-            <button
-              onClick={() => setGuideOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-600 bg-forest-50 dark:bg-slate2-900 border border-forest-100 dark:border-slate2-800 text-forest-700 dark:text-sand-200 hover:border-forest-300 dark:hover:border-slate2-700 transition-colors"
+            <span
+              title={t('likesHint')}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-forest-50 dark:bg-slate2-900 border border-forest-100 dark:border-slate2-800 text-forest-800 dark:text-sand-100 font-600 text-xs"
             >
-              <Info className="w-3.5 h-3.5" />
-              {t('levelHelp')}
-            </button>
+              <Heart className="w-3.5 h-3.5 text-terracotta-500 fill-terracotta-500" />
+              <span className="font-700">{totalLikes.toLocaleString(passportLocale(lang))}</span>
+              <span>{LIKES_LABEL[lang](totalLikes)}</span>
+            </span>
           </div>
         </div>
       </div>
