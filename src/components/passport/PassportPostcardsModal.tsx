@@ -475,17 +475,6 @@ export function PassportPostcardsModal({ lang, snapshot, onExplore, onClose }: P
     });
   };
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        if (zoomedRow) setZoomedRow(null);
-        else onClose();
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose, zoomedRow]);
-
   const continentCapitals = useMemo(
     () => (continentFilter === 'all'
       ? snapshot.capitals
@@ -512,6 +501,25 @@ export function PassportPostcardsModal({ lang, snapshot, onExplore, onClose }: P
     if (tab === 'lit') return continentCapitals.filter((r) => r.visited);
     return continentCapitals;
   }, [continentCapitals, tab]);
+
+  const totalBookPages = Math.max(1, Math.ceil(rows.length / POSTCARDS_PER_PAGE));
+  const safeBookPage = Math.min(bookPage, totalBookPages - 1);
+  const pageRows = rows.slice(safeBookPage * POSTCARDS_PER_PAGE, (safeBookPage + 1) * POSTCARDS_PER_PAGE);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if (zoomedRow) setZoomedRow(null);
+        else onClose();
+      } else if (!zoomedRow && e.key === 'ArrowRight') {
+        setBookPage((p) => Math.min(totalBookPages - 1, p + 1));
+      } else if (!zoomedRow && e.key === 'ArrowLeft') {
+        setBookPage((p) => Math.max(0, p - 1));
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose, zoomedRow, totalBookPages]);
 
   if (typeof document === 'undefined') return null;
 
