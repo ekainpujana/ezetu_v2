@@ -348,8 +348,6 @@ export function PassportView({ refreshKey }: { refreshKey?: number }) {
     return buildStickers(metrics);
   }, [passLang, spots, validPioneerIds, visitedSpots, ownPhotos, totalLikes, awards, reviewedSpots.length, validTips, followedUsers.length, conquest, countryContinentMap]);
 
-  const unlockedStickers = useMemo(() => stickers.filter((s) => s.unlocked).length, [stickers]);
-
   const closestSticker = useMemo(() => {
     return [...stickers]
       .filter((s) => !s.unlocked && s.current > 0)
