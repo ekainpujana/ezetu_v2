@@ -649,18 +649,25 @@ export function PassportPostcardsModal({ lang, snapshot, onExplore, onClose }: P
                 </button>
               </div>
             ) : (
-              <div className="grid grid-cols-2 gap-4 sm:gap-5">
-                {rows.map((row) => (
-                  <PostcardAlbumItem
-                    key={row.id}
-                    row={row}
-                    onClick={() => {
-                      if (row.visited) setZoomedRow(row);
-                      else openCountryInRankings(row);
-                    }}
-                  />
-                ))}
-              </div>
+              <AlbumBookPager
+                page={safeBookPage}
+                totalPages={totalBookPages}
+                onPageChange={setBookPage}
+                lang={lang}
+              >
+                <div className="grid grid-cols-2 gap-3.5 sm:gap-5">
+                  {pageRows.map((row) => (
+                    <PostcardAlbumItem
+                      key={row.id}
+                      row={row}
+                      onClick={() => {
+                        if (row.visited) setZoomedRow(row);
+                        else openCountryInRankings(row);
+                      }}
+                    />
+                  ))}
+                </div>
+              </AlbumBookPager>
             )}
           </div>
         </div>
