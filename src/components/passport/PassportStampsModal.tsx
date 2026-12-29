@@ -463,9 +463,9 @@ export function PassportStampsModal({ lang, snapshot, visitedSpots, onExplore, o
           </div>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-5 space-y-6">
-          {ehRow && ehRow.visited && (continentFilter === 'all' || continentFilter === 'europe') && (
-            <div className="p-3.5 rounded-2xl bg-white/85 dark:bg-slate2-850 border border-emerald-300/80 dark:border-emerald-800/50">
+        <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
+          {ehRow && ehRow.visited && safeBookPage === 0 && (continentFilter === 'all' || continentFilter === 'europe') && (
+            <div className="p-3 rounded-2xl bg-white/85 dark:bg-slate2-850 border border-emerald-300/80 dark:border-emerald-800/50">
               <div className="flex items-center justify-between gap-2 mb-2">
                 <div className="flex items-center gap-2 text-xs font-700 text-forest-800 dark:text-sand-100">
                   <Ikurrina className="w-5 h-3.5" />
@@ -512,15 +512,22 @@ export function PassportStampsModal({ lang, snapshot, visitedSpots, onExplore, o
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-6">
-              {rows.map((row) => (
-                <StampAlbumItem
-                  key={row.id}
-                  row={row}
-                  onClick={() => openCountryInRankings(row)}
-                />
-              ))}
-            </div>
+            <AlbumBookPager
+              page={safeBookPage}
+              totalPages={totalBookPages}
+              onPageChange={setBookPage}
+              lang={lang}
+            >
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-5">
+                {pageRows.map((row) => (
+                  <StampAlbumItem
+                    key={row.id}
+                    row={row}
+                    onClick={() => openCountryInRankings(row)}
+                  />
+                ))}
+              </div>
+            </AlbumBookPager>
           )}
         </div>
       </div>
