@@ -305,13 +305,7 @@ export function PassportStampsModal({ lang, snapshot, visitedSpots, onExplore, o
     });
   };
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
+  // Se gestiona más abajo junto con totalBookPages
 
   const visitedEHSet = useMemo(() => {
     const set = new Set<string>();
