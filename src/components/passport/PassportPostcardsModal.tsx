@@ -7,6 +7,9 @@ import type { ContinentId } from '@/lib/world-countries';
 import { useApp } from '@/lib/app-context';
 import { supabase } from '@/lib/supabase';
 import { FlagIcon } from '../FlagIcon';
+import { AlbumBookPager } from './AlbumBookPager';
+
+const POSTCARDS_PER_PAGE = 4;
 
 interface PassportPostcardsModalProps {
   lang: LangCode;
