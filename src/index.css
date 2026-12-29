@@ -295,3 +295,66 @@ img {
 .animate-ezetu-shimmer-sweep {
   animation: ezetu-shimmer-sweep 1.25s ease-in-out 0.65s both;
 }
+
+/* === Efecto Libro: Paso de hoja 3D === */
+@keyframes ezetu-book-in-next {
+  0% {
+    opacity: 0.35;
+    transform: perspective(1400px) rotateY(10deg) translateX(18px);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1400px) rotateY(0deg) translateX(0);
+  }
+}
+
+@keyframes ezetu-book-in-prev {
+  0% {
+    opacity: 0.35;
+    transform: perspective(1400px) rotateY(-10deg) translateX(-18px);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1400px) rotateY(0deg) translateX(0);
+  }
+}
+
+@keyframes ezetu-sheet-next {
+  0% {
+    opacity: 0.92;
+    transform: perspective(1400px) rotateY(0deg);
+  }
+  100% {
+    opacity: 0;
+    transform: perspective(1400px) rotateY(-108deg);
+  }
+}
+
+@keyframes ezetu-sheet-prev {
+  0% {
+    opacity: 0.92;
+    transform: perspective(1400px) rotateY(-108deg);
+  }
+  100% {
+    opacity: 0;
+    transform: perspective(1400px) rotateY(0deg);
+  }
+}
+
+.animate-ezetu-book-in-next {
+  animation: ezetu-book-in-next 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-ezetu-book-in-prev {
+  animation: ezetu-book-in-prev 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-ezetu-sheet-next {
+  transform-origin: left center;
+  animation: ezetu-sheet-next 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-ezetu-sheet-prev {
+  transform-origin: left center;
+  animation: ezetu-sheet-prev 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
