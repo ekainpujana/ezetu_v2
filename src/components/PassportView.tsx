@@ -17,7 +17,6 @@ import { PassportMapPanel } from './PassportMapPanel';
 import { QuickRateModal } from './QuickRateModal';
 import { IdentityBlock } from './passport/IdentityBlock';
 import { ConquestBlock } from './passport/ConquestBlock';
-type MainPassportTab = 'map' | 'retos' | 'activity' | 'places';
 import { CardinalExtremesBlock } from './passport/CardinalExtremesBlock';
 import { AnimatedBar } from './passport/AnimatedBar';
 import { PortfolioBlock } from './passport/PortfolioBlock';
