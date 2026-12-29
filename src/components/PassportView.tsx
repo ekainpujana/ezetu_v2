@@ -418,14 +418,16 @@ export function PassportView({ refreshKey }: { refreshKey?: number }) {
 
           <ConquestBlock t={t} lang={passLang} snapshot={conquest} visitedSpots={visitedSpots} onExplore={exploreMap} />
 
-          {/* Gancho: próximo reto más cercano a desbloquearse */}
-          {closestReto && (
+          {/* Gancho: pegatina más cercana a desbloquearse */}
+          {closestSticker && (
             <button
               type="button"
               onClick={() => setMainTab('retos')}
               className="w-full mb-5 p-3.5 sm:p-4 rounded-2xl bg-gradient-to-r from-amber-50 via-white to-sky-50/70 dark:from-amber-950/30 dark:via-slate2-850 dark:to-sky-950/30 border border-amber-300/80 dark:border-amber-700/50 shadow-soft hover:shadow-lift transition-all flex items-center gap-3.5 text-left group cursor-pointer"
             >
-              <RetoMedal tier={closestReto.nextTier} className="w-11 h-11 shrink-0 group-hover:scale-105 transition-transform" />
+              <span className="grid place-items-center w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 to-terracotta-500 text-white shrink-0 shadow-sm group-hover:scale-105 transition-transform">
+                <Sparkles className="w-5 h-5" />
+              </span>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center justify-between gap-2 flex-wrap">
                   <div className="flex items-center gap-1.5 min-w-0">
@@ -434,15 +436,15 @@ export function PassportView({ refreshKey }: { refreshKey?: number }) {
                       {ACTIVITY_I18N.almostLabel[actLang]}
                     </span>
                     <span className="text-xs sm:text-sm font-700 text-forest-800 dark:text-sand-100 truncate">
-                      {t(RETO_NAME_KEYS[closestReto.id])}
+                      {closestSticker.title[passLang] ?? closestSticker.title.es}
                     </span>
                   </div>
                   <span className="text-xs font-700 text-terracotta-600 dark:text-terracotta-300 shrink-0">
-                    {t('nextTier', { value: closestReto.value, total: closestReto.target, tier: t(TIER_KEYS[closestReto.nextTier]) })}
+                    {closestSticker.current} / {closestSticker.target}
                   </span>
                 </div>
                 <AnimatedBar
-                  pct={closestReto.pct}
+                  pct={closestSticker.pct}
                   className="mt-2 h-2 rounded-full bg-forest-100 dark:bg-slate2-800 overflow-hidden"
                   fillClassName="h-full rounded-full bg-gradient-to-r from-terracotta-500 to-amber-500"
                 />
@@ -451,29 +453,11 @@ export function PassportView({ refreshKey }: { refreshKey?: number }) {
             </button>
           )}
 
-          <div className="mb-5">
-            <button
-              type="button"
-              onClick={() => setBadgesOpen(true)}
-              className="w-full flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-white dark:bg-slate2-850 border border-forest-200 dark:border-slate2-700 text-forest-900 dark:text-sand-100 shadow-soft hover:shadow-lift transition-all cursor-pointer"
-            >
-              <span className="flex items-center gap-2.5 min-w-0">
-                <span className="grid place-items-center w-9 h-9 rounded-xl bg-[#0284C7] text-white shrink-0">
-                  <Award className="w-4 h-4" />
-                </span>
-                <span className="font-700 text-xs sm:text-sm truncate">{ACTIVITY_I18N.badgesBtn[actLang]}</span>
-              </span>
-              <span className="px-2.5 py-0.5 rounded-full bg-sky-500/15 text-[#0284C7] dark:text-sky-300 text-xs font-700 shrink-0">
-                12
-              </span>
-            </button>
-          </div>
-
-          {/* Barra de 4 pestañas para evitar el scroll infinito */}
+          {/* Barra de 4 pestañas */}
           <div className="flex gap-1.5 p-1.5 mb-5 rounded-2xl bg-forest-50 dark:bg-slate2-900 border border-forest-100 dark:border-slate2-800 overflow-x-auto no-scrollbar">
             {([
               { id: 'map' as const, icon: MapIcon, label: ACTIVITY_I18N.mainTabs.map[actLang], count: null },
-              { id: 'retos' as const, icon: Trophy, label: ACTIVITY_I18N.mainTabs.retos[actLang], count: `${totalMedals}/${RETOS.length * 5}` },
+              { id: 'retos' as const, icon: Trophy, label: ACTIVITY_I18N.mainTabs.retos[actLang], count: `${unlockedStickers}/${stickers.length}` },
               { id: 'activity' as const, icon: Camera, label: ACTIVITY_I18N.mainTabs.activity[actLang], count: ownPhotos.length + likedWithSpots.length },
               { id: 'places' as const, icon: MapPin, label: ACTIVITY_I18N.mainTabs.places[actLang], count: ranked.length },
             ]).map((tb) => {
