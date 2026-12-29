@@ -282,16 +282,10 @@ export function PassportView({ refreshKey }: { refreshKey?: number }) {
 
   const conquest = useMemo(() => buildConquest(passLang, visitedSpots), [passLang, visitedSpots]);
 
-  const villagesVisited = visitedSpots.filter((s) => s.category === 'village').length;
-  const citiesVisited = visitedSpots.filter((s) => s.category === 'city').length;
-  const natureVisited = visitedSpots.filter((s) => s.category === 'nature').length;
-  const heritageVisited = visitedSpots.filter((s) => s.category === 'heritage').length;
-
   const validPioneerIds = useMemo(
     () => pioneerIds.filter((id) => !filterByActiveSpots || activeSpotIds.has(id)),
     [pioneerIds, filterByActiveSpots, activeSpotIds],
   );
-  const pioneerCount = validPioneerIds.length;
 
   const totalLikes = useMemo(
     () => ownPhotos.reduce((sum, p) => sum + (Number(p.likes) || 0), 0),
@@ -330,37 +324,37 @@ export function PassportView({ refreshKey }: { refreshKey?: number }) {
   const xp = ctxXp;
   const progress = ctxProgress;
 
-  const retoValues: Record<RetoId, number> = {
-    alma: villagesVisited,
-    hiritarra: citiesVisited,
-    naturazalea: natureVisited,
-    ondarezalea: heritageVisited,
-    kartografoa: pioneerCount,
-    ojo: ownPhotos.length,
-    guia: reviewedSpots.length,
-  };
-  const retoTiers = mergeEarnedTiers(retoValues);
+  const countryContinentMap = useMemo(() => {
+    const map = new Map<string, ContinentId>();
+    for (const c of countriesForLang('es')) map.set(c.code, c.continent);
+    return map;
+  }, []);
 
-  const totalMedals = useMemo(
-    () => RETOS.reduce((sum, r) => sum + retoTiers[r.id], 0),
-    [retoTiers],
-  );
+  const stickers = useMemo(() => {
+    const metrics = computeStickerMetrics({
+      lang: passLang,
+      spots,
+      pioneerIds: validPioneerIds,
+      visitedSpots,
+      ownPhotos,
+      totalLikes,
+      awards,
+      reviewedCount: reviewedSpots.length,
+      validTips,
+      followedCount: followedUsers.length,
+      snapshot: conquest,
+      countryContinentMap,
+    });
+    return buildStickers(metrics);
+  }, [passLang, spots, validPioneerIds, visitedSpots, ownPhotos, totalLikes, awards, reviewedSpots.length, validTips, followedUsers.length, conquest, countryContinentMap]);
 
-  const closestReto = useMemo(() => {
-    let best: { id: RetoId; nextTier: Tier; value: number; target: number; pct: number } | null = null;
-    for (const reto of RETOS) {
-      const curTier = retoTiers[reto.id];
-      if (curTier >= 5) continue;
-      const val = retoValues[reto.id];
-      const base = curTier > 0 ? reto.thresholds[curTier - 1] : 0;
-      const target = reto.thresholds[curTier];
-      const pct = Math.min(99.5, Math.max(0, ((val - base) / (target - base)) * 100));
-      if (!best || pct > best.pct) {
-        best = { id: reto.id, nextTier: (curTier + 1) as Tier, value: val, target, pct };
-      }
-    }
-    return best;
-  }, [retoTiers, retoValues]);
+  const unlockedStickers = useMemo(() => stickers.filter((s) => s.unlocked).length, [stickers]);
+
+  const closestSticker = useMemo(() => {
+    return [...stickers]
+      .filter((s) => !s.unlocked && s.current > 0)
+      .sort((a, b) => b.pct - a.pct)[0] ?? null;
+  }, [stickers]);
 
   const viewOnMap = (spot: Spot) => {
     setMapLayer('visited');
