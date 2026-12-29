@@ -458,7 +458,12 @@ export function PassportPostcardsModal({ lang, snapshot, onExplore, onClose }: P
   const { navigateToRankings } = useApp();
   const [tab, setTab] = useState<'lit' | 'all'>('lit');
   const [continentFilter, setContinentFilter] = useState<'all' | ContinentId>('all');
+  const [bookPage, setBookPage] = useState(0);
   const [zoomedRow, setZoomedRow] = useState<ConquestRow | null>(null);
+
+  useEffect(() => {
+    setBookPage(0);
+  }, [tab, continentFilter]);
 
   const openCountryInRankings = (row: ConquestRow) => {
     setZoomedRow(null);
