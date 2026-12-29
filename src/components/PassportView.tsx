@@ -416,13 +416,22 @@ export function PassportView({ refreshKey }: { refreshKey?: number }) {
             onViewProfile={setPhotographerOpen}
           />
 
-          <ConquestBlock t={t} lang={passLang} snapshot={conquest} visitedSpots={visitedSpots} onExplore={exploreMap} />
+          <ConquestBlock
+            t={t}
+            lang={passLang}
+            snapshot={conquest}
+            visitedSpots={visitedSpots}
+            stickers={stickers}
+            stickersOpen={stickersOpen}
+            onOpenStickersChange={setStickersOpen}
+            onExplore={exploreMap}
+          />
 
-          {/* Gancho: pegatina más cercana a desbloquearse */}
+          {/* Gancho: pegatina más cercana a desbloquearse (abre el álbum de pegatinas) */}
           {closestSticker && (
             <button
               type="button"
-              onClick={() => setMainTab('retos')}
+              onClick={() => setStickersOpen(true)}
               className="w-full mb-5 p-3.5 sm:p-4 rounded-2xl bg-gradient-to-r from-amber-50 via-white to-sky-50/70 dark:from-amber-950/30 dark:via-slate2-850 dark:to-sky-950/30 border border-amber-300/80 dark:border-amber-700/50 shadow-soft hover:shadow-lift transition-all flex items-center gap-3.5 text-left group cursor-pointer"
             >
               <span className="grid place-items-center w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 to-terracotta-500 text-white shrink-0 shadow-sm group-hover:scale-105 transition-transform">
@@ -453,11 +462,10 @@ export function PassportView({ refreshKey }: { refreshKey?: number }) {
             </button>
           )}
 
-          {/* Barra de 4 pestañas */}
+          {/* Barra de 3 pestañas limpias */}
           <div className="flex gap-1.5 p-1.5 mb-5 rounded-2xl bg-forest-50 dark:bg-slate2-900 border border-forest-100 dark:border-slate2-800 overflow-x-auto no-scrollbar">
             {([
               { id: 'map' as const, icon: MapIcon, label: ACTIVITY_I18N.mainTabs.map[actLang], count: null },
-              { id: 'retos' as const, icon: Trophy, label: ACTIVITY_I18N.mainTabs.retos[actLang], count: `${unlockedStickers}/${stickers.length}` },
               { id: 'activity' as const, icon: Camera, label: ACTIVITY_I18N.mainTabs.activity[actLang], count: ownPhotos.length + likedWithSpots.length },
               { id: 'places' as const, icon: MapPin, label: ACTIVITY_I18N.mainTabs.places[actLang], count: ranked.length },
             ]).map((tb) => {
