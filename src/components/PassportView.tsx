@@ -1,14 +1,15 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Heart, Camera, Map as MapIcon, Trophy, MapPin, Flame, ChevronRight, Award } from 'lucide-react';
+import { Heart, Camera, Map as MapIcon, Trophy, MapPin, Flame, ChevronRight, Sparkles } from 'lucide-react';
 import { useApp } from '@/lib/app-context';
 import { useSpots, fetchPhotos, fetchPhotosByAuthor, fetchMyPhotos, fetchMyPioneerSpotIds, fetchMyTips, fetchPhotoAwards } from '@/lib/data';
 import { supabase, hasSupabase } from '@/lib/supabase';
 import { geoLabel, spotProvinceLabel } from '@/lib/geo';
 import { getSpotScore } from '@/lib/scoring';
 import { localizedSpotName, getLocalizedCountry } from '@/lib/utils';
-import { RETOS, mergeEarnedTiers, type RetoId, type Tier } from '@/lib/passport-progress';
 import { buildConquest } from '@/lib/passport-conquest';
-import { createPassportT, toPassportLang, type PassportKey } from '@/lib/passport-strings';
+import { countriesForLang, type ContinentId } from '@/lib/world-countries';
+import { buildStickers, computeStickerMetrics } from '@/lib/stickers-catalog';
+import { createPassportT, toPassportLang } from '@/lib/passport-strings';
 import { loadPioneerSpotIds } from '@/lib/pioneer-spots';
 import { useFollowedUsers } from '@/lib/followed-users';
 import type { Photo, PhotoAward, Spot, Tip } from '@/lib/types';
@@ -16,14 +17,11 @@ import { PassportMapPanel } from './PassportMapPanel';
 import { QuickRateModal } from './QuickRateModal';
 import { IdentityBlock } from './passport/IdentityBlock';
 import { ConquestBlock } from './passport/ConquestBlock';
-import { RetoBadgesBlock } from './passport/RetoBadgesBlock';
-import { PassportInsigniasBlock } from './passport/PassportInsigniasBlock';
+import { PassportStickersBlock } from './passport/PassportStickersBlock';
 import { CardinalExtremesBlock } from './passport/CardinalExtremesBlock';
-import { RetoMedal } from './passport/RetoMedal';
 import { AnimatedBar } from './passport/AnimatedBar';
 import { PortfolioBlock } from './passport/PortfolioBlock';
 import { VisitedRankingBlock, type RankedSpotItem } from './passport/VisitedRankingBlock';
-import { PassportBadgesModal } from './passport/PassportBadgesModal';
 
 type OwnedPhoto = Photo & { spot?: Spot };
 
