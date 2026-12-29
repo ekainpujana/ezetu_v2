@@ -113,25 +113,6 @@ type MainPassportTab = 'map' | 'retos' | 'activity' | 'places';
 type ActivityTab = 'photos' | 'likes';
 type ActivityLang = keyof (typeof ACTIVITY_I18N)['tabs']['photos'];
 
-const RETO_NAME_KEYS: Record<RetoId, PassportKey> = {
-  alma: 'retoName_alma',
-  hiritarra: 'retoName_hiritarra',
-  naturazalea: 'retoName_naturazalea',
-  ondarezalea: 'retoName_ondarezalea',
-  kartografoa: 'retoName_kartografoa',
-  ojo: 'retoName_ojo',
-  guia: 'retoName_guia',
-};
-
-const TIER_KEYS: Record<Tier, PassportKey> = {
-  0: 'tierNone',
-  1: 'tierBronze',
-  2: 'tierSilver',
-  3: 'tierGold',
-  4: 'tierPlatinum',
-  5: 'tierLegend',
-};
-
 interface ReviewedSpot {
   spotId: string;
   spotName: string;
