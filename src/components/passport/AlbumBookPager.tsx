@@ -1,10 +1,11 @@
-import { useRef, useState, type ReactNode, type TouchEvent } from 'react';
+import { useEffect, useRef, useState, type ReactNode, type TouchEvent } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { LangCode } from '@/lib/types';
 
 interface AlbumBookPagerProps {
   page: number;
   totalPages: number;
+  pageLabel?: string;
   onPageChange: (nextPage: number) => void;
   lang: LangCode;
   children: ReactNode;
@@ -20,18 +21,36 @@ const PAGE_COPY: Record<LangCode, { pageOf: (p: number, t: number) => string; pr
   IT: { pageOf: (p, t) => `Pagina ${p} di ${t}`, prev: 'Indietro', next: 'Avanti' },
 };
 
-export function AlbumBookPager({ page, totalPages, onPageChange, lang, children }: AlbumBookPagerProps) {
+export function AlbumBookPager({
+  page,
+  totalPages,
+  pageLabel,
+  onPageChange,
+  lang,
+  children,
+}: AlbumBookPagerProps) {
   const copy = PAGE_COPY[lang] ?? PAGE_COPY.ES;
-  const [anim, setAnim] = useState<{ dir: 'next' | 'prev'; key: number } | null>(null);
-  const touchStart = useRef<{ x: number; y: number } | null>(null);
-
   const safeTotal = Math.max(1, totalPages);
   const safePage = Math.max(0, Math.min(safeTotal - 1, page));
+
+  const [anim, setAnim] = useState<{ dir: 'next' | 'prev'; key: number } | null>(null);
+  const prevPageRef = useRef(safePage);
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
+
+  // Dispara también el paso de hoja 3D cuando se pulsa una pestaña de continente/categoría arriba
+  useEffect(() => {
+    if (safePage === prevPageRef.current) return;
+    const dir = safePage > prevPageRef.current ? 'next' : 'prev';
+    prevPageRef.current = safePage;
+    setAnim({ dir, key: Date.now() + Math.random() });
+  }, [safePage]);
 
   const goTo = (target: number) => {
     const clamped = Math.max(0, Math.min(safeTotal - 1, target));
     if (clamped === safePage) return;
-    setAnim({ dir: clamped > safePage ? 'next' : 'prev', key: Date.now() + Math.random() });
+    const dir = clamped > safePage ? 'next' : 'prev';
+    prevPageRef.current = clamped;
+    setAnim({ dir, key: Date.now() + Math.random() });
     onPageChange(clamped);
   };
 
@@ -56,7 +75,6 @@ export function AlbumBookPager({ page, totalPages, onPageChange, lang, children 
 
   return (
     <div className="flex flex-col gap-3">
-      {/* Hoja del álbum con lomo izquierdo y efecto 3D */}
       <div
         onTouchStart={onTouchStart}
         onTouchEnd={onTouchEnd}
@@ -95,7 +113,7 @@ export function AlbumBookPager({ page, totalPages, onPageChange, lang, children 
         )}
       </div>
 
-      {/* Controles de paso de hoja */}
+      {/* Barra inferior de paso de hoja */}
       {safeTotal > 1 && (
         <div className="flex items-center justify-between gap-2 pt-0.5">
           <button
@@ -108,8 +126,8 @@ export function AlbumBookPager({ page, totalPages, onPageChange, lang, children 
             <span>{copy.prev}</span>
           </button>
 
-          <div className="flex items-center gap-2">
-            {safeTotal <= 7 ? (
+          <div className="flex flex-col items-center gap-1 min-w-0">
+            {safeTotal <= 7 && (
               <div className="flex items-center gap-1.5">
                 {Array.from({ length: safeTotal }, (_, idx) => (
                   <button
@@ -125,9 +143,10 @@ export function AlbumBookPager({ page, totalPages, onPageChange, lang, children 
                   />
                 ))}
               </div>
-            ) : null}
-            <span className="text-[11px] font-700 text-forest-800/75 dark:text-sand-300/80 tabular-nums">
+            )}
+            <span className="text-[11px] font-700 text-forest-800/75 dark:text-sand-300/80 tabular-nums truncate">
               {copy.pageOf(safePage + 1, safeTotal)}
+              {pageLabel ? ` · ${pageLabel}` : ''}
             </span>
           </div>
 
