@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react';
-import { Camera, Trash2, Info, Users, Footprints } from 'lucide-react';
+import { Camera, Trash2, Info, Users, Footprints, Heart } from 'lucide-react';
 import { useUserAvatar, saveUserAvatar, removeUserAvatar, downscaleAvatarFile } from '@/lib/user-avatar';
 import { type LevelProgress, type PassportLang } from '@/lib/passport-progress';
 import { PASSPORT_OWNER, type SocialProfile } from '@/lib/passport-social';
@@ -8,7 +8,7 @@ import { setUserFollowed } from '@/lib/follow-actions';
 import { fetchMyFollowers } from '@/lib/data';
 import { useApp } from '@/lib/app-context';
 import { socialText } from '@/lib/translations';
-import { type PassportT } from '@/lib/passport-strings';
+import { type PassportT, passportLocale } from '@/lib/passport-strings';
 import { AnimatedBar } from './AnimatedBar';
 import { LevelGuideModal } from './LevelGuideModal';
 import { SocialListModal } from './SocialListModal';
@@ -18,8 +18,19 @@ interface IdentityBlockProps {
   lang: PassportLang;
   xp: number;
   progress: LevelProgress;
+  totalLikes: number;
   onViewProfile: (name: string) => void;
 }
+
+const LIKES_LABEL: Record<PassportLang, (n: number) => string> = {
+  es: (n) => (n === 1 ? 'Like' : 'Likes'),
+  eu: () => 'Like',
+  en: (n) => (n === 1 ? 'Like' : 'Likes'),
+  pt: (n) => (n === 1 ? 'Gosto' : 'Gostos'),
+  fr: () => 'J’aime',
+  de: (n) => (n === 1 ? 'Like' : 'Likes'),
+  it: () => 'Mi piace',
+};
 
 function hueFor(text: string): number {
   return [...text].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 0);
