@@ -10,8 +10,6 @@ import { FlagIcon } from '../FlagIcon';
 import { Ikurrina } from '../Ikurrina';
 import { AlbumBookPager } from './AlbumBookPager';
 
-const STAMPS_PER_PAGE = 6;
-
 interface PassportStampsModalProps {
   lang: LangCode;
   snapshot: ConquestSnapshot;
@@ -142,7 +140,6 @@ const FALLBACK_INK: Record<ContinentId, { fill: string; accent: string }> = {
   antarctica: { fill: 'text-indigo-100 dark:text-indigo-950/70', accent: 'text-indigo-700 dark:text-indigo-300' },
 };
 
-// Proporción 2:3 (120x180) exacta a los sellos .webp
 const STAMP_SILHOUETTE_PATH = (() => {
   const parts: string[] = ['M 0 0'];
   for (let x = 0; x < 120; x += 12) {
@@ -281,11 +278,6 @@ export function PassportStampsModal({ lang, snapshot, visitedSpots, onExplore, o
   const { navigateToRankings } = useApp();
   const [tab, setTab] = useState<'stamped' | 'all'>('stamped');
   const [continentFilter, setContinentFilter] = useState<'all' | ContinentId>('all');
-  const [bookPage, setBookPage] = useState(0);
-
-  useEffect(() => {
-    setBookPage(0);
-  }, [tab, continentFilter]);
 
   const openCountryInRankings = (row: ConquestRow) => {
     onClose();
@@ -305,7 +297,32 @@ export function PassportStampsModal({ lang, snapshot, visitedSpots, onExplore, o
     });
   };
 
-  // Se gestiona más abajo junto con totalBookPages
+  const availableContinents = useMemo(
+    () => CONTINENT_IDS.filter((cid) => snapshot.countries.some((r) => r.continent === cid)),
+    [snapshot.countries],
+  );
+
+  const bookScopes = useMemo<('all' | ContinentId)[]>(
+    () => ['all', ...availableContinents],
+    [availableContinents],
+  );
+
+  const bookPage = Math.max(0, bookScopes.indexOf(continentFilter));
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+      else if (e.key === 'ArrowRight') {
+        const nextIdx = Math.min(bookScopes.length - 1, bookPage + 1);
+        setContinentFilter(bookScopes[nextIdx] ?? 'all');
+      } else if (e.key === 'ArrowLeft') {
+        const prevIdx = Math.max(0, bookPage - 1);
+        setContinentFilter(bookScopes[prevIdx] ?? 'all');
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose, bookPage, bookScopes]);
 
   const visitedEHSet = useMemo(() => {
     const set = new Set<string>();
@@ -338,19 +355,6 @@ export function PassportStampsModal({ lang, snapshot, visitedSpots, onExplore, o
   }, [continentCountries, tab]);
 
   const ehRow = snapshot.countries.find((r) => r.id === 'EH');
-  const totalBookPages = Math.max(1, Math.ceil(rows.length / STAMPS_PER_PAGE));
-  const safeBookPage = Math.min(bookPage, totalBookPages - 1);
-  const pageRows = rows.slice(safeBookPage * STAMPS_PER_PAGE, (safeBookPage + 1) * STAMPS_PER_PAGE);
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-      else if (e.key === 'ArrowRight') setBookPage((p) => Math.min(totalBookPages - 1, p + 1));
-      else if (e.key === 'ArrowLeft') setBookPage((p) => Math.max(0, p - 1));
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose, totalBookPages]);
 
   if (typeof document === 'undefined') return null;
 
@@ -361,7 +365,7 @@ export function PassportStampsModal({ lang, snapshot, visitedSpots, onExplore, o
         role="dialog"
         aria-modal="true"
         aria-label={c.title}
-        className="relative w-full max-w-2xl max-h-[88vh] flex flex-col rounded-3xl bg-[#fbf7ec] dark:bg-slate2-900 border-2 border-amber-200/80 dark:border-slate2-700 shadow-2xl overflow-hidden animate-popIn"
+        className="relative w-full max-w-2xl max-h-[90vh] flex flex-col rounded-3xl bg-[#fbf7ec] dark:bg-slate2-900 border-2 border-amber-200/80 dark:border-slate2-700 shadow-2xl overflow-hidden animate-popIn"
       >
         <div className="shrink-0 bg-gradient-to-r from-[#0f2942] via-[#133b5c] to-[#0284C7] text-white px-5 py-4 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
@@ -440,9 +444,8 @@ export function PassportStampsModal({ lang, snapshot, visitedSpots, onExplore, o
             >
               {c.allContinents}
             </button>
-            {CONTINENT_IDS.map((cid) => {
+            {availableContinents.map((cid) => {
               const totalInCont = snapshot.countries.filter((r) => r.continent === cid).length;
-              if (totalInCont === 0) return null;
               const gotInCont = snapshot.countries.filter((r) => r.continent === cid && r.visited).length;
               const active = continentFilter === cid;
               return (
@@ -464,7 +467,7 @@ export function PassportStampsModal({ lang, snapshot, visitedSpots, onExplore, o
         </div>
 
         <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
-          {ehRow && ehRow.visited && safeBookPage === 0 && (continentFilter === 'all' || continentFilter === 'europe') && (
+          {ehRow && ehRow.visited && (continentFilter === 'all' || continentFilter === 'europe') && (
             <div className="p-3 rounded-2xl bg-white/85 dark:bg-slate2-850 border border-emerald-300/80 dark:border-emerald-800/50">
               <div className="flex items-center justify-between gap-2 mb-2">
                 <div className="flex items-center gap-2 text-xs font-700 text-forest-800 dark:text-sand-100">
@@ -497,29 +500,30 @@ export function PassportStampsModal({ lang, snapshot, visitedSpots, onExplore, o
             </div>
           )}
 
-          {rows.length === 0 ? (
-            <div className="py-12 text-center space-y-4">
-              <p className="text-sm text-forest-800/70 dark:text-sand-300/70 max-w-xs mx-auto leading-relaxed">
-                {snapshot.countriesVisited === 0 ? c.emptyStamped : c.emptyFiltered}
-              </p>
-              <button
-                type="button"
-                onClick={() => { onClose(); onExplore(); }}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-[#0284C7] text-white text-sm font-700 shadow-soft hover:bg-sky-700 transition-colors"
-              >
-                <MapPin className="w-4 h-4" />
-                <span>{c.exploreBtn}</span>
-              </button>
-            </div>
-          ) : (
-            <AlbumBookPager
-              page={safeBookPage}
-              totalPages={totalBookPages}
-              onPageChange={setBookPage}
-              lang={lang}
-            >
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-5">
-                {pageRows.map((row) => (
+          <AlbumBookPager
+            page={bookPage}
+            totalPages={bookScopes.length}
+            pageLabel={continentFilter === 'all' ? c.allContinents : c.continents[continentFilter]}
+            onPageChange={(idx) => setContinentFilter(bookScopes[idx] ?? 'all')}
+            lang={lang}
+          >
+            {rows.length === 0 ? (
+              <div className="py-10 text-center space-y-4">
+                <p className="text-sm text-forest-800/70 dark:text-sand-300/70 max-w-xs mx-auto leading-relaxed">
+                  {snapshot.countriesVisited === 0 ? c.emptyStamped : c.emptyFiltered}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => { onClose(); onExplore(); }}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-[#0284C7] text-white text-sm font-700 shadow-soft hover:bg-sky-700 transition-colors"
+                >
+                  <MapPin className="w-4 h-4" />
+                  <span>{c.exploreBtn}</span>
+                </button>
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-6">
+                {rows.map((row) => (
                   <StampAlbumItem
                     key={row.id}
                     row={row}
@@ -527,8 +531,8 @@ export function PassportStampsModal({ lang, snapshot, visitedSpots, onExplore, o
                   />
                 ))}
               </div>
-            </AlbumBookPager>
-          )}
+            )}
+          </AlbumBookPager>
         </div>
       </div>
     </div>,
