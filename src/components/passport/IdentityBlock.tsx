@@ -36,7 +36,7 @@ function hueFor(text: string): number {
   return [...text].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 0);
 }
 
-export function IdentityBlock({ t, lang, xp, progress, onViewProfile }: IdentityBlockProps) {
+export function IdentityBlock({ t, lang, xp, progress, totalLikes, onViewProfile }: IdentityBlockProps) {
   const avatarUrl = useUserAvatar();
   const fileRef = useRef<HTMLInputElement>(null);
   const [guideOpen, setGuideOpen] = useState(false);
