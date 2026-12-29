@@ -519,10 +519,6 @@ export function PassportView({ refreshKey }: { refreshKey?: number }) {
             </div>
           )}
 
-          {mainTab === 'retos' && (
-            <PassportStickersBlock lang={passLang} stickers={stickers} />
-          )}
-
           {mainTab === 'activity' && (
             <section>
               <div className="flex flex-wrap gap-2 mb-5">
