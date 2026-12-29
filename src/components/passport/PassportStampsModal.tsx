@@ -338,6 +338,19 @@ export function PassportStampsModal({ lang, snapshot, visitedSpots, onExplore, o
   }, [continentCountries, tab]);
 
   const ehRow = snapshot.countries.find((r) => r.id === 'EH');
+  const totalBookPages = Math.max(1, Math.ceil(rows.length / STAMPS_PER_PAGE));
+  const safeBookPage = Math.min(bookPage, totalBookPages - 1);
+  const pageRows = rows.slice(safeBookPage * STAMPS_PER_PAGE, (safeBookPage + 1) * STAMPS_PER_PAGE);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+      else if (e.key === 'ArrowRight') setBookPage((p) => Math.min(totalBookPages - 1, p + 1));
+      else if (e.key === 'ArrowLeft') setBookPage((p) => Math.max(0, p - 1));
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose, totalBookPages]);
 
   if (typeof document === 'undefined') return null;
 
