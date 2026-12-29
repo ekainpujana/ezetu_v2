@@ -281,6 +281,11 @@ export function PassportStampsModal({ lang, snapshot, visitedSpots, onExplore, o
   const { navigateToRankings } = useApp();
   const [tab, setTab] = useState<'stamped' | 'all'>('stamped');
   const [continentFilter, setContinentFilter] = useState<'all' | ContinentId>('all');
+  const [bookPage, setBookPage] = useState(0);
+
+  useEffect(() => {
+    setBookPage(0);
+  }, [tab, continentFilter]);
 
   const openCountryInRankings = (row: ConquestRow) => {
     onClose();
