@@ -514,49 +514,7 @@ export function PassportView({ refreshKey }: { refreshKey?: number }) {
           )}
 
           {mainTab === 'retos' && (
-            <div className="space-y-4">
-              <div className="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  onClick={() => setRetosSubTab('progressive')}
-                  className={`px-4 py-2 rounded-full text-xs sm:text-sm font-700 transition-colors cursor-pointer ${
-                    retosSubTab === 'progressive'
-                      ? 'bg-forest-700 text-white shadow-sm'
-                      : 'bg-forest-50 dark:bg-slate2-900 text-forest-800 dark:text-sand-100 hover:bg-forest-100 dark:hover:bg-slate2-800'
-                  }`}
-                >
-                  🎖️ {t('retosTitle')} (7)
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setRetosSubTab('insignias')}
-                  className={`px-4 py-2 rounded-full text-xs sm:text-sm font-700 transition-colors cursor-pointer ${
-                    retosSubTab === 'insignias'
-                      ? 'bg-[#0284C7] text-white shadow-sm'
-                      : 'bg-forest-50 dark:bg-slate2-900 text-forest-800 dark:text-sand-100 hover:bg-forest-100 dark:hover:bg-slate2-800'
-                  }`}
-                >
-                  ✨ {lang === 'EUS' ? 'Konkista Intsigniak' : lang === 'EN' ? 'Conquest Badges' : lang === 'PT' ? 'Insígnias' : lang === 'FR' ? 'Badges de Conquête' : lang === 'DE' ? 'Abzeichen' : lang === 'IT' ? 'Distintivi' : 'Insignias de Conquista'}
-                </button>
-              </div>
-
-              {retosSubTab === 'progressive' ? (
-                <RetoBadgesBlock
-                  t={t}
-                  values={retoValues}
-                  tiers={retoTiers}
-                />
-              ) : (
-                <PassportInsigniasBlock
-                  lang={passLang}
-                  visitedSpots={visitedSpots}
-                  ownPhotos={ownPhotos}
-                  awards={awards}
-                  followedCount={followedUsers.length}
-                  snapshot={conquest}
-                />
-              )}
-            </div>
+            <PassportStickersBlock lang={passLang} stickers={stickers} />
           )}
 
           {mainTab === 'activity' && (
