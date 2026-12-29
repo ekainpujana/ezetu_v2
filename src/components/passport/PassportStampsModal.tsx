@@ -8,6 +8,9 @@ import { useApp } from '@/lib/app-context';
 import { supabase } from '@/lib/supabase';
 import { FlagIcon } from '../FlagIcon';
 import { Ikurrina } from '../Ikurrina';
+import { AlbumBookPager } from './AlbumBookPager';
+
+const STAMPS_PER_PAGE = 6;
 
 interface PassportStampsModalProps {
   lang: LangCode;
