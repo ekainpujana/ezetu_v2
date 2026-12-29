@@ -108,7 +108,7 @@ const ACTIVITY_I18N = {
   },
 } as const;
 
-type MainPassportTab = 'map' | 'retos' | 'activity' | 'places';
+type MainPassportTab = 'map' | 'activity' | 'places';
 type ActivityTab = 'photos' | 'likes';
 type ActivityLang = keyof (typeof ACTIVITY_I18N)['tabs']['photos'];
 
