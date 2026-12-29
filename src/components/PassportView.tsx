@@ -617,20 +617,6 @@ export function PassportView({ refreshKey }: { refreshKey?: number }) {
           {ratingSpot && (
             <QuickRateModal spot={ratingSpot} onClose={() => setRatingSpot(null)} />
           )}
-          {badgesOpen && (
-            <PassportBadgesModal
-              lang={lang}
-              visitedSpots={visitedSpots}
-              ownPhotos={ownPhotos}
-              awards={awards}
-              validTips={validTips}
-              reviewedCount={reviewedSpots.length}
-              pioneerCount={pioneerCount}
-              totalLikes={totalLikes}
-              snapshot={conquest}
-              onClose={() => setBadgesOpen(false)}
-            />
-          )}
         </>
       )}
     </div>
